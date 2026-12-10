@@ -17,6 +17,15 @@ from app.web.views import templates
 router = APIRouter()
 CSRF = [Depends(require_csrf)]
 TABS = ("messages", "details", "terms")
+ACTION_CONFIRMATIONS = {
+    "draft": ({"draft_review"}, "Draft submitted for review."),
+    "approve": ({"approved"}, "Draft approved."),
+    "revision": ({"revision_requested"}, "Revision request sent."),
+    "delivery": ({"approved", "delivered"}, "Delivery submitted."),
+    "accepted": ({"delivered"}, "Final file accepted."),
+    "review": ({"completed"}, "Review saved."),
+}
+
 
 
 def page(request, screen, user, status=200, **context):
@@ -33,18 +42,26 @@ def page(request, screen, user, status=200, **context):
     return response
 
 
-def room_page(request, booking_id, user, status=200, error="", tab="messages"):
+def room_page(request, booking_id, user, status=200, error="", tab="details"):
     result = bookings.booking_room(booking_id, user["id"])
     if result is None:
         raise HTTPException(404, "Booking not found.")
-    booking, messages, deliverables, dispute = result
+    booking, messages, deliverables, dispute, review = result
     drafts = [item for item in deliverables if item["kind"] == "draft"]
     for item in drafts:
         item["deadline"] = item["review_due_at"].astimezone(ZoneInfo(booking["timezone"])).strftime("%d %b, %I:%M %p IST")
+    update = request.query_params.get("updated")
+    confirmation = None
+    if not error and tab == "details" and update in ACTION_CONFIRMATIONS:
+        states, message = ACTION_CONFIRMATIONS[update]
+        if booking["status"] in states:
+            confirmation = message
+    if not error and tab == "messages" and update == "message":
+        confirmation = "Message sent."
     return page(
         request, "room", user, status, booking=booking, messages=messages, deliverables=deliverables,
-        current_draft=drafts[-1] if drafts else None, dispute=dispute, tab=tab if tab in TABS else "messages",
-        business=booking["business_id"] == user["id"], error=error,
+        current_draft=drafts[-1] if drafts else None, dispute=dispute, review=review, tab=tab if tab in TABS else "details",
+        business=booking["business_id"] == user["id"], error=error, confirmation=confirmation,
         payout=payout_status(booking_id, user['id']), sandbox=sandbox_ready(),
         chat_enabled=booking["status"] in bookings.CHAT_STATES,
     )
@@ -59,7 +76,7 @@ def booking_list(request: Request):
 
 
 @router.get("/bookings/{booking_id}")
-def room(request: Request, booking_id: UUID, tab: str = "messages"):
+def room(request: Request, booking_id: UUID, tab: str = "details"):
     user = viewer(request)
     if user is None:
         return redirect("/sign-in")
@@ -80,7 +97,7 @@ def book_creator(request: Request, campaign_id: Annotated[UUID, Form()], invite_
     return redirect(f"/checkout/{booking_id}")
 
 
-def mutate(request, booking_id, action, *args, tab="messages", **kwargs):
+def mutate(request, booking_id, action, *args, tab="details", feedback="", **kwargs):
     user = viewer(request)
     if user is None:
         return redirect("/sign-in")
@@ -90,17 +107,18 @@ def mutate(request, booking_id, action, *args, tab="messages", **kwargs):
         raise HTTPException(404, "Booking not found.") from error
     except BookingError as error:
         return room_page(request, booking_id, user, 400, error=str(error), tab=tab)
-    return redirect(f"/bookings/{booking_id}?tab={tab}")
+    suffix = f"&updated={feedback}" if feedback else ""
+    return redirect(f"/bookings/{booking_id}?tab={tab}{suffix}")
 
 
 @router.post("/bookings/{booking_id}/messages", dependencies=CSRF)
 def send_message(request: Request, booking_id: UUID, body: Annotated[str, Form()]):
-    return mutate(request, booking_id, bookings.send_message, body)
+    return mutate(request, booking_id, bookings.send_message, body, tab="messages", feedback="message")
 
 
 @router.post("/bookings/{booking_id}/drafts", dependencies=CSRF)
 def upload_draft(request: Request, booking_id: UUID, video: Annotated[UploadFile, File()]):
-    return mutate(request, booking_id, bookings.upload_draft, video.file.read(MAX_UPLOAD_BYTES + 1))
+    return mutate(request, booking_id, bookings.upload_draft, video.file.read(MAX_UPLOAD_BYTES + 1), feedback="draft")
 
 
 @router.post("/bookings/{booking_id}/review-draft", dependencies=CSRF)
@@ -110,7 +128,7 @@ def review_draft(
 ):
     if decision not in ("approve", "revision"):
         raise HTTPException(422, "Choose Approve or Request revision.")
-    return mutate(request, booking_id, bookings.review_draft, draft_id, decision == "approve", note)
+    return mutate(request, booking_id, bookings.review_draft, draft_id, decision == "approve", note, feedback=decision)
 
 
 @router.post("/bookings/{booking_id}/deliver", dependencies=CSRF)
@@ -119,12 +137,12 @@ def deliver(
     video: Annotated[UploadFile | None, File()] = None, live_url: Annotated[str | None, Form()] = None,
 ):
     content = video.file.read(MAX_UPLOAD_BYTES + 1) if video else None
-    return mutate(request, booking_id, bookings.deliver, content=content, live_url=live_url)
+    return mutate(request, booking_id, bookings.deliver, content=content, live_url=live_url, feedback="delivery")
 
 
 @router.post("/bookings/{booking_id}/accept-file", dependencies=CSRF)
 def accept_file(request: Request, booking_id: UUID):
-    return mutate(request, booking_id, bookings.accept_file)
+    return mutate(request, booking_id, bookings.accept_file, feedback="accepted")
 
 
 @router.post("/bookings/{booking_id}/support", dependencies=CSRF)
@@ -136,7 +154,7 @@ def request_support(
 
 @router.post("/bookings/{booking_id}/review", dependencies=CSRF)
 def leave_review(request: Request, booking_id: UUID, rating: Annotated[int, Form()], body: Annotated[str, Form()]):
-    return mutate(request, booking_id, bookings.leave_review, rating, body, tab="details")
+    return mutate(request, booking_id, bookings.leave_review, rating, body, feedback="review")
 
 
 @router.get("/bookings/{booking_id}/assets/{asset_id}")

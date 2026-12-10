@@ -71,7 +71,7 @@ class PaymentTests(BookingFixture, unittest.TestCase):
         self.assertEqual(self.webhook(self.event("payout.processing", payout["amount_paise"], payout["provider_ref"])).status_code, 200)
         self.assertEqual(self.webhook(settle).status_code, 200)
         self.assertIn("Creator payout settled", self.business.get(self.room).text)
-        self.assertIn("Leave review", self.business.get(self.room).text)
+        self.assertIn("Leave a review", self.business.get(self.room).text)
 
     def test_late_capture_routes_to_refund_without_confirmation(self):
         with connect() as connection:

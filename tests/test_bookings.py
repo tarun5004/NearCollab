@@ -60,14 +60,21 @@ class BookingTests(BookingFixture, unittest.TestCase):
         self.assertEqual(self.post(self.business, f"{self.room}/messages", {"body": "Shoot confirmed."}).status_code, 303)
         self.assertIn("Shoot confirmed.", self.creator.get(self.room).text)
         self.assertEqual(self.draft(b"not video").status_code, 400)
-        self.assertEqual(self.draft().status_code, 303)
+        submitted = self.draft()
+        self.assertEqual(submitted.status_code, 303)
+        self.assertIn("Draft submitted for review.", self.creator.get(submitted.headers["location"]).text)
         first = self.latest_asset()
         self.assertEqual(self.creator.get(f"{self.room}/assets/{first}", headers={"Range": "bytes=0-7"}).content, VIDEO[:8])
         other, _ = self.user("creator")
         self.assertEqual(other.get(f"{self.room}/assets/{first}").status_code, 404)
         path = f"{self.room}/review-draft"
         self.assertEqual(self.post(self.business, path, {"decision": "revision", "draft_id": first, "note": "Add the store address."}).status_code, 303)
-        self.assertIn("Add the store address.", self.creator.get(self.room).text)
+        refreshed = self.creator.get(submitted.headers["location"]).text
+        self.assertIn("Add the store address.", refreshed)
+        self.assertNotIn("Draft submitted for review.", refreshed)
+        inbox = self.creator.get("/notifications").text
+        self.assertIn("You have a new booking message · Demo shop · Product demo", inbox)
+        self.assertIn("Open messages", inbox)
         self.assertEqual(self.draft().status_code, 303)
         second = self.latest_asset()
         self.assertEqual(self.post(self.business, path, {"decision": "approve", "draft_id": first}).status_code, 400)

@@ -28,7 +28,7 @@ def booking_room(booking_id, user_id):
             return None
         return (
             booking, store.list_messages(connection, booking_id), store.list_deliverables(connection, booking_id),
-            store.load_dispute(connection, booking_id),
+            store.load_dispute(connection, booking_id), store.load_review(connection, booking_id),
         )
 
 
@@ -41,8 +41,11 @@ def _require_room(connection, booking_id, user_id, statuses, role=None):
     return booking
 
 
-def _notify(connection, booking, recipient, message, category="bookings"):
-    add_notification(connection, booking[f"{recipient}_id"], message, f"/bookings/{booking['id']}", category)
+def _notify(connection, booking, recipient, message, category="bookings", tab="details"):
+    href = f"/bookings/{booking['id']}?tab={tab}"
+    partner = booking["creator_name"] if recipient == "business" else booking["business_name"]
+    activity = f"{message.rstrip('.')} · {partner} · {booking['project_title']}"
+    add_notification(connection, booking[f"{recipient}_id"], activity, href, category)
 
 
 def send_message(booking_id, user_id, body):
@@ -50,7 +53,7 @@ def send_message(booking_id, user_id, body):
         booking = _require_room(connection, booking_id, user_id, CHAT_STATES)
         store.add_message(connection, booking_id, user_id, check_text(body, 1, 2000, "Message"))
         recipient = "creator" if booking["business_id"] == user_id else "business"
-        _notify(connection, booking, recipient, "You have a new booking message.")
+        _notify(connection, booking, recipient, "You have a new booking message.", tab="messages")
 
 
 def upload_draft(booking_id, user_id, content):

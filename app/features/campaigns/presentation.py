@@ -32,20 +32,20 @@ business_role = role_dependency("business")
 creator_role = role_dependency("creator")
 
 
-def page(request, screen, status=200, **context):
+def page(request, user, screen, status=200, **context):
     token = csrf_token(request)
     response = templates.TemplateResponse(
         request, "campaigns.html",
-        {"screen": screen, "csrf": token, "payment_condition": PAYMENT_CONDITION, **context},
+        {"screen": screen, "user": user, "csrf": token, "payment_condition": PAYMENT_CONDITION, **context},
         status_code=status, headers={"Cache-Control": "no-store"},
     )
     set_cookie(response, CSRF_COOKIE, token, 3600)
     return response
 
 
-def new_campaign_page(request, draft=None, error="", status=200, selected=None, posting=""):
+def new_campaign_page(request, user, draft=None, error="", status=200, selected=None, posting=""):
     return page(
-        request, "new", status, goals=GOALS, localities=LOCALITIES,
+        request, user, "new", status, goals=GOALS, localities=LOCALITIES,
         draft=draft or {}, error=error, selected=selected, posting=posting, today=datetime.now(TIMEZONE).date(),
     )
 
@@ -60,7 +60,7 @@ def error_message(error):
 def campaign_list(request: Request, user=Depends(business_role)):
     if not user:
         return redirect("/sign-in")
-    return page(request, "campaigns", campaigns=campaigns.list_campaigns(user["id"]))
+    return page(request, user, "campaigns", campaigns=campaigns.list_campaigns(user["id"]))
 
 
 def selected_creator(creator_id):
@@ -91,7 +91,7 @@ def new_campaign(
             "budget": budget if budget and 0 < budget <= 1_000_000 else "",
             "shoot_date": shoot_date or "",
         }
-    return new_campaign_page(request, draft, selected=selected_creator(creator), posting=posting)
+    return new_campaign_page(request, user, draft, selected=selected_creator(creator), posting=posting)
 
 
 @router.post("/campaigns/new", dependencies=CSRF)
@@ -107,7 +107,7 @@ def create_campaign(
     try:
         validated = CampaignDraft.model_validate(draft)
     except ValidationError as error:
-        return new_campaign_page(request, draft, error_message(error), 400, selected_creator(creator), posting)
+        return new_campaign_page(request, user, draft, error_message(error), 400, selected_creator(creator), posting)
     campaign_id = campaigns.create_draft(user["id"], validated)
     if creator:
         if campaigns.review_invite(campaign_id, creator, user["id"]):
@@ -125,7 +125,7 @@ def campaign_match(request: Request, campaign_id: UUID, user=Depends(business_ro
     if result is None:
         raise HTTPException(404, "Campaign not found.")
     campaign, matches, invites = result
-    return page(request, "matches", campaign=campaign, matches=matches, invites=invites)
+    return page(request, user, "matches", campaign=campaign, matches=matches, invites=invites)
 
 
 def review_page(request, campaign_id, creator_id, user, terms=None, error="", status=200):
@@ -134,7 +134,7 @@ def review_page(request, campaign_id, creator_id, user, terms=None, error="", st
         raise HTTPException(404, "This creator is no longer an eligible match.")
     campaign, creator = result
     return page(
-        request, "review", status, campaign=campaign, creator=creator,
+        request, user, "review", status, campaign=campaign, creator=creator,
         terms=terms or {}, error=error,
     )
 
@@ -169,7 +169,7 @@ def send_invite(
 def offer_list(request: Request, user=Depends(creator_role)):
     if not user:
         return redirect("/sign-in")
-    return page(request, "offers", offers=campaigns.offers(user["id"]))
+    return page(request, user, "offers", offers=campaigns.offers(user["id"]))
 
 
 @router.get("/offers/{offer_id}")
@@ -179,7 +179,7 @@ def offer_details(request: Request, offer_id: UUID, user=Depends(creator_role)):
     offer = campaigns.offer(offer_id, user["id"])
     if offer is None:
         raise HTTPException(404, "Offer not found.")
-    return page(request, "offer", offer=offer)
+    return page(request, user, "offer", offer=offer)
 
 
 @router.post("/offers/{offer_id}", dependencies=CSRF)

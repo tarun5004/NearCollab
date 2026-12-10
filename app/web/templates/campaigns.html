@@ -8,19 +8,12 @@
   <link rel="stylesheet" href="/static/landing.css">
   <link rel="stylesheet" href="/static/discovery.css">
   <link rel="stylesheet" href="/static/campaigns.css">
+  <link rel="stylesheet" href="/static/workspace.css">
 </head>
 <body>
   {% set creator_view = screen in ("offer", "offers") %}
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="/" class="wordmark">NearCollab</a>
-      <nav class="discovery-nav{% if creator_view %} creator-header-nav{% endif %}" aria-label="{{ 'Creator' if creator_view else 'Business' }} navigation">
-        {% if creator_view %}<a href="/offers" aria-current="page">Offers</a><a href="/creator/profile">Profile</a>
-        {% else %}<a href="/discover">Find creators</a><a href="/campaigns" aria-current="page">My campaigns</a>{% endif %}
-        <a href="/bookings">Bookings</a><a href="/notifications" data-shortcut>Alerts</a><a href="/account" data-shortcut>Account</a>
-      </nav>
-    </div>
-  </header>
+  {% set workspace_section = "activity" %}
+  {% include "workspace-header.html" %}
   <main class="container discovery campaign-layout">
     <aside class="campaign-sidebar">
       {% if creator_view %}
@@ -76,7 +69,10 @@
         {% if request.query_params.get('invited') == '1' %}<p role="status">Invite sent.</p>{% endif %}
         {% if request.query_params.get('booking_unavailable') == '1' %}<p role="alert">This creator or booking slot is unavailable.</p>{% endif %}
         {% if invites %}
-          <h2>Invites</h2>
+          <div class="workspace-section-head"><h2>Invites</h2>
+          {% if invites | selectattr("status", "equalto", "sent") | list %}
+            <a class="booking-update" href="/campaigns/{{ campaign.id }}">Check for replies</a>
+          {% endif %}</div>
           {% for invite in invites %}
             <p>{{ invite.display_name }} · {{ 'Booked' if invite.booking_id else invite.status | capitalize }}</p>
             {% if invite.booking_id %}
@@ -176,6 +172,7 @@
           </form>
         {% elif offer.display_status == 'interested' %}
           <p class="campaign-tag">Waiting for business to book</p><p>Shoot pending payment</p>
+          <a class="booking-update" href="/offers/{{ offer.id }}">Check booking status</a>
         {% elif offer.display_status == 'declined' %}
           <p role="status">You declined this offer.</p>
         {% else %}
@@ -185,6 +182,6 @@
       </article>
     {% endif %}
   </main>
-{% if creator_view %}{% set creator_section = "offers" %}{% include "creator-mobile-nav.html" %}{% endif %}
+{% include "workspace-mobile-nav.html" %}
 </body>
 </html>

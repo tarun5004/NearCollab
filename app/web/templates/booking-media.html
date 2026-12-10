@@ -1,0 +1,9 @@
+<article class="draft-preview">
+  <strong>{{ 'Draft v' ~ item.version if item.kind == 'draft' else ('Final file' if item.kind == 'file' else 'Live post') }}</strong>
+  {% if item.kind == 'live' %}
+    <a href="{{ item.live_url }}" target="_blank" rel="noopener noreferrer">View live post</a>
+  {% else %}
+    <video controls playsinline preload="none" aria-label="{{ 'Draft version ' ~ item.version if item.kind == 'draft' else 'Final file' }}" src="{{ room }}/assets/{{ item.id }}"></video>
+  {% endif %}
+  {% if item.review_note %}<p>{{ item.review_note }}</p>{% endif %}
+</article>

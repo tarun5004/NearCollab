@@ -1,0 +1,106 @@
+{% if state == "awaiting_payment" %}
+  {% if booking.checkout_expired %}
+    <h2>Checkout expired</h2><p>Choose a creator again from your campaign to reserve a new slot.</p>
+    <a class="action" href="/campaigns/{{ booking.campaign_id }}">Back to campaign</a>
+  {% else %}
+    <h2>Pay to confirm the shoot</h2><p>The slot is reserved while payment is pending. The workspace opens after capture.</p>
+    <a class="action" href="/checkout/{{ booking.id }}">Review &amp; pay</a>
+  {% endif %}
+{% elif state in ("confirmed", "revision_requested") %}
+  {% if business %}
+    <h2>{{ 'Waiting for the revised draft' if state == 'revision_requested' else 'Waiting for the first draft' }}</h2>
+    <p>{{ booking.creator_name }} will upload the draft here when it’s ready.</p>
+    <a class="secondary" href="{{ room }}?tab=messages">Message {{ booking.creator_name }}</a>
+    <a class="booking-update" href="{{ room }}?tab=details">Check for a draft</a>
+  {% else %}
+    <h2>{{ 'Upload your revised draft' if state == 'revision_requested' else 'Upload your first draft' }}</h2>
+    {% if state == 'revision_requested' and current_draft.review_note %}
+      <div class="revision-note"><strong>Feedback from {{ booking.business_name }}</strong><p>{{ current_draft.review_note }}</p></div>
+    {% else %}
+      <p>Upload the agreed deliverable for {{ booking.business_name }} to review.</p>
+    {% endif %}
+    <form action="{{ room }}/drafts" method="post" enctype="multipart/form-data" class="booking-form">
+      {{ token() }}
+      <label>Draft video <small>MP4 up to {{ upload_size }}</small><input name="video" type="file" accept="video/mp4,.mp4" required></label>
+      <button class="action">Upload draft</button>
+    </form>
+  {% endif %}
+{% elif state == "draft_review" %}
+  <h2>{{ 'Review the latest draft' if business else 'Your draft is with the business' }}</h2>
+  {% if current_draft %}
+    <p>Draft v{{ current_draft.version }} · Review by {{ current_draft.deadline }}</p>
+    {% with item=current_draft %}{% include "booking-media.html" %}{% endwith %}
+  {% endif %}
+  {% if business and current_draft %}
+    <div class="draft-actions">
+      {% if current_draft.version <= booking.revisions %}
+        <details class="revision-request">
+          <summary>Request revision</summary>
+          <form action="{{ room }}/review-draft" method="post" class="booking-form">
+            {{ token() }}<input type="hidden" name="draft_id" value="{{ current_draft.id }}">
+            <label>Revision feedback <textarea name="note" minlength="3" maxlength="2000" rows="2" required></textarea></label>
+            <button name="decision" value="revision" class="secondary">Send revision request</button>
+          </form>
+        </details>
+      {% else %}
+        <p class="booking-muted">The agreed revision limit has been reached.</p>
+      {% endif %}
+      <form action="{{ room }}/review-draft" method="post" class="booking-form">
+        {{ token() }}<input type="hidden" name="draft_id" value="{{ current_draft.id }}">
+        <button name="decision" value="approve" class="action">Approve draft</button>
+      </form>
+    </div>
+  {% elif not business %}<a class="booking-update" href="{{ room }}?tab=details">Check for feedback</a>{% endif %}
+{% elif state == "approved" %}
+  {% if business and final_file %}
+    <h2>Check the final video</h2><p>Accept the file to complete delivery and unlock the creator’s payout.</p>
+    {% with item=final_file %}{% include "booking-media.html" %}{% endwith %}
+    <form action="{{ room }}/accept-file" method="post" class="booking-form">{{ token() }}<button class="action">Accept final file</button></form>
+  {% elif business %}
+    <h2>{{ 'Waiting for the live post' if booking.posting == 'post' else 'Waiting for the final file' }}</h2>
+    <p>{{ booking.creator_name }} will share {{ 'the live URL' if booking.posting == 'post' else 'the final video' }} here.</p>
+    <a class="booking-update" href="{{ room }}?tab=details">Check delivery</a>
+  {% elif final_file %}
+    <h2>Waiting for file acceptance</h2><p>{{ booking.business_name }} can now review and accept the final video.</p>
+    <a class="booking-update" href="{{ room }}?tab=details">Check acceptance</a>
+  {% else %}
+    <h2>{{ 'Share the live post' if booking.posting == 'post' else 'Deliver the final video' }}</h2>
+    <p>{{ 'Post the approved video on your agreed channel, then share the live URL.' if booking.posting == 'post' else 'Upload the approved final file so the business can accept it.' }}</p>
+    <form action="{{ room }}/deliver" method="post" enctype="multipart/form-data" class="booking-form">
+      {{ token() }}
+      {% if booking.posting == "post" %}
+        <label>Live post link <input name="live_url" type="url" maxlength="1024" placeholder="https://…" required></label>
+        <button class="action">Add live link</button>
+      {% else %}
+        <label>Final MP4 <small>Up to {{ upload_size }}</small><input name="video" type="file" accept="video/mp4,.mp4" required></label>
+        <button class="action">Deliver final file</button>
+      {% endif %}
+    </form>
+  {% endif %}
+{% elif state == "delivered" %}
+  <h2>{{ 'Delivery is ready' if business else 'Delivery complete' }}</h2>
+  <p>{{ 'The creator payout is tracked separately below.' if business else 'Check your payout below.' }}</p>
+  {% for item in deliverables if item.kind != 'draft' %}{% include "booking-media.html" %}{% endfor %}
+{% elif state == "completed" %}
+  <h2>Booking complete</h2><p>The work was delivered and the creator payout settled.</p>
+  {% if business %}
+    <a class="action" href="/campaigns/new?rebook={{ booking.id }}">Book again</a>
+    {% if review %}
+      <div class="revision-note"><strong>Your review · {{ review.rating }}/5</strong><p>{{ review.body }}</p></div>
+    {% else %}
+      <details class="revision-request">
+        <summary>Leave a review</summary>
+        <form action="{{ room }}/review" method="post" class="booking-form">
+          {{ token() }}
+          <label>Rating <select name="rating" required aria-label="Rating"><option value="">Choose a rating</option>{% for score in [5, 4, 3, 2, 1] %}<option value="{{ score }}">{{ score }} / 5</option>{% endfor %}</select></label>
+          <label>Review <textarea name="body" minlength="3" maxlength="1000" required rows="2"></textarea></label>
+          <button class="secondary">Submit review</button>
+        </form>
+      </details>
+    {% endif %}
+  {% endif %}
+{% elif state == "disputed" %}
+  <h2>Support is reviewing this booking</h2><p>Draft, delivery and payout actions are paused until the request is resolved.</p>
+{% else %}
+  <h2>This booking was cancelled</h2>{% if business %}<a class="secondary" href="/checkout/{{ booking.id }}">Check payment or refund status</a>{% endif %}
+{% endif %}
