@@ -2,6 +2,32 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: NearCollab Foundation
 
+Parameters:
+  DatabaseUrl:
+    Type: String
+    NoEcho: true
+    Default: ''
+  OtpSecret:
+    Type: String
+    NoEcho: true
+    Default: ''
+  SmtpHost:
+    Type: String
+    Default: ''
+  SmtpPort:
+    Type: String
+    Default: '587'
+  SmtpFrom:
+    Type: String
+    Default: ''
+  SmtpUsername:
+    Type: String
+    Default: ''
+  SmtpPassword:
+    Type: String
+    NoEcho: true
+    Default: ''
+
 Resources:
   FoundationApi:
     Type: AWS::Serverless::HttpApi
@@ -14,6 +40,15 @@ Resources:
       Architectures: [x86_64]
       MemorySize: 256
       Timeout: 10
+      Environment:
+        Variables:
+          DATABASE_URL: !Ref DatabaseUrl
+          OTP_SECRET: !Ref OtpSecret
+          SMTP_HOST: !Ref SmtpHost
+          SMTP_PORT: !Ref SmtpPort
+          SMTP_FROM: !Ref SmtpFrom
+          SMTP_USERNAME: !Ref SmtpUsername
+          SMTP_PASSWORD: !Ref SmtpPassword
       Events:
         Home:
           Type: HttpApi
@@ -27,6 +62,30 @@ Resources:
             ApiId: !Ref FoundationApi
             Path: /health
             Method: GET
+        SignIn:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /sign-in
+            Method: ANY
+        SignInSteps:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /sign-in/{step}
+            Method: ANY
+        Account:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /account
+            Method: GET
+        SignOut:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /sign-out
+            Method: POST
         Assets:
           Type: HttpApi
           Properties:

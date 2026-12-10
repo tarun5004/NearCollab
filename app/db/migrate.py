@@ -1,17 +1,24 @@
-"""Apply the Foundation database baseline with the PostgreSQL client."""
+"""Apply pending migrations in filename order in one transaction."""
 
-import subprocess
 from pathlib import Path
 
-BASELINE = Path(__file__).resolve().parents[2] / "migrations" / "001_enable_postgis.sql"
+from app.db.connection import connect
+
+MIGRATIONS = Path(__file__).resolve().parents[2] / "migrations"
 
 
 def main() -> None:
-    # psql reads standard libpq environment variables and credentials.
-    subprocess.run(
-        ["psql", "-X", "--set=ON_ERROR_STOP=1", "--single-transaction", "--file", str(BASELINE)],
-        check=True,
-    )
+    with connect() as connection:
+        connection.execute("SELECT pg_advisory_xact_lock(792071330)")
+        connection.execute("CREATE TABLE IF NOT EXISTS schema_migrations (filename text PRIMARY KEY)")
+        applied = {
+            row["filename"] for row in connection.execute("SELECT filename FROM schema_migrations")
+        }
+        for migration in sorted(MIGRATIONS.glob("[0-9][0-9][0-9]_*.sql")):
+            if migration.name not in applied:
+                connection.execute(migration.read_text(), prepare=False)
+                connection.execute("INSERT INTO schema_migrations VALUES (%s)", (migration.name,))
+                print(f"Applied {migration.name}")
 
 
 if __name__ == "__main__":

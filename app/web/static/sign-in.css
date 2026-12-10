@@ -1,0 +1,95 @@
+.sign-in-page {
+  min-height: 100vh;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding: clamp(22px, 10vh, 86px) 16px 24px;
+}
+.sign-in-card {
+  position: relative;
+  width: min(100%, 402px);
+  border: 1px solid #ced5cd;
+  border-radius: 20px;
+  padding: 20px;
+  background: #fffefa;
+  color: #101e17;
+}
+.sign-in-card .wordmark { display: block; padding-left: 33px; font-weight: 800; text-decoration: none; }
+.sign-in-card h1 { margin: 14px 0 5px 33px; font-size: 1.52rem; max-width: none; letter-spacing: -.04em; }
+.sign-in-card p { line-height: 1.45; overflow-wrap: anywhere; }
+.sign-in-card .back { position: absolute; top: 54px; left: 16px; width: 32px; text-align: center; text-decoration: none; }
+.sign-in-card form { margin-top: 15px; }
+.sign-in-card input { font: inherit; }
+.email-input { position: relative; }
+.email-input span { position: absolute; left: 13px; top: 10px; }
+.email-input input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #b7c2ba;
+  border-radius: 11px;
+  padding: 8px 12px 8px 38px;
+  background: #fff;
+}
+.sign-in-action {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--lime);
+  color: var(--forest);
+  font-weight: 750;
+  cursor: pointer;
+}
+.sign-in-action:hover { background: #cbe950; }
+.otp-input { position: relative; }
+.otp-input input {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #b7c2ba;
+  border-radius: 10px;
+  color: var(--forest);
+}
+.otp-cells { display: none; }
+.otp-input.enhanced .otp-cells { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.otp-cells span {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid #c5cec7;
+  border-radius: 9px;
+  background: #fff;
+  font-weight: 750;
+}
+.otp-input.enhanced input { position: absolute; inset: 0; color: transparent; background: transparent; border-color: transparent; caret-color: transparent; }
+.resend-form { text-align: center; }
+.resend {
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--forest);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.resend:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.role-form { display: grid; gap: 8px; }
+.role-option {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  border: 1px solid #d2d9d1;
+  border-radius: 12px;
+  padding: 9px;
+  text-align: left;
+  background: #fff;
+  color: var(--forest);
+  cursor: pointer;
+}
+.role-option:hover { background: #f4f8e8; }
+.role-option small { display: block; color: var(--ink); }
+.role-icon { display: grid; place-items: center; height: 36px; border-radius: 9px; background: #eaf6c9; }
+.form-error { margin-top: 10px; font-weight: 650; color: #9b272b; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

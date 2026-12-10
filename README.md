@@ -17,13 +17,15 @@ Open http://127.0.0.1:3000/ for the landing page or run
 `curl -fsS http://127.0.0.1:3000/health` for the liveness check.
 The landing page and liveness check run independently of the database.
 The locality picker previews the selection. The booking card is demo data, with a generated creator photo and a storefront crop from the V2 board.
-Run `python -m unittest discover -s tests` to check the Lambda entrypoint locally.
+Install `requirements-dev.txt` and run `python -m unittest discover -s tests`.
+Set `NEARCOLLAB_INTEGRATION_DATABASE_URL` to a disposable migrated database to
+include the PostgreSQL identity tests.
 
 ## Initialize PostgreSQL/PostGIS
 
 Use a PostgreSQL server with the matching PostGIS package installed and an
 existing database. Run the baseline with a role permitted to create the PostGIS
-extension in that database. The command uses the usual PostgreSQL client
+extension in that database. Set `DATABASE_URL` or use the usual libpq
 settings, such as `PGHOST`, `PGPORT`, `PGUSER`, and `PGDATABASE`.
 
 ```sh
@@ -31,8 +33,19 @@ python -m app.db.migrate
 psql -X -v ON_ERROR_STOP=1 -c 'SELECT PostGIS_Full_Version();'
 ```
 
-The baseline runs in one transaction and can be reapplied. It enables PostGIS
-for the target database. Business tables begin with their respective milestones.
+The migration command applies pending numbered SQL files in one transaction.
+It enables PostGIS and creates the sign-in tables. Re-running it skips files
+already recorded in `schema_migrations`.
+
+## Sign in locally
+
+After running migrations, set `OTP_SECRET` to a random value of at least 32
+characters. Set `SMTP_HOST`, `SMTP_PORT` (defaults to 587) and `SMTP_FROM`.
+For authenticated SMTP set `SMTP_USERNAME` and `SMTP_PASSWORD`. STARTTLS is
+on by default. Set `SMTP_STARTTLS=0` only for a local mail catcher. For local
+HTTP development set `COOKIE_SECURE=0`. Open `/sign-in`, enter an email, and
+retrieve the six-digit code from your inbox or local mail catcher. First-time
+users choose Business / Shop or Creator.
 
 ## Build the Lambda package
 

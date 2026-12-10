@@ -180,3 +180,36 @@ h1 {
   .how { display: block; }
   .how ol { grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
 }
+
+.desktop-nav { display: flex; align-items: center; gap: 27px; }
+.header-inner nav .sign-in-link { padding: 9px 24px; border-radius: 999px; background: var(--lime); }
+.mobile-nav { display: none; position: relative; }
+.mobile-nav summary {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--forest);
+  cursor: pointer;
+  list-style: none;
+}
+.mobile-nav summary::-webkit-details-marker { display: none; }
+.mobile-nav nav {
+  position: absolute;
+  z-index: 2;
+  top: 48px;
+  right: 0;
+  display: grid;
+  min-width: 156px;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--cream);
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .desktop-nav { display: none; }
+  .mobile-nav { display: block; }
+}

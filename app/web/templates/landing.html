@@ -12,7 +12,17 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="wordmark" href="{{ url_for('landing').path }}">{{ app_name }}</a>
-      <nav aria-label="Main navigation"><a href="#for-creators">For creators</a></nav>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#for-creators">For creators</a>
+        <a class="sign-in-link" href="/sign-in">Sign in</a>
+      </nav>
+      <details class="mobile-nav">
+        <summary aria-label="Menu"><span aria-hidden="true">☰</span></summary>
+        <nav aria-label="Mobile navigation">
+          <a href="#for-creators">For creators</a>
+          <a class="sign-in-link" href="/sign-in">Sign in</a>
+        </nav>
+      </details>
     </div>
   </header>
 

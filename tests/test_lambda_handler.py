@@ -40,3 +40,11 @@ class FoundationTests(unittest.TestCase):
         response = request("/", "locality=Unknown")
         self.assertIn("<option selected>Noida</option>", response["body"])
         self.assertIn('id="locality-preview" class="preview" role="status" hidden', response["body"])
+
+
+    def test_sign_in_screen_and_assets(self):
+        response = request("/sign-in")
+        self.assertEqual(response["statusCode"], 200)
+        self.assertIn("Enter your email", response["body"])
+        self.assertEqual(request("/static/sign-in.css")["statusCode"], 200)
+        self.assertEqual(request("/static/sign-in.js")["statusCode"], 200)

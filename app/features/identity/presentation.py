@@ -1,0 +1,143 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Form, Request
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
+
+from app.features.identity import application as identity
+from app.features.identity.domain import SESSION_SECONDS, SignInError
+from app.settings import WEB_DIR
+from app.web.security import CSRF_COOKIE, csrf_token, require_csrf, set_cookie
+
+router = APIRouter()
+templates = Jinja2Templates(directory=WEB_DIR / "templates")
+SESSION = "nearcollab_session"
+CHALLENGE = "nearcollab_otp"
+CSRF = [Depends(require_csrf)]
+
+
+def viewer(request: Request):
+    return identity.current_user(request.cookies.get(SESSION, ""))
+
+
+def redirect(path: str):
+    return RedirectResponse(path, status_code=303, headers={"Cache-Control": "no-store"})
+
+
+def screen(request: Request, step: str, status_code: int = 200, **context):
+    token = csrf_token(request)
+    response = templates.TemplateResponse(
+        request,
+        "sign-in.html",
+        {"step": step, "csrf": token, **context},
+        status_code=status_code,
+        headers={"Cache-Control": "no-store"},
+    )
+    set_cookie(response, CSRF_COOKIE, token, 3600)
+    return response
+
+
+@router.get("/sign-in")
+def sign_in(request: Request):
+    user = viewer(request)
+    if user:
+        return redirect("/account" if user["role"] else "/sign-in/role")
+    return screen(request, "email")
+
+
+def send(request: Request, email: str, pending=None):
+    try:
+        challenge = identity.request_code(email, request.client.host if request.client else "unknown")
+    except SignInError as error:
+        if pending:
+            return screen(request, "otp", 400, pending=pending, error=str(error))
+        return screen(request, "email", 400, email=email, error=str(error))
+    response = redirect("/sign-in/verify")
+    set_cookie(response, CHALLENGE, challenge, 600)
+    return response
+
+
+@router.post("/sign-in", dependencies=CSRF)
+def request_code(request: Request, email: Annotated[str, Form(max_length=254)]):
+    if viewer(request):
+        return redirect("/sign-in")
+    return send(request, email)
+
+
+@router.get("/sign-in/verify")
+def otp_form(request: Request):
+    if viewer(request):
+        return redirect("/sign-in")
+    pending = identity.pending_challenge(request.cookies.get(CHALLENGE, ""))
+    if pending:
+        return screen(request, "otp", pending=pending)
+    return redirect("/sign-in")
+
+
+@router.post("/sign-in/verify", dependencies=CSRF)
+def check_code(request: Request, code: Annotated[str, Form(max_length=6)]):
+    if viewer(request):
+        return redirect("/sign-in")
+    challenge = request.cookies.get(CHALLENGE, "")
+    if challenge and len(code) == 6 and code.isascii() and code.isdecimal():
+        verified = identity.verify_code(challenge, code)
+        if verified:
+            token, user = verified
+            response = redirect("/account" if user["role"] else "/sign-in/role")
+            set_cookie(response, SESSION, token, SESSION_SECONDS)
+            response.delete_cookie(CHALLENGE)
+            return response
+    pending = identity.pending_challenge(challenge)
+    if pending is None:
+        return screen(request, "email", 400, error="This code expired. Request a new one.")
+    message = "That code doesn’t match. Try again." if pending["attempts_left"] else "Request a new code to continue."
+    return screen(request, "otp", 400, pending=pending, error=message)
+
+
+@router.post("/sign-in/resend", dependencies=CSRF)
+def resend_code(request: Request):
+    if viewer(request):
+        return redirect("/sign-in")
+    pending = identity.pending_challenge(request.cookies.get(CHALLENGE, ""))
+    if pending:
+        return send(request, pending["email"], pending)
+    return redirect("/sign-in")
+
+
+@router.get("/sign-in/role")
+def role_form(request: Request):
+    user = viewer(request)
+    if user is None:
+        return redirect("/sign-in")
+    if user["role"]:
+        return redirect("/account")
+    return screen(request, "role")
+
+
+@router.post("/sign-in/role", dependencies=CSRF)
+def select_role(request: Request, role: Annotated[str, Form()]):
+    user = viewer(request)
+    if user is None or user["role"]:
+        return redirect("/sign-in")
+    try:
+        identity.choose_role(user["id"], role)
+    except SignInError as error:
+        return screen(request, "role", 400, error=str(error))
+    return redirect("/account")
+
+
+@router.get("/account")
+def account(request: Request):
+    user = viewer(request)
+    if user is None or user["role"] is None:
+        return redirect("/sign-in")
+    return screen(request, "account", user=user)
+
+
+@router.post("/sign-out", dependencies=CSRF)
+def sign_out(request: Request):
+    identity.sign_out(request.cookies.get(SESSION, ""))
+    response = redirect("/")
+    response.delete_cookie(SESSION)
+    response.delete_cookie(CSRF_COOKIE)
+    return response
