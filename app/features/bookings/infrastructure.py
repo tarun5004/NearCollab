@@ -95,15 +95,27 @@ def room(connection, booking_id, user_id, *, lock=False):
 
 def list_messages(connection, booking_id):
     return list(reversed(connection.execute(
-        "SELECT author_id, body, sent_at FROM messages WHERE booking_id = %s ORDER BY id DESC LIMIT 100",
+        "SELECT id, author_id, body, sent_at FROM messages WHERE booking_id = %s ORDER BY id DESC LIMIT 100",
         (booking_id,),
     ).fetchall()))
 
 
-def add_message(connection, booking_id, user_id, body):
-    connection.execute(
-        "INSERT INTO messages (booking_id, author_id, body) VALUES (%s, %s, %s)", (booking_id, user_id, body)
-    )
+def messages_after(connection, booking_id, after, limit):
+    return connection.execute(
+        """SELECT id, author_id, body FROM messages
+           WHERE booking_id = %s AND id > %s ORDER BY id LIMIT %s""",
+        (booking_id, after, limit),
+    ).fetchall()
+
+
+def add_message(connection, booking_id, user_id, body, request_id=None):
+    return connection.execute(
+        """
+        INSERT INTO messages (booking_id, author_id, body, request_id) VALUES (%s, %s, %s, %s)
+        ON CONFLICT (booking_id, author_id, request_id) DO NOTHING RETURNING id
+        """,
+        (booking_id, user_id, body, request_id),
+    ).fetchone()
 
 
 def list_deliverables(connection, booking_id):

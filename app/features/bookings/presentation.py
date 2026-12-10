@@ -1,10 +1,10 @@
 import re
 from typing import Annotated
-from uuid import UUID
+from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import Response
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import JSONResponse, Response
 
 from app.features.bookings import application as bookings
 from app.features.bookings.domain import MAX_UPLOAD_BYTES, STATUS_LABELS, UPLOAD_SIZE_LABEL, BookingError
@@ -63,7 +63,7 @@ def room_page(request, booking_id, user, status=200, error="", tab="details"):
         current_draft=drafts[-1] if drafts else None, dispute=dispute, review=review, tab=tab if tab in TABS else "details",
         business=booking["business_id"] == user["id"], error=error, confirmation=confirmation,
         payout=payout_status(booking_id, user['id']), sandbox=sandbox_ready(),
-        chat_enabled=booking["status"] in bookings.CHAT_STATES,
+        chat_enabled=booking["status"] in bookings.CHAT_STATES, message_request_id=uuid4(),
     )
 
 
@@ -111,9 +111,24 @@ def mutate(request, booking_id, action, *args, tab="details", feedback="", **kwa
     return redirect(f"/bookings/{booking_id}?tab={tab}{suffix}")
 
 
+@router.get("/bookings/{booking_id}/messages")
+def message_updates(request: Request, booking_id: UUID, after: Annotated[int, Query(ge=0, le=2**63-1)] = 0):
+    user = viewer(request)
+    if user is None:
+        raise HTTPException(401, "Sign in to see booking messages.")
+    try:
+        messages, more = bookings.recent_messages(booking_id, user["id"], after)
+    except LookupError as error:
+        raise HTTPException(404, "Conversation unavailable.") from error
+    return JSONResponse({"messages": messages, "more": more}, headers={"Cache-Control": "private, no-store"})
+
+
 @router.post("/bookings/{booking_id}/messages", dependencies=CSRF)
-def send_message(request: Request, booking_id: UUID, body: Annotated[str, Form()]):
-    return mutate(request, booking_id, bookings.send_message, body, tab="messages", feedback="message")
+def send_message(
+    request: Request, booking_id: UUID, body: Annotated[str, Form()],
+    request_id: Annotated[UUID | None, Form()] = None,
+):
+    return mutate(request, booking_id, bookings.send_message, body, request_id, tab="messages", feedback="message")
 
 
 @router.post("/bookings/{booking_id}/drafts", dependencies=CSRF)

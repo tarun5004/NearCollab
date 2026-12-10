@@ -48,12 +48,30 @@ def _notify(connection, booking, recipient, message, category="bookings", tab="d
     add_notification(connection, booking[f"{recipient}_id"], activity, href, category)
 
 
-def send_message(booking_id, user_id, body):
+def recent_messages(booking_id, user_id, after):
+    with connect() as connection:
+        booking = store.room(connection, booking_id, user_id)
+        if booking is None or booking["status"] not in CHAT_STATES:
+            raise LookupError
+        messages = store.messages_after(connection, booking_id, after, 101)
+        return [
+            {
+                "id": str(message["id"]),
+                "author": booking["business_name"] if message["author_id"] == booking["business_id"] else booking["creator_name"],
+                "body": message["body"],
+                "own": message["author_id"] == user_id,
+            }
+            for message in messages[:100]
+        ], len(messages) > 100
+
+
+def send_message(booking_id, user_id, body, request_id=None):
     with connect() as connection:
         booking = _require_room(connection, booking_id, user_id, CHAT_STATES)
-        store.add_message(connection, booking_id, user_id, check_text(body, 1, 2000, "Message"))
-        recipient = "creator" if booking["business_id"] == user_id else "business"
-        _notify(connection, booking, recipient, "You have a new booking message.", tab="messages")
+        message = check_text(body, 1, 2000, "Message")
+        if store.add_message(connection, booking_id, user_id, message, request_id):
+            recipient = "creator" if booking["business_id"] == user_id else "business"
+            _notify(connection, booking, recipient, "You have a new booking message.", tab="messages")
 
 
 def upload_draft(booking_id, user_id, content):

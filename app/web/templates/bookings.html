@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/static/workspace.css">
   <link rel="stylesheet" href="/static/bookings.css">
   <link rel="stylesheet" href="/static/interior.css">
+  {% if tab == "messages" and chat_enabled %}<script defer src="/static/booking-chat.js"></script>{% endif %}
 </head>
 <body>
 {% macro money(paise) %}₹{{ "{:,.2f}".format(paise / 100).removesuffix('.00') }}{% endmacro %}
@@ -59,19 +60,21 @@
       <section class="campaign-panel booking-messages"{% if tab != "messages" %} hidden{% endif %}>
         <div class="workspace-section-head"><h2>Messages</h2><a href="{{ room }}?tab=messages">Refresh conversation</a></div>
         {% if chat_enabled %}
-          <div class="chat-thread">
+          <div class="chat-thread" role="log" aria-label="Booking conversation"
+            data-updates="{{ room }}/messages" data-cursor="{{ messages[-1].id if messages else 0 }}">
           {% for message in messages %}
             <article class="chat-message{% if message.author_id == user.id %} own{% endif %}">
               <strong>{{ booking.business_name if message.author_id == booking.business_id else booking.creator_name }}</strong>
               <p>{{ message.body }}</p>
             </article>
-          {% else %}<p class="booking-muted">Start the conversation with shoot timing or creative notes.</p>{% endfor %}
+          {% else %}<p class="booking-muted" data-empty-thread>Start the conversation with shoot timing or creative notes.</p>{% endfor %}
           </div>
+          <p class="booking-muted" data-chat-status role="status" hidden></p>
           {% if current_draft %}
             <a class="draft-shortcut" href="{{ room }}?tab=details#work-files">View drafts and feedback <span aria-hidden="true">→</span></a>
           {% endif %}
           <form action="{{ room }}/messages" method="post" class="message-composer">
-            {{ token() }}<label>Send a message <textarea name="body" rows="2" maxlength="2000" required placeholder="Write a message…"></textarea></label>
+            {{ token() }}<input type="hidden" name="request_id" value="{{ message_request_id }}"><label>Send a message <textarea name="body" rows="2" maxlength="2000" required placeholder="Write a message…"></textarea></label>
             <button class="action">Send</button>
           </form>
         {% else %}<p>Messages open after payment is confirmed.</p>{% endif %}

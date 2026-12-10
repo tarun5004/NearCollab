@@ -1,6 +1,7 @@
 import os
 import unittest
-from uuid import UUID
+from concurrent.futures import ThreadPoolExecutor
+from uuid import UUID, uuid4
 
 from app.db.connection import connect
 from test_campaigns import CampaignFixture
@@ -53,6 +54,29 @@ class BookingTests(BookingFixture, unittest.TestCase):
             snapshot = connection.execute("SELECT * FROM terms_snapshots WHERE booking_id = %s", (self.booking_id,)).fetchone()
         self.assertEqual(snapshot["usage_rights"], "Brand ads for 90 days")
         self.assertEqual(snapshot["platform_fee_paise"], 0)
+
+    def test_chat_cursor_and_concurrent_retry_are_participant_scoped(self):
+        self.reserve()
+        path = f"{self.room}/messages"
+        self.assertEqual(self.creator.get(path).status_code, 404)
+        self.simulate_confirmed_capture()
+        other, _ = self.user("creator")
+        self.assertEqual(other.get(path).status_code, 404)
+        data = {"body": "Same message retried.", "request_id": str(uuid4())}
+        with ThreadPoolExecutor(max_workers=3) as executor:
+            statuses = list(executor.map(lambda _: self.post(self.business, path, data).status_code, range(3)))
+        self.assertEqual(statuses, [303, 303, 303])
+        updates = self.creator.get(path).json()
+        message, = updates["messages"]
+        self.assertEqual(message["author"], "Demo shop")
+        self.assertFalse(message["own"])
+        self.assertTrue(self.business.get(path).json()["messages"][0]["own"])
+        self.assertEqual(self.creator.get(path, params={"after": message["id"]}).json()["messages"], [])
+        with connect() as connection:
+            count = connection.execute(
+                "SELECT count(*) FROM notifications WHERE href = %s", (f"{self.room}?tab=messages",),
+            ).fetchone()["count"]
+        self.assertEqual(count, 1)
 
     def test_booking_revisions_delivery_and_asset_ownership(self):
         self.reserve()
