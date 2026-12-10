@@ -8,7 +8,7 @@ Mobile-first marketplace for Indian local businesses to discover and book nearby
 - [Product requirements](docs/NearCollab-PRD.md)
 - [System design](docs/NearCollab-SSD.md)
 - [Process and data contract](docs/NearCollab-Process-and-Data-Contract.md)
-- [UI mockups](docs/ui-reference/README.md)
+- [Current mobile and desktop UI references](docs/ui-reference-v2/README.md)
 
 ## First Codex task
 
