@@ -1,23 +1,9 @@
-import os
-import smtplib
-import ssl
-from email.message import EmailMessage
-
 from app.features.identity.domain import RESEND_SECONDS, SESSION_SECONDS, SignInError
+from app.mail import send_mail
 
 
 def send_code(email: str, code: str) -> None:
-    message = EmailMessage()
-    message["From"] = os.environ["SMTP_FROM"]
-    message["To"] = email
-    message["Subject"] = "Your NearCollab sign-in code"
-    message.set_content(f"Your NearCollab sign-in code is {code}. It expires in 10 minutes.")
-    with smtplib.SMTP(os.environ["SMTP_HOST"], int(os.getenv("SMTP_PORT", "587")), timeout=5) as smtp:
-        if os.getenv("SMTP_STARTTLS", "1") == "1":
-            smtp.starttls(context=ssl.create_default_context())
-        if username := os.getenv("SMTP_USERNAME"):
-            smtp.login(username, os.environ["SMTP_PASSWORD"])
-        smtp.send_message(message)
+    send_mail(email, "Your NearCollab sign-in code", f"Your NearCollab sign-in code is {code}. It expires in 10 minutes.")
 
 
 def reserve_challenge(connection, email: str, challenge: str, digest: str, client: str) -> None:

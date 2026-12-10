@@ -4,6 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from app.features.campaigns.presentation import router as campaigns_router
 from app.features.creators.presentation import router as creators_router
 from app.features.identity.presentation import router as identity_router
+from app.features.notifications.presentation import router as notifications_router
 from app.settings import APP_NAME, WEB_DIR
 from app.web.routes import router
 
@@ -13,3 +14,4 @@ app.include_router(router)
 app.include_router(identity_router)
 app.include_router(creators_router)
 app.include_router(campaigns_router)
+app.include_router(notifications_router)

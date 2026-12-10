@@ -67,6 +67,20 @@ payout, usage, revisions and the review window before sending an invite.
 Creators open **Offers** to review and respond. Invites expire after 72 hours
 or at the end of the shoot date in India, whichever is earlier.
 
+## Notifications and account
+
+The inbox opens the relevant offer or campaign and marks the update as read.
+Account settings control which categories dispatch email. The dispatcher uses
+the same SMTP settings as sign-in and requires `APP_PUBLIC_URL` for deep links.
+
+```sh
+python -m app.features.notifications.application
+```
+
+SAM's scheduled dispatcher defaults to disabled. Enable it through
+`SendNotificationEmails` only after configuring SMTP and the public app URL.
+The PWA caches a public offline message and fetches account pages from the server.
+
 ## Build the Lambda package
 
 With AWS SAM CLI, Make, and Python 3.12 available, run from the repository root.

@@ -3,10 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% set heading = {"email": "Enter your email", "otp": "Enter OTP", "role": "Continue as", "account": "Account"}[step] %}
+  {% set heading = {"email": "Enter your email", "otp": "Enter OTP", "role": "Continue as", "account": "Account", "signout": "Sign out?"}[step] %}
   <title>{{ heading }} · NearCollab</title>
   <link rel="stylesheet" href="/static/landing.css">
   <link rel="stylesheet" href="/static/sign-in.css">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  {% if step == "account" %}<script src="/static/pwa.js" defer></script>{% endif %}
   {% if step == "otp" %}<script src="/static/sign-in.js" defer></script>{% endif %}
 </head>
 <body class="sign-in-page">
@@ -57,12 +59,21 @@
           <span aria-hidden="true">›</span>
         </button>
       </form>
-    {% else %}
+    {% elif step == "account" %}
       <p>{{ user.email }}</p>
       <p>{{ 'Business / Shop' if user.role == 'business' else 'Creator' }}</p>
       {% if user.role == 'creator' %}<p><a href="/offers">Offers</a></p><p><a href="/creator/profile">Complete your onboarding</a></p>
       {% else %}<p><a href="/discover">Find creators</a></p><p><a href="/campaigns">My campaigns</a></p>{% endif %}
-      <form action="/sign-out" method="post">
+      <p><a href="/notifications">Notifications</a></p>
+      <p><a href="/account/settings">Account settings</a></p>
+      <p><a href="/account/tour">Replay tour</a></p>
+      <p><button type="button" class="secondary install-action" data-install>Install app</button></p>
+      <p data-install-status role="status"></p>
+      <a class="secondary" href="/sign-out">Sign out</a>
+    {% else %}
+      <p>You’ll be signed out of NearCollab on this device.</p>
+      <form action="/sign-out" method="post" class="sign-out-actions">
+        <a class="secondary" href="/account">Cancel</a>
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <button class="sign-in-action">Sign out</button>
       </form>

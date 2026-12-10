@@ -134,6 +134,13 @@ def account(request: Request):
     return screen(request, "account", user=user)
 
 
+@router.get("/sign-out")
+def confirm_sign_out(request: Request):
+    if viewer(request) is None:
+        return redirect("/")
+    return screen(request, "signout")
+
+
 @router.post("/sign-out", dependencies=CSRF)
 def sign_out(request: Request):
     identity.sign_out(request.cookies.get(SESSION, ""))

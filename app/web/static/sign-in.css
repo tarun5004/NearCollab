@@ -93,3 +93,7 @@
 .role-icon { display: grid; place-items: center; height: 36px; border-radius: 9px; background: #eaf6c9; }
 .form-error { margin-top: 10px; font-weight: 650; color: #9b272b; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.install-action { background: #fff; cursor: pointer; width: 100%; }
+.sign-out-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sign-out-actions .sign-in-action, .sign-out-actions .secondary { margin: 0; }

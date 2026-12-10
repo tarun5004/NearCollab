@@ -3,6 +3,13 @@ Transform: AWS::Serverless-2016-10-31
 Description: NearCollab Foundation
 
 Parameters:
+  AppPublicUrl:
+    Type: String
+    Default: ''
+  SendNotificationEmails:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
   DatabaseUrl:
     Type: String
     NoEcho: true
@@ -28,6 +35,9 @@ Parameters:
     NoEcho: true
     Default: ''
 
+Conditions:
+  EnableNotificationEmail: !Equals [!Ref SendNotificationEmails, 'true']
+
 Resources:
   FoundationApi:
     Type: AWS::Serverless::HttpApi
@@ -39,9 +49,10 @@ Resources:
       Runtime: python3.12
       Architectures: [x86_64]
       MemorySize: 256
-      Timeout: 10
+      Timeout: 30
       Environment:
         Variables:
+          APP_PUBLIC_URL: !Ref AppPublicUrl
           DATABASE_URL: !Ref DatabaseUrl
           OTP_SECRET: !Ref OtpSecret
           SMTP_HOST: !Ref SmtpHost
@@ -116,12 +127,47 @@ Resources:
             ApiId: !Ref FoundationApi
             Path: /account
             Method: GET
+        Notifications:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /notifications
+            Method: GET
+        NotificationRead:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /notifications/{id}
+            Method: POST
+        AccountSettings:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /account/settings
+            Method: ANY
+        AccountTour:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /account/tour
+            Method: GET
+        ServiceWorker:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /service-worker.js
+            Method: GET
+        NotificationDispatch:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 minute)
+            Enabled: !If [EnableNotificationEmail, true, false]
         SignOut:
           Type: HttpApi
           Properties:
             ApiId: !Ref FoundationApi
             Path: /sign-out
-            Method: POST
+            Method: ANY
         Assets:
           Type: HttpApi
           Properties:

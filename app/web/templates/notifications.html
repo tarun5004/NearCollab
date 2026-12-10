@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% set title = {"inbox":"Notifications", "settings":"Account settings", "tour":"NearCollab tour"}[screen] %}
+  <title>{{ title }} · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/discovery.css">
+  <link rel="stylesheet" href="/static/campaigns.css">
+  <link rel="stylesheet" href="/static/notifications.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="wordmark">NearCollab</a>
+      <nav class="discovery-nav" aria-label="Main navigation">
+        <a href="/notifications" aria-current="{{ 'page' if screen == 'inbox' else 'false' }}">Notifications</a>
+        <a href="/account" aria-label="Account">Account</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container discovery campaign-layout">
+    <aside class="campaign-sidebar">
+      {% if user.role == 'creator' %}<a href="/offers">Offers</a><a href="/creator/profile">Profile</a>
+      {% else %}<a href="/campaigns">My campaigns</a><a href="/discover">Find creators</a>{% endif %}
+      <a href="/notifications" aria-current="{{ 'page' if screen == 'inbox' else 'false' }}">Notifications</a>
+      <a href="/account/settings" aria-current="{{ 'page' if screen == 'settings' else 'false' }}">Account settings</a>
+    </aside>
+    <section class="notification-panel">
+      <h1>{{ title }}</h1>
+      {% if screen == 'inbox' %}
+        <p>Updates on offers, bookings, feedback and payouts.</p>
+        <nav class="notification-filters" aria-label="Notification categories">
+          <a href="/notifications"{% if category == 'all' %} aria-current="page"{% endif %}>All</a>
+          {% for key, name in categories.items() %}
+            <a href="/notifications?category={{ key }}"{% if category == key %} aria-current="page"{% endif %}>{{ name }}</a>
+          {% endfor %}
+        </nav>
+        {% for item in rows %}
+          <article class="notification-item{% if not item.read_at %} unread{% endif %}">
+            <div>
+              <h2>{% if not item.read_at %}<span class="unread-dot" aria-label="Unread"></span>{% endif %}{{ item.message }}</h2>
+              <time datetime="{{ item.created_at.isoformat() }}">{{ item.local_time }}</time>
+            </div>
+            <form action="/notifications/{{ item.id }}" method="post">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <button class="{{ 'action' if not item.read_at else 'secondary' }}">{{ 'View campaign' if item.href.startswith('/campaigns/') else actions[item.category] }}</button>
+            </form>
+          </article>
+        {% else %}
+          <article class="empty-match">
+            <h2>{{ 'No notifications yet' if category == 'all' else 'No ' ~ categories[category] | lower ~ ' updates' }}</h2>
+            <p>You’re all caught up.</p>
+          </article>
+        {% endfor %}
+      {% elif screen == 'settings' %}
+        {% if request.query_params.get('saved') == '1' %}<p role="status">Preferences saved.</p>{% endif %}
+        <form class="notification-settings" method="post">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <fieldset>
+            <legend>Email notification preferences</legend>
+            {% for key, name in categories.items() %}
+              <label class="preference">{{ name }}
+                <input type="checkbox" name="email_categories" value="{{ key }}"{% if key in preferences.email_categories %} checked{% endif %}>
+              </label>
+            {% endfor %}
+          </fieldset>
+          <label>Locality
+            <select name="locality" aria-label="Preferred locality">
+              <option value="">No preference</option>
+              {% for locality in localities %}<option{% if locality == preferences.locality %} selected{% endif %}>{{ locality }}</option>{% endfor %}
+            </select>
+          </label>
+          <button class="action">Save preferences</button>
+        </form>
+      {% else %}
+        <article class="notification-item tour">
+          {% if user.role == 'creator' %}
+          <ol><li>Set your locality, rates and availability in Profile.</li><li>Review the scope and payout on each offer.</li><li>Respond to offers you can take.</li></ol>
+          {% else %}
+          <ol><li>Find creators near your shoot locality.</li><li>Review the portfolio and confirm scope, date and price.</li><li>Send an invite from a campaign brief.</li></ol>
+          {% endif %}
+          <a href="/account" class="secondary">Skip tour</a>
+          <a href="{{ '/offers' if user.role == 'creator' else '/campaigns' }}" class="action">Continue</a>
+        </article>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

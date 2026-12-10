@@ -1,0 +1,34 @@
+.notification-panel { min-width: 0; }
+.notification-panel > p { margin-block: 6px 16px; color: var(--muted); }
+.notification-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 18px; }
+.notification-filters a { text-decoration: none; padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; }
+.notification-filters a[aria-current] { border-color: transparent; background: var(--lime); }
+.notification-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+}
+.notification-item h2 { font-size: 1.04rem; margin-bottom: 6px; }
+.notification-item time { color: var(--muted); font-size: .88rem; }
+.unread-dot { display: inline-block; width: .65em; height: .65em; border-radius: 50%; background: var(--forest); margin-right: .4em; }
+.notification-item .secondary { margin-top: 0; background: #fff; cursor: pointer; }
+.notification-settings { max-width: 490px; display: grid; gap: 12px; margin-top: 15px; }
+.notification-settings fieldset { margin: 0; padding: 12px; min-width: 0; border: 1px solid var(--line); border-radius: 11px; }
+.notification-settings legend { font-weight: 750; }
+.notification-settings .preference { display: flex; align-items: center; justify-content: space-between; min-height: 34px; }
+.preference input { accent-color: var(--forest); width: 18px; height: 18px; }
+.notification-item.tour { margin-top: 14px; grid-template-columns: 1fr 1fr; }
+.tour ol { grid-column: 1 / -1; margin: 0 0 6px; }
+.tour li { margin-bottom: 7px; }
+@media (max-width: 760px) {
+  .notification-item { grid-template-columns: 1fr; }
+  .notification-item form button { width: 100%; }
+  .notification-filters { gap: 5px; }
+  .notification-filters a { font-size: .8rem; padding-inline: 7px; }
+}
