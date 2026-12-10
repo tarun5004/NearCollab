@@ -20,6 +20,10 @@ def csrf_token(request: Request) -> str:
 
 
 def require_csrf(request: Request, csrf: Annotated[str, Form()]) -> None:
+    verify_csrf(request, csrf)
+
+
+def verify_csrf(request: Request, csrf: str) -> None:
     cookie = request.cookies.get(CSRF_COOKIE)
     if not cookie or not hmac.compare_digest(cookie.encode(), csrf.encode()):
         raise HTTPException(403, "This form expired. Reload the page and try again.")

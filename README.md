@@ -141,3 +141,9 @@ the Foundation function artifact.
 - [System design](docs/NearCollab-SSD.md)
 - [Process and data contract](docs/NearCollab-Process-and-Data-Contract.md)
 - [Current mobile and desktop UI references](docs/ui-reference-v2/README.md)
+
+### Community feed
+
+Run the migrations before opening `/feed` from a signed-in creator or business workspace. Choose a photo or video through the browser's native picker, preview it, add a caption and post. The browser shares only the file selected through its picker. JPG, PNG, WebP, MP4 and MOV are accepted up to 25 MiB. Playback depends on the device's codec support.
+
+The local app stores feed media in the local database. The SAM stack uses a private S3 bucket. Set `FeedMediaOrigin` to the exact serving origin, including scheme and any custom port, when configuring a stack. The member feed and its media require sign-in.

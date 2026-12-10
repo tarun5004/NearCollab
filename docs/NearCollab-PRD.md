@@ -25,7 +25,8 @@ Sources: [Gimmick homepage](https://gimmickmarketers.in/), [Brands](https://gimm
 - Creator: Offers, Bookings, Profile. Set locality/travel range, niches, languages, rates, availability and up to five real work samples. Offer cards show payout, posting requirement, schedule and release terms.
 - Shared booking: agreed terms, chat, drafts, revisions, delivery proof, payout status, support and rebook.
 - Mobile: role-specific bottom nav, tap-to-play previews, upload progress/retry, optional tour with Skip/Replay, installable PWA and email alerts linked to the relevant offer. Account has sign out. Use generated photography for landing artwork only.
-- Later: native apps, public social feed, AI matching, subscriptions and advanced attribution.
+- Community feed: signed-in creators and businesses can share a gallery photo or video with a caption. Posts are visible to signed-in members.
+- Later: native apps, public feed, AI matching, subscriptions and advanced attribution.
 
 ## Pilot
 Launch Noida with electronics, fashion and cafés. Recruit five owners and a small vetted creator pool. Aim for three paid completions and at least one repeat booking with the fee displayed. Record search-to-invite time, funded bookings, on-time delivery/payout, rebooking and bypass reasons. These are pilot targets. Start with owner demos using actual local work samples and one campaign example.

@@ -18,6 +18,10 @@ Parameters:
     Type: String
     Default: 'false'
     AllowedValues: ['true', 'false']
+  FeedMediaOrigin:
+    Type: String
+    Default: http://localhost:3000
+    Description: Exact browser origin for direct feed uploads (scheme and host, no trailing slash).
   DatabaseUrl:
     Type: String
     NoEcho: true
@@ -49,6 +53,30 @@ Conditions:
 Resources:
   FoundationApi:
     Type: AWS::Serverless::HttpApi
+  FeedMedia:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: [!Ref FeedMediaOrigin]
+            AllowedMethods: [POST]
+            AllowedHeaders: [Content-Type]
+            MaxAge: 300
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireQuarantinedUploads
+            Status: Enabled
+            Prefix: pending/
+            ExpirationInDays: 1
   FoundationFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -58,8 +86,16 @@ Resources:
       Architectures: [x86_64]
       MemorySize: 256
       Timeout: 30
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject]
+              Resource:
+                - !Sub '${FeedMedia.Arn}/pending/*'
+                - !Sub '${FeedMedia.Arn}/posts/*'
       Environment:
         Variables:
+          FEED_MEDIA_BUCKET: !Ref FeedMedia
           PAYMENTS_MODE: !Ref PaymentsMode
           PAYMENT_WEBHOOK_SECRET: !Ref PaymentWebhookSecret
           APP_PUBLIC_URL: !Ref AppPublicUrl
@@ -185,6 +221,18 @@ Resources:
             ApiId: !Ref FoundationApi
             Path: /webhooks/payments/sandbox
             Method: POST
+        CommunityFeed:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /feed
+            Method: GET
+        CommunityFeedActions:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /feed/{path+}
+            Method: ANY
         Bookings:
           Type: HttpApi
           Properties:

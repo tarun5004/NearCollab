@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Community feed · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/discovery.css">
+  <link rel="stylesheet" href="/static/workspace.css">
+  <link rel="stylesheet" href="/static/interior.css">
+  <link rel="stylesheet" href="/static/feed.css">
+  <script defer src="/static/feed.js"></script>
+</head>
+<body>
+{% set workspace_section = 'feed' %}
+{% include "workspace-header.html" %}
+<main class="container feed-layout">
+  <section class="feed-composer" aria-labelledby="feed-title">
+    <h1 id="feed-title">Community feed</h1>
+    <p>See what local creators and businesses are making.</p>
+    <form id="feed-composer" data-csrf="{{ csrf }}" hidden>
+      <input id="feed-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,.mov,.mp4" hidden>
+      <button class="feed-picker" type="button" id="feed-picker">
+        <span class="feed-picker-icon" aria-hidden="true">▧</span>
+        <span id="feed-picker-label">Choose photo or video</span>
+      </button>
+      <p class="feed-note">JPG, PNG, WebP, MP4 or MOV · up to 25 MiB</p>
+      <div id="feed-preview" hidden></div>
+      <label for="feed-caption">Caption</label>
+      <textarea id="feed-caption" maxlength="2200" placeholder="{{ 'Tell the story behind your work…' if user.role == 'creator' else 'Share what’s new at your business…' }}"></textarea>
+      <p class="feed-note" id="feed-audience">Visible to signed-in NearCollab members.</p>
+      <button class="action" type="submit" aria-describedby="feed-audience" disabled>Post to feed</button>
+      <p role="status" id="feed-status"></p>
+    </form>
+    <noscript><p>Enable JavaScript to choose a photo or video and post.</p></noscript>
+  </section>
+  <section class="feed-timeline" aria-labelledby="feed-latest">
+    <h2 id="feed-latest">{{ 'Earlier posts' if older else 'Latest posts' }}</h2>
+    {% if request.query_params.get('posted') == '1' %}<p role="status" class="feed-confirmation">Your post is live.</p>{% endif %}
+    {% for post in posts %}
+      <article class="feed-post">
+        <header>
+          {% if post.avatar_url %}
+            <img class="feed-avatar" src="{{ post.avatar_url }}" width="40" height="40" alt="" loading="lazy">
+          {% else %}
+            <span class="feed-avatar" aria-hidden="true">{{ post.author[0] | upper }}</span>
+          {% endif %}
+          <div>
+            <h3>{{ post.author }}</h3>
+            <p>{{ 'Creator' if post.role == 'creator' else 'Business' }}{% if post.demo %} · Demo account{% endif %}</p>
+          </div>
+          <time datetime="{{ post.published_at.isoformat() }}">{{ post.published_at.strftime('%d %b %Y') }}</time>
+        </header>
+        {% if post.caption %}<p class="feed-caption">{{ post.caption }}</p>{% endif %}
+        {% if post.media_type.startswith('video/') %}
+          <video src="/feed/media/{{ post.id }}{% if loop.first %}#t=0.1{% endif %}" controls playsinline preload="{{ 'metadata' if loop.first else 'none' }}" aria-label="Video by {{ post.author }}"></video>
+        {% else %}
+          <img class="feed-photo" src="/feed/media/{{ post.id }}" loading="lazy" alt="Photo shared by {{ post.author }}">
+        {% endif %}
+      </article>
+    {% else %}
+      <p class="feed-empty">No posts here yet. {% if not older %}Share a look at what you’re working on.{% endif %}</p>
+    {% endfor %}
+    <nav class="feed-pagination" aria-label="Feed pages">
+      {% if older %}<a class="secondary" href="/feed">Back to latest</a>{% endif %}
+      {% if has_more %}<a class="secondary" href="/feed?before={{ posts[-1].published_at.isoformat() | urlencode | replace('+', '%2B') }}&amp;post={{ posts[-1].id }}">Older posts</a>{% endif %}
+    </nav>
+  </section>
+</main>
+{% include "workspace-mobile-nav.html" %}
+</body>
+</html>

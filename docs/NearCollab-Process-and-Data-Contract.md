@@ -18,6 +18,7 @@ Draft baseline · 10 December 2026
 | portfolio_items, media_assets | Actual work, creator role, tags, language, asset owner, object key, moderation/visibility. |
 | campaigns, campaign_invites | Business, location, category, audience, schedule, payout, slot, invite status. Unique invite per creator per campaign. V1 campaign has one booking slot. |
 | bookings, terms_snapshots | Business/creator/campaign IDs, immutable agreed terms, price and policy version. Lock slot transactionally and enforce one active booking per campaign. |
+| feed_posts, feed_local_media | Both roles can reserve and publish an account-owned media post. Captions are up to 2,200 characters and optional. Published rows appear newest first with an immutable timestamp and ID cursor. Local PostgreSQL stores preview media. AWS stores media in private S3. |
 | messages, deliverables | Booking-scoped authorship and visibility. Draft version, review decision, live link or accepted asset. |
 | payment_orders, payment_events, payouts, refunds | Amounts as integer paise, INR, external references, provider status and unique event key. |
 | disputes, reviews, audit_events | Booking-linked support record, completed-booking review, actor/action/time history. |
