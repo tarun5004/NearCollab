@@ -3,6 +3,14 @@ Transform: AWS::Serverless-2016-10-31
 Description: NearCollab Foundation
 
 Parameters:
+  PaymentsMode:
+    Type: String
+    Default: 'disabled'
+    AllowedValues: ['disabled', 'sandbox']
+  PaymentWebhookSecret:
+    Type: String
+    NoEcho: true
+    Default: ''
   AppPublicUrl:
     Type: String
     Default: ''
@@ -52,6 +60,8 @@ Resources:
       Timeout: 30
       Environment:
         Variables:
+          PAYMENTS_MODE: !Ref PaymentsMode
+          PAYMENT_WEBHOOK_SECRET: !Ref PaymentWebhookSecret
           APP_PUBLIC_URL: !Ref AppPublicUrl
           DATABASE_URL: !Ref DatabaseUrl
           OTP_SECRET: !Ref OtpSecret
@@ -127,6 +137,24 @@ Resources:
             ApiId: !Ref FoundationApi
             Path: /account
             Method: GET
+        Checkout:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /checkout/{path+}
+            Method: ANY
+        SandboxPayout:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /payouts/{id}/sandbox
+            Method: POST
+        SandboxWebhook:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /webhooks/payments/sandbox
+            Method: POST
         Bookings:
           Type: HttpApi
           Properties:

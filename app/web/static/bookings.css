@@ -30,3 +30,6 @@
   .booking-grid [data-active=false] { display: none; }
   .booking-grid .campaign-panel { padding: 12px; }
 }
+.payout-progress ol { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
+.payout-progress li { border: 1px solid var(--line); padding: 5px 8px; border-radius: 9px; }
+.payout-progress li[aria-current] { background: #eaf8ba; font-weight: 750; }

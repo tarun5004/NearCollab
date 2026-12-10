@@ -9,6 +9,8 @@ from fastapi.responses import Response
 from app.features.bookings import application as bookings
 from app.features.bookings.domain import MAX_UPLOAD_BYTES, STATUS_LABELS, UPLOAD_SIZE_LABEL, BookingError
 from app.features.identity.presentation import redirect, viewer
+from app.features.payments.application import payout_status
+from app.features.payments.infrastructure import sandbox_ready
 from app.web.security import CSRF_COOKIE, csrf_token, require_csrf, set_cookie
 from app.web.views import templates
 
@@ -43,6 +45,7 @@ def room_page(request, booking_id, user, status=200, error="", tab="messages"):
         request, "room", user, status, booking=booking, messages=messages, deliverables=deliverables,
         current_draft=drafts[-1] if drafts else None, dispute=dispute, tab=tab if tab in TABS else "messages",
         business=booking["business_id"] == user["id"], error=error,
+        payout=payout_status(booking_id, user['id']), sandbox=sandbox_ready(),
         chat_enabled=booking["status"] in bookings.CHAT_STATES,
     )
 
@@ -74,7 +77,7 @@ def book_creator(request: Request, campaign_id: Annotated[UUID, Form()], invite_
         booking_id = bookings.choose_creator(campaign_id, invite_id, user["id"])
     except BookingError:
         return redirect(f"/campaigns/{campaign_id}?booking_unavailable=1")
-    return redirect(f"/bookings/{booking_id}?tab=details")
+    return redirect(f"/checkout/{booking_id}")
 
 
 def mutate(request, booking_id, action, *args, tab="messages", **kwargs):

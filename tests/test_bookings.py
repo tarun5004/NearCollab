@@ -9,8 +9,7 @@ from test_campaigns import CampaignFixture
 VIDEO = b"\x00\x00\x00\x10ftypisom\x00\x00\x00\x00\x00\x00\x00\x08moov\x00\x00\x00\x08mdat"
 
 
-@unittest.skipUnless(os.getenv("NEARCOLLAB_INTEGRATION_DATABASE_URL"), "set a disposable test database URL")
-class BookingTests(CampaignFixture, unittest.TestCase):
+class BookingFixture(CampaignFixture):
     def reserve(self):
         offer = self.send_invite()
         campaign_id = self.campaign.rsplit("/", 1)[1]
@@ -18,8 +17,9 @@ class BookingTests(CampaignFixture, unittest.TestCase):
         self.post(self.creator, offer, {"status": "interested"})
         booked = self.post(self.business, "/bookings/select", {"campaign_id": campaign_id, "invite_id": invite_id})
         self.assertEqual(booked.status_code, 303)
-        self.room = booked.headers["location"].split("?")[0]
-        self.booking_id = UUID(self.room.rsplit("/", 1)[1])
+        self.checkout = booked.headers["location"]
+        self.booking_id = UUID(self.checkout.rsplit("/", 1)[1])
+        self.room = f"/bookings/{self.booking_id}"
         return campaign_id, invite_id
 
     def simulate_confirmed_capture(self):
@@ -40,12 +40,14 @@ class BookingTests(CampaignFixture, unittest.TestCase):
                 (self.booking_id,),
             ).fetchone()["id"]
 
+@unittest.skipUnless(os.getenv("NEARCOLLAB_INTEGRATION_DATABASE_URL"), "set a disposable test database URL")
+class BookingTests(BookingFixture, unittest.TestCase):
     def test_booking_hides_room_until_confirmation_and_locks_terms(self):
         campaign_id, invite_id = self.reserve()
         self.assertEqual(self.creator.get(self.room).status_code, 404)
         self.assertEqual(self.post(self.business, f"{self.room}/messages", {"body": "Hello"}).status_code, 400)
         retry = self.post(self.business, "/bookings/select", {"campaign_id": campaign_id, "invite_id": invite_id})
-        self.assertEqual(retry.headers["location"], f"{self.room}?tab=details")
+        self.assertEqual(retry.headers["location"], self.checkout)
         with connect() as connection:
             connection.execute("UPDATE campaign_invites SET usage_rights = 'Changed' WHERE id = %s", (invite_id,))
             snapshot = connection.execute("SELECT * FROM terms_snapshots WHERE booking_id = %s", (self.booking_id,)).fetchone()

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/discovery.css">
+  <link rel="stylesheet" href="/static/campaigns.css">
+  <link rel="stylesheet" href="/static/checkout.css">
+</head>
+<body>
+{% macro money(paise) %}₹{{ "{:,.2f}".format(paise / 100).removesuffix('.00') }}{% endmacro %}
+{% macro token() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+{% set total = booking.payout_paise + booking.platform_fee_paise %}
+{% set url = '/checkout/' ~ booking.id %}
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="wordmark" href="/">NearCollab</a>
+    <nav class="discovery-nav" aria-label="Business navigation">
+      <a href="/discover">Find creators</a><a href="/bookings">My bookings</a>
+    </nav>
+  </div>
+</header>
+<main class="container discovery checkout">
+  <section>
+    <a href="/bookings/{{ booking.id }}?tab=details">← Back</a>
+    <h1>Checkout</h1>
+    <p>Review the terms and pay to book.</p>
+    <article class="campaign-panel checkout-project">
+      <h2>{{ booking.business_name }} – {{ booking.project_title }}</h2>
+      <p>{{ booking.shoot_date.strftime('%d %B') }} · {{ booking.locality }}</p>
+      <p>{{ booking.deliverables }} · {{ 'Create + post' if booking.posting == 'post' else 'Create only' }}</p>
+      <div class="checkout-creator"><div class="avatar" aria-hidden="true">{{ booking.creator_name[:1] }}</div>
+        <div><small>Creator</small><strong>{{ booking.creator_name }}</strong></div><strong>{{ money(booking.payout_paise) }}</strong>
+      </div>
+      <a href="/bookings/{{ booking.id }}?tab=terms">View agreed terms</a>
+    </article>
+  </section>
+  <article class="campaign-panel checkout-total">
+    <dl>
+      <div><dt>Creator payout</dt><dd>{{ money(booking.payout_paise) }}</dd></div>
+      <div><dt>Platform fee</dt><dd>{{ money(booking.platform_fee_paise) }}</dd></div>
+      <div class="grand-total"><dt>Total</dt><dd>{{ money(total) }}</dd></div>
+    </dl>
+    {% if booking.platform_fee_paise == 0 %}<p class="checkout-note">Your first booking has no platform fee.</p>{% endif %}
+    {% if error %}<p role="alert" class="form-error">{{ error }}</p>{% endif %}
+    {% if order and order.status == 'captured' %}
+      <p class="payout" role="status">Payment confirmed — booking confirmed</p>
+      <a class="action" href="/bookings/{{ booking.id }}">Open booking</a>
+    {% elif order and order.status == 'refund_pending' %}
+      <p role="status">Refund pending</p>
+    {% elif order and order.status == 'refunded' %}
+      <p role="status">Sandbox refund processed</p>
+    {% elif booking.checkout_expired or booking.status == 'cancelled' %}
+      <p role="status">Checkout expired. Choose a creator again from your campaign.</p>
+    {% elif not sandbox %}
+      <p role="status">Sandbox checkout is unavailable.</p>
+    {% else %}
+      <p class="checkout-note">Sandbox checkout. No real money is charged.</p>
+      {% if order and order.status == 'pending' %}
+        <p role="status">Payment processing — waiting for the sandbox provider.</p>
+        <form action="{{ url }}/sandbox" method="post" class="sandbox-actions">
+          {{ token() }}<button class="action" name="outcome" value="captured">Simulate payment capture</button>
+          <button class="secondary" name="outcome" value="failed">Simulate failed payment</button>
+        </form>
+      {% else %}
+        {% if order and order.status == 'failed' %}<p role="status">Payment failed. You can try again.</p>{% endif %}
+        <form action="{{ url }}" method="post">{{ token() }}<button class="action">{{ 'Retry payment' if order else 'Pay ' ~ money(total) }}</button></form>
+      {% endif %}
+    {% endif %}
+    <details><summary>Cancellation policy</summary><p>{{ booking.cancellation_policy }}</p></details>
+  </article>
+</main>
+</body>
+</html>

@@ -92,6 +92,23 @@ Drafts and final files use participant-scoped playback routes. This local
 implementation stores validated MP4 files up to 4 MiB in PostgreSQL. Larger
 production uploads still require the S3 media adapter.
 
+## Sandbox payments
+
+Set `PAYMENTS_MODE=sandbox` and generate `PAYMENT_WEBHOOK_SECRET` with
+`python -c 'import secrets; print(secrets.token_hex(32))'`. Start the app with
+these variables. **Review & pay** opens checkout. Use the sandbox controls to
+simulate failure, retry, and capture. After delivery, the creator can exercise
+the independent sandbox payout states from the booking details.
+
+Refunds require operator review. On the same sandbox database run
+`python -m app.features.payments.operator BOOKING_ID refund` to approve a
+reported cancellation, followed by `settle-refund` to simulate the provider
+settlement. Use `resume` to return a disputed booking to its previous state.
+Late captures on expired slots enter refund review automatically.
+
+The sandbox uses a local provider simulator. No real funds move. A Razorpay
+and Route integration needs separate provider credentials and staging checks.
+
 ## Build the Lambda package
 
 With AWS SAM CLI, Make, and Python 3.12 available, run from the repository root.

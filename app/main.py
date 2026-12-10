@@ -6,6 +6,7 @@ from app.features.campaigns.presentation import router as campaigns_router
 from app.features.creators.presentation import router as creators_router
 from app.features.identity.presentation import router as identity_router
 from app.features.notifications.presentation import router as notifications_router
+from app.features.payments.presentation import router as payments_router
 from app.settings import APP_NAME, WEB_DIR
 from app.web.routes import router
 
@@ -17,3 +18,4 @@ app.include_router(creators_router)
 app.include_router(campaigns_router)
 app.include_router(notifications_router)
 app.include_router(bookings_router)
+app.include_router(payments_router)

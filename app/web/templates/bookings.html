@@ -117,8 +117,32 @@
           {% if state == "awaiting_payment" %}
             {% if booking.checkout_expired %}<p>Checkout expired. Return to the campaign to choose a creator again.</p>
             {% else %}<p>The shoot is reserved while payment is pending.</p>{% endif %}
+            {% if not booking.checkout_expired %}<a class="action" href="/checkout/{{ booking.id }}">Review &amp; pay</a>{% endif %}
             <a href="/campaigns/{{ booking.campaign_id }}">Back to campaign</a>
           {% endif %}
+          {% if payout %}
+            <section class="payout-progress">
+              <h3>Creator payout</h3>
+              <ol aria-label="Payout progress">
+                {% for step in ('pending', 'processing', 'settled') %}
+                  <li{% if payout.status == step %} aria-current="step"{% endif %}>{{ step | capitalize }}</li>
+                {% endfor %}
+              </ol>
+              {% if payout.status == 'failed' %}<p role="status">Payout failed.</p>{% endif %}
+              {% if sandbox and not business and state == 'delivered' %}
+                <form action="/payouts/{{ booking.id }}/sandbox" method="post" class="booking-form">
+                  {{ token() }}
+                  {% if payout.status in ('pending', 'failed') %}
+                    <button class="action" name="outcome" value="processing">Start sandbox payout</button>
+                  {% elif payout.status == 'processing' %}
+                    <button class="action" name="outcome" value="settled">Simulate payout settlement</button>
+                    <button class="secondary" name="outcome" value="failed">Simulate payout failure</button>
+                  {% endif %}
+                </form>
+              {% endif %}
+            </section>
+          {% endif %}
+          {% if business and state != "awaiting_payment" %}<p><a href="/checkout/{{ booking.id }}">View payment details</a></p>{% endif %}
           {% if dispute %}
             <p><strong>{{ 'Cancellation requested' if dispute.kind == 'cancellation' else 'Issue reported' }}</strong></p>
             <p>{{ dispute.description }}</p>
@@ -131,7 +155,8 @@
                 <button class="secondary">Send to support</button>
               </form>
             </details>
-          {% elif state == "completed" and business %}
+          {% endif %}
+          {% if state == "completed" and business %}
             <a class="action" href="/campaigns/new?rebook={{ booking.id }}">Book again</a>
             <form action="{{ room }}/review" method="post" class="booking-form">
               {{ token() }}<label>Rating <input type="number" name="rating" required min="1" max="5"></label>

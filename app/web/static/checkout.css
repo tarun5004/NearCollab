@@ -1,0 +1,15 @@
+.checkout { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; gap: 22px; }
+.checkout h1 { margin-block: 14px 5px; font-size: clamp(1.8rem, 5vw, 2.4rem); }
+.checkout-project { margin-top: 19px; }
+.checkout-project h2 { margin-top: 0; }
+.checkout-creator { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); margin-top: 14px; padding-block: 10px; }
+.checkout-creator .avatar { flex-basis: 52px; font-size: 1.25rem; }
+.checkout-creator div:nth-child(2) strong { display: block; }
+.checkout-creator > strong { margin-left: auto; }
+.checkout-total { display: grid; gap: 10px; }
+.checkout-total dl div { display: flex; justify-content: space-between; gap: 10px; padding-block: 8px; }
+.grand-total { border-top: 1px solid var(--line); margin-top: 5px; font-size: 1.4rem; font-weight: 800; color: var(--forest); }
+.checkout-total .action, .checkout-total button { width: 100%; }
+.checkout-total .secondary { background: white; cursor: pointer; }
+.checkout-note { background: #f0f8d5; padding: 10px; border-radius: 10px; }
+@media (max-width: 760px) { .checkout { grid-template-columns: minmax(0, 1fr); } }
