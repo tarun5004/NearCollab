@@ -36,3 +36,16 @@ def find_creators(filters: Search, after: str = ""):
         last = page[-1]
         next_cursor = f"{last['rank']}:{last['km']}:{last['user_id']}"
     return page, next_cursor
+
+
+def saved_creators(business_id):
+    with connect() as connection:
+        return store.saved_creators(connection, business_id)
+
+
+def set_saved(business_id, creator_id, save):
+    with connect() as connection:
+        if save:
+            store.save_creator(connection, business_id, creator_id)
+        else:
+            store.remove_saved_creator(connection, business_id, creator_id)

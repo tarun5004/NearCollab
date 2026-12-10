@@ -21,7 +21,7 @@ def work_samples(connection, ids: list) -> dict:
 def load_profile(connection, user_id):
     profile = connection.execute(
         """
-        SELECT display_name, locality, travel_km, niches, languages, published,
+        SELECT display_name, locality, avatar_url, travel_km, niches, languages, published,
                video_rate_paise / 100 AS video_rate, post_rate_paise / 100 AS post_rate,
                available_from, available_until
         FROM creator_profiles WHERE user_id = %s
@@ -38,13 +38,13 @@ def save_profile(connection, user_id, profile: Profile) -> None:
     connection.execute(
         """
         INSERT INTO creator_profiles (
-            user_id, display_name, locality, service_center, travel_km,
+            user_id, display_name, locality, avatar_url, service_center, travel_km,
             niches, languages, video_rate_paise, post_rate_paise, available_from, available_until, published
         )
-        VALUES (%s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, %s,
+        VALUES (%s, %s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, %s,
                 %s, %s, %s, %s, %s, %s, %s)
         ON CONFLICT (user_id) DO UPDATE SET
-            display_name = excluded.display_name, locality = excluded.locality,
+            display_name = excluded.display_name, locality = excluded.locality, avatar_url = excluded.avatar_url,
             service_center = excluded.service_center, travel_km = excluded.travel_km,
             niches = excluded.niches, languages = excluded.languages,
             video_rate_paise = excluded.video_rate_paise, post_rate_paise = excluded.post_rate_paise,
@@ -52,7 +52,7 @@ def save_profile(connection, user_id, profile: Profile) -> None:
             published = excluded.published
         """,
         (
-            user_id, profile.display_name, profile.locality, longitude, latitude, profile.travel_km,
+            user_id, profile.display_name, profile.locality, profile.avatar_url, longitude, latitude, profile.travel_km,
             profile.niches, profile.languages, profile.video_rate * 100,
             profile.post_rate * 100 if profile.post_rate else None,
             profile.available_from, profile.available_until, profile.published,
@@ -75,7 +75,7 @@ def nearby(connection, filters: Search, cursor, creator_id=None):
             SELECT ST_SetSRID(ST_MakePoint(%(lon)s, %(lat)s), 4326)::geography AS origin,
                    websearch_to_tsquery('simple', %(text)s) AS terms
         ), matches AS (
-            SELECT p.user_id, p.display_name, p.locality, p.niches, p.languages,
+            SELECT p.user_id, p.display_name, p.locality, p.avatar_url, p.niches, p.languages,
                    p.video_rate_paise / 100 AS video_rate, p.post_rate_paise / 100 AS post_rate,
                    p.available_from, p.available_until,
                    round(ST_Distance(p.service_center, q.origin) / 1000)::int AS km,
@@ -105,3 +105,29 @@ def nearby(connection, filters: Search, cursor, creator_id=None):
             "after_km": cursor[1] if cursor else None, "limit": PAGE_SIZE + 1,
         },
     ).fetchall()
+
+
+def saved_creators(connection, business_id):
+    return connection.execute(
+        """
+        SELECT p.user_id, p.display_name, p.locality, p.avatar_url, p.niches, p.languages,
+            p.video_rate_paise / 100 AS video_rate, p.post_rate_paise / 100 AS post_rate
+        FROM saved_creators s JOIN creator_profiles p ON p.user_id = s.creator_id
+        WHERE s.business_id = %s AND p.published ORDER BY s.created_at DESC LIMIT 100
+        """,
+        (business_id,),
+    ).fetchall()
+
+
+def save_creator(connection, business_id, creator_id):
+    connection.execute(
+        """
+        INSERT INTO saved_creators (business_id, creator_id)
+        SELECT %s, user_id FROM creator_profiles WHERE user_id = %s AND published ON CONFLICT DO NOTHING
+        """,
+        (business_id, creator_id),
+    )
+
+
+def remove_saved_creator(connection, business_id, creator_id):
+    connection.execute("DELETE FROM saved_creators WHERE business_id = %s AND creator_id = %s", (business_id, creator_id))

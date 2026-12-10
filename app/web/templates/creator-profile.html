@@ -28,6 +28,7 @@
         <label>Locality <select name="locality" aria-label="Locality">{% for locality in localities %}
           <option{% if profile.locality == locality %} selected{% endif %}>{{ locality }}</option>
         {% endfor %}</select></label>
+        <label>Profile photo (HTTPS link) <input type="url" name="avatar_url" maxlength="1024" value="{{ (profile.avatar_url | default('')) or '' }}"></label>
         <label>Travel radius (km) <input required type="number" name="travel_km" min="1" max="50" value="{{ profile.travel_km | default(10) }}"></label>
         <label>Work categories <input required name="niches" maxlength="200" value="{{ profile.niches | default('') }}" placeholder="Electronics, product demos"></label>
         <label>Languages <input required name="languages" maxlength="100" value="{{ profile.languages | default('') }}"></label>

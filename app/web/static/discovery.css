@@ -82,3 +82,9 @@
   .discovery-nav { gap: 7px; font-size: .85rem; }
   .discovery-nav a[aria-current] { padding: 6px; }
 }
+.avatar-image { width: 118px; object-fit: cover; height: auto; }
+.work-samples .sample-photo { display: block; padding: 0; overflow: hidden; }
+.sample-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.match-reasons .action { margin-top: 12px; }
+.match-reasons .secondary, .creator-match .secondary { margin-top: 9px; background: #fff; cursor: pointer; }
+@media (max-width: 760px) { .avatar-image { width: 69px; } }

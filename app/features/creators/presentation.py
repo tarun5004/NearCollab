@@ -1,6 +1,7 @@
 from datetime import date
 from typing import Annotated
 from urllib.parse import urlencode
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from psycopg import OperationalError
@@ -35,7 +36,11 @@ def discover(request: Request, filters: Annotated[Search, Query()]):
     except ValueError as invalid_page:
         error, status = str(invalid_page), 400
     expanded = next((radius for radius in RADIUS_OPTIONS if radius > filters.radius), None)
-    return templates.TemplateResponse(
+    user = viewer(request)
+    business = user if user and user["role"] == "business" else None
+    token = csrf_token(request) if business else None
+    saved = {item["user_id"] for item in creators.saved_creators(business["id"])} if business else set()
+    response = templates.TemplateResponse(
         request, "discovery.html",
         {
             "filters": filters, "localities": LOCALITIES, "matches": matches, "error": error,
@@ -43,10 +48,14 @@ def discover(request: Request, filters: Annotated[Search, Query()]):
             "budget_options": sorted({*BUDGET_OPTIONS, *([filters.budget] if filters.budget else [])}),
             "next_url": search_url(filters, after=cursor) if cursor else None,
             "expand_url": search_url(filters, radius=expanded) if expanded else None,
-            "expanded": expanded,
+            "expanded": expanded, "save_token": token, "saved": saved,
+            "return_query": request.url.query,
         },
-        status_code=status,
+        status_code=status, headers={"Cache-Control": "private, no-store"},
     )
+    if token:
+        set_cookie(response, CSRF_COOKIE, token, 3600)
+    return response
 
 
 def profile_screen(request: Request, profile, error: str = "", status: int = 200):
@@ -86,6 +95,7 @@ def save_profile(
     available_from: Annotated[date, Form()],
     available_until: Annotated[date, Form()],
     post_rate: Annotated[int | None, Form()] = None,
+    avatar_url: Annotated[str | None, Form()] = None,
     portfolio: Annotated[list[str] | None, Form()] = None,
     published: Annotated[bool, Form()] = False,
     user=Depends(require_creator),
@@ -95,7 +105,7 @@ def save_profile(
     submitted = {
         "display_name": display_name, "locality": locality, "travel_km": travel_km,
         "niches": niches, "languages": languages, "video_rate": video_rate, "post_rate": post_rate,
-        "available_from": available_from, "available_until": available_until,
+        "available_from": available_from, "available_until": available_until, "avatar_url": avatar_url,
         "portfolio": [url.strip() for url in (portfolio or []) if url.strip()], "published": published,
     }
     try:
@@ -105,3 +115,37 @@ def save_profile(
         return profile_screen(request, submitted, message.removeprefix("Value error, "), 400)
     creators.update_profile(user["id"], profile)
     return redirect("/creator/profile?saved=1")
+
+
+@router.get("/saved-creators")
+def saved_creators(request: Request):
+    user = viewer(request)
+    if not user:
+        return redirect("/sign-in")
+    if user["role"] != "business":
+        raise HTTPException(403, "Saved creators are available to businesses.")
+    token = csrf_token(request)
+    response = templates.TemplateResponse(
+        request, "saved-creators.html", {"creators": creators.saved_creators(user["id"]), "csrf": token},
+        headers={"Cache-Control": "no-store"},
+    )
+    set_cookie(response, CSRF_COOKIE, token, 3600)
+    return response
+
+
+@router.post("/saved-creators/{creator_id}", dependencies=[Depends(require_csrf)])
+def update_saved(
+    request: Request, creator_id: UUID, action: Annotated[str, Form()],
+    return_query: Annotated[str, Form(max_length=1000)] = "",
+):
+    user = viewer(request)
+    if not user:
+        return redirect("/sign-in")
+    if user["role"] != "business":
+        raise HTTPException(403, "Saved creators are available to businesses.")
+    if action not in ("save", "remove"):
+        raise HTTPException(422, "Choose Save or Remove.")
+    creators.set_saved(user["id"], creator_id, action == "save")
+    if return_query and not any(c in return_query for c in ("\r", "\n", "#")):
+        return redirect(f"/discover?{return_query}")
+    return redirect("/saved-creators")

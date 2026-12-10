@@ -12,9 +12,20 @@ BUDGET_OPTIONS = (1000, 2000, 3000, 5000, 10000, 25000)
 PAGE_SIZE = 12
 
 
+def public_https_url(value: str) -> str:
+    url = urlsplit(value)
+    if (
+        len(value) > 1024 or any(char.isspace() for char in value)
+        or url.scheme != "https" or not url.hostname or url.username or url.password
+    ):
+        raise ValueError("Use a public HTTPS link.")
+    return value
+
+
 class Profile(BaseModel):
     display_name: str = Field(min_length=2, max_length=80)
     locality: str
+    avatar_url: str | None = None
     travel_km: int = Field(ge=1, le=50)
     niches: str = Field(min_length=2, max_length=200)
     languages: str = Field(min_length=2, max_length=100)
@@ -37,17 +48,17 @@ class Profile(BaseModel):
             raise ValueError("Choose a supported locality.")
         return value
 
+    @field_validator("avatar_url")
+    @classmethod
+    def valid_avatar(cls, value: str | None) -> str | None:
+        return public_https_url(value) if value else None
+
     @field_validator("portfolio")
     @classmethod
     def valid_portfolio(cls, values: list[str]) -> list[str]:
         unique = []
         for value in values:
-            url = urlsplit(value)
-            if (
-                len(value) > 1024 or any(char.isspace() for char in value)
-                or url.scheme != "https" or not url.hostname or url.username or url.password
-            ):
-                raise ValueError("Each portfolio item needs a public HTTPS link.")
+            public_https_url(value)
             if value not in unique:
                 unique.append(value)
         return unique

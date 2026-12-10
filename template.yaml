@@ -101,6 +101,18 @@ Resources:
             ApiId: !Ref FoundationApi
             Path: /discover
             Method: GET
+        SavedCreators:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /saved-creators
+            Method: GET
+        UpdateSavedCreators:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /saved-creators/{id}
+            Method: POST
         CreatorProfile:
           Type: HttpApi
           Properties:

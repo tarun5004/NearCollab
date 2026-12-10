@@ -100,3 +100,21 @@ class DiscoveryTests(unittest.TestCase):
         self.assertNotIn("Next results", page_two.text)
         empty = self.discover(q="nonexistent", radius=10, budget="", shoot_date="")
         self.assertIn("Expand radius to 25 km", empty.text)
+
+    def test_business_can_save_and_remove_creators_privately(self):
+        creator_id = self.sign_in("creator")
+        self.assertEqual(self.profile(avatar_url="https://example.com/portrait.webp").status_code, 200)
+        self.assertEqual(self.client.get("/saved-creators").status_code, 403)
+        self.sign_in("business")
+        listing = self.discover()
+        self.assertIn("https://example.com/portrait.webp", listing.text)
+        self.assertIn("Save creator", listing.text)
+        path = f"/saved-creators/{creator_id}"
+        csrf = self.client.cookies["nearcollab_csrf"]
+        saved = self.client.post(path, data={"csrf": csrf, "action": "save"})
+        self.assertIn(self.identifier, saved.text)
+        self.assertIn("Remove saved creator", self.discover().text)
+        self.client.post(path, data={"csrf": csrf, "action": "remove"})
+        self.assertIn("No saved creators yet", self.client.get("/saved-creators").text)
+        self.sign_in("business")
+        self.assertNotIn(self.identifier, self.client.get("/saved-creators").text)

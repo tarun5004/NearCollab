@@ -27,7 +27,7 @@
         <a href="/offers">Offers</a><a href="/creator/profile">Profile</a>
       {% else %}
         <a class="action sidebar-new" href="/campaigns/new">＋ New campaign</a>
-        <a href="/campaigns">My campaigns</a>
+        <a href="/campaigns">My campaigns</a><a href="/saved-creators">Saved creators</a>
         {% if campaign is defined %}
           <article class="sidebar-brief"><strong>{{ campaign.goal }}</strong><p>{{ campaign.locality }} · {{ campaign.shoot_date.strftime('%d %b') }}</p></article>
         {% endif %}
@@ -79,14 +79,16 @@
         {% endif %}
         {% for creator in matches %}
           <article class="campaign-match">
-            <div class="avatar" aria-hidden="true">{{ creator.display_name[:1] }}</div>
+            {% include "creator-avatar.html" %}
             <div>
               <h2>{{ creator.display_name }}</h2>
               <p>{{ creator.locality }} · {{ creator.languages }}</p>
               <p>Create only from ₹{{ "{:,}".format(creator.video_rate) }}{% if creator.post_rate %} · Create + post from ₹{{ "{:,}".format(creator.post_rate) }}{% endif %}</p>
               {% if creator.portfolio %}
                 <div class="work-samples">{% for sample in creator.portfolio %}
-                  <a href="{{ sample }}" target="_blank" rel="noopener noreferrer">Work sample {{ loop.index }}</a>
+                  {% if sample.split('?')[0].lower().endswith(('.jpg', '.jpeg', '.png', '.webp')) %}
+                  <a class="sample-photo" href="{{ sample }}" target="_blank" rel="noopener noreferrer"><img src="{{ sample }}" referrerpolicy="no-referrer" loading="lazy" alt="View work sample {{ loop.index }}"></a>
+                  {% else %}<a href="{{ sample }}" target="_blank" rel="noopener noreferrer">Work sample {{ loop.index }}</a>{% endif %}
                 {% endfor %}</div>
               {% endif %}
               <a class="action" href="/campaigns/{{ campaign.id }}/invite/{{ creator.user_id }}">Review brief</a>

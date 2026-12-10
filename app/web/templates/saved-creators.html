@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saved creators · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/discovery.css">
+  <link rel="stylesheet" href="/static/campaigns.css">
+</head>
+<body>
+<header class="site-header"><div class="container header-inner">
+  <a class="wordmark" href="/">NearCollab</a>
+  <nav class="discovery-nav" aria-label="Business navigation"><a href="/discover">Find creators</a><a href="/campaigns">My campaigns</a></nav>
+</div></header>
+<main class="container discovery">
+  <h1>Saved creators</h1>
+  {% for creator in creators %}
+    <article class="creator-match">
+      <div class="creator-summary">
+        {% include "creator-avatar.html" %}
+        <div><h2>{{ creator.display_name }}</h2><p>{{ creator.locality }} · {{ creator.languages }}</p>
+          <p>Create only from ₹{{ "{:,}".format(creator.video_rate) }}{% if creator.post_rate %} · Create + post from ₹{{ "{:,}".format(creator.post_rate) }}{% endif %}</p>
+        </div>
+      </div>
+      <form action="/saved-creators/{{ creator.user_id }}" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="secondary" name="action" value="remove">Remove</button>
+      </form>
+    </article>
+  {% else %}
+    <section class="empty-match"><h2>No saved creators yet</h2><p>Save a creator from your search results to find them again.</p><a class="action" href="/discover">Find creators</a></section>
+  {% endfor %}
+</main>
+</body>
+</html>
