@@ -6,6 +6,7 @@
   <title>Find creators · NearCollab</title>
   <link rel="stylesheet" href="/static/landing.css">
   <link rel="stylesheet" href="/static/discovery.css">
+  <script src="/static/portfolio-preview.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -13,11 +14,12 @@
       <a href="/" class="wordmark">NearCollab</a>
       <nav class="discovery-nav" aria-label="Main navigation">
         <a href="/discover" aria-current="page">Find creators</a>
-        {% if save_token %}<a href="/saved-creators">Saved</a>{% endif %}<a href="/account">Account</a>
+        {% if save_token %}<a href="/saved-creators">Saved</a>{% endif %}<a href="{{ '/account' if viewer_role else '/sign-in' }}">{{ 'Account' if viewer_role else 'Sign in' }}</a>
       </nav>
     </div>
   </header>
   <main class="container discovery">
+    <div class="search-intro"><h1>Find creators nearby</h1><p>Browse work, compare rates, and pick a creator for your shoot.</p></div>
     <form method="get" action="/discover" class="discovery-filters">
       <label class="search-term">Search creators
         <input name="q" type="search" maxlength="100" value="{{ filters.q }}" placeholder="Product demo">
@@ -27,14 +29,17 @@
           <option{% if filters.locality == locality %} selected{% endif %}>{{ locality }}</option>
         {% endfor %}</select>
       </label>
-      <label>Radius
-        <select name="radius" aria-label="Radius">{% for radius in radius_options %}
-          <option value="{{ radius }}"{% if filters.radius == radius %} selected{% endif %}>{{ radius }} km</option>
-        {% endfor %}</select>
-      </label>
       <label>Budget
         <select name="budget" aria-label="Budget"><option value="">Any budget</option>{% for budget in budget_options %}
           <option value="{{ budget }}"{% if filters.budget == budget %} selected{% endif %}>₹{{ "{:,}".format(budget) }}</option>
+        {% endfor %}</select>
+      </label>
+      <details class="filter-options">
+        <summary>More filters <span>{{ filters.radius }} km{% if filters.format != 'either' %} · {{ 'Create + post' if filters.format == 'post' else 'Create only' }}{% endif %}{% if filters.shoot_date %} · {{ filters.shoot_date.strftime('%d %b') }}{% endif %}</span></summary>
+        <div class="filter-extra">
+      <label>Radius
+        <select name="radius" aria-label="Radius">{% for radius in radius_options %}
+          <option value="{{ radius }}"{% if filters.radius == radius %} selected{% endif %}>{{ radius }} km</option>
         {% endfor %}</select>
       </label>
       <label>Format
@@ -47,9 +52,11 @@
       <label>Shoot date
         <input name="shoot_date" type="date" value="{{ filters.shoot_date or '' }}">
       </label>
+        </div>
+      </details>
       <button class="action search-action">Search</button>
     </form>
-    <h1>Matching creators</h1>
+    <h2 class="results-heading">Matching creators</h2>
     <p class="filter-summary">{{ filters.locality }} · within {{ filters.radius }} km{% if filters.budget %} · ₹{{ "{:,}".format(filters.budget) }}{% endif %}</p>
     {% if error %}
       <section class="empty-match"><p role="alert">{{ error }}</p><a href="/discover">Start a new search</a></section>
@@ -58,6 +65,7 @@
         <h2>No matches yet</h2>
         <p>No creators{% if filters.q %} found for “{{ filters.q }}”{% else %} match these filters{% endif %} within {{ filters.radius }} km.</p>
         {% if expand_url %}<a class="action" href="{{ expand_url }}">Expand radius to {{ expanded }} km</a>{% endif %}
+        <a class="empty-reset" href="/discover?locality={{ filters.locality | urlencode }}">Clear filters</a>
       </section>
     {% endif %}
     {% for creator in matches %}
@@ -84,7 +92,7 @@
               <video controls preload="none" aria-label="Portfolio sample {{ loop.index }}" src="{{ url }}"></video>
               {% else %}
               {% if url.split('?')[0].lower().endswith(('.jpg', '.jpeg', '.png', '.webp')) %}
-              <a class="sample-photo" href="{{ url }}" target="_blank" rel="noopener noreferrer"><img src="{{ url }}" referrerpolicy="no-referrer" loading="lazy" alt="{{ 'Demo work sample' if creator.is_demo else 'View work sample' }} {{ loop.index }}"></a>
+              <a class="sample-photo" data-portfolio-image href="{{ url }}" target="_blank" rel="noopener noreferrer"><img src="{{ url }}" referrerpolicy="no-referrer" loading="lazy" alt="{{ 'Demo work sample' if creator.is_demo else 'View work sample' }} {{ loop.index }}"></a>
               {% else %}
               <a href="{{ url }}" target="_blank" rel="noopener noreferrer">View work sample {{ loop.index }} ↗</a>
               {% endif %}
@@ -103,11 +111,18 @@
             {% else %}<button class="secondary" name="action" value="save">Save creator</button>{% endif %}
           </form>
           {% endif %}
-          <a class="action" href="/campaigns/new">Create a campaign</a>
+          {% if viewer_role != 'creator' %}
+            <a class="action creator-invite" href="{{ creator.campaign_url }}">Review brief &amp; invite <span aria-hidden="true">→</span></a>
+          {% endif %}
         </aside>
       </article>
     {% endfor %}
     {% if next_url %}<a class="action more-results" href="{{ next_url }}">Next results</a>{% endif %}
   </main>
+  <dialog class="portfolio-dialog" aria-labelledby="portfolio-preview-title">
+    <form method="dialog"><button class="secondary">Close preview</button></form>
+    <h2 id="portfolio-preview-title">Work sample</h2>
+    <img alt="" referrerpolicy="no-referrer">
+  </dialog>
 </body>
 </html>

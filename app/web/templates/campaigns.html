@@ -37,16 +37,27 @@
       <section class="campaign-panel campaign-intro">
         <span class="campaign-tag">Quick campaign</span>
         <h1>{{ title }}</h1>
-        <p>Tell us what you need and find the right creators nearby.</p>
+        <p>{{ 'Add your shoot details, then review the brief for your selected creator.' if selected else 'Set your shoot details to see available creators near you.' }}</p>
+        <ol class="campaign-steps" aria-label="Campaign progress">
+          <li aria-current="step">Shoot details</li><li>{{ 'Final brief' if selected else 'Creator matches' }}</li><li>Send invite</li>
+        </ol>
+        {% if selected %}
+          <div class="selected-creator">
+            {% with creator=selected %}{% include "creator-avatar.html" %}{% endwith %}
+            <div><span>Selected creator</span><strong>{{ selected.display_name }}</strong><small>{{ selected.locality }}</small></div>
+          </div>
+        {% endif %}
         {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
         <form method="post" class="campaign-fields">
           <input type="hidden" name="csrf" value="{{ csrf }}">
-          <label>Business name <input name="business_name" required minlength="2" maxlength="80" placeholder="Your shop name" value="{{ draft.business_name | default('') }}"></label>
+          {% if selected %}<input type="hidden" name="creator" value="{{ selected.id }}">
+          <input type="hidden" name="posting" value="{{ posting }}">{% endif %}
+          <label>Business name <input name="business_name" required minlength="2" maxlength="80" placeholder="Your shop or brand name" autocomplete="organization" value="{{ draft.business_name | default('') }}"></label>
           <label>Goal <select name="goal" aria-label="Goal">{% for goal in goals %}<option{% if draft.goal == goal %} selected{% endif %}>{{ goal }}</option>{% endfor %}</select></label>
           <label>Locality <select name="locality" aria-label="Locality">{% for locality in localities %}<option{% if draft.locality == locality %} selected{% endif %}>{{ locality }}</option>{% endfor %}</select></label>
-          <label>Shoot date <input type="date" name="shoot_date" required value="{{ draft.shoot_date | default('') }}"></label>
-          <label>Budget (₹) <input type="number" name="budget" min="1" max="1000000" required value="{{ draft.budget | default('') }}"></label>
-          <button class="action">See matching creators →</button>
+          <label>Shoot date <input type="date" name="shoot_date" min="{{ today }}" required value="{{ draft.shoot_date | default('') }}"></label>
+          <label>Budget (₹) <input type="number" name="budget" min="1" max="1000000" inputmode="numeric" placeholder="e.g. 3000" required value="{{ draft.budget | default('') }}"></label>
+          <button class="action">{{ 'Review brief' if selected else 'See matching creators' }} <span aria-hidden="true">→</span></button>
         </form>
       </section>
     {% elif screen == "campaigns" %}
@@ -61,13 +72,16 @@
       <section class="campaign-panel">
         <h1>{{ title }}</h1>
         <p>{{ campaign.business_name }} · {{ campaign.locality }} · {{ campaign.shoot_date.strftime('%d %b') }} · ₹{{ "{:,}".format(campaign.budget) }}</p>
+        {% if request.query_params.get('unavailable') == '1' %}<p class="form-error" role="alert">Your selected creator isn’t available for this shoot date or budget. Try adjusting the campaign or choose another match below.</p>{% endif %}
         {% if request.query_params.get('invited') == '1' %}<p role="status">Invite sent.</p>{% endif %}
         {% if request.query_params.get('booking_unavailable') == '1' %}<p role="alert">This creator or booking slot is unavailable.</p>{% endif %}
         {% if invites %}
           <h2>Invites</h2>
           {% for invite in invites %}
-            <p>{{ invite.display_name }} · {{ invite.status | capitalize }}</p>
-            {% if invite.status == 'interested' %}
+            <p>{{ invite.display_name }} · {{ 'Booked' if invite.booking_id else invite.status | capitalize }}</p>
+            {% if invite.booking_id %}
+              <a class="action" href="/bookings/{{ invite.booking_id }}">Open booking</a>
+            {% elif invite.status == 'interested' %}
               <form action="/bookings/select" method="post">
                 <input type="hidden" name="csrf" value="{{ csrf }}">
                 <input type="hidden" name="campaign_id" value="{{ campaign.id }}">
@@ -91,23 +105,35 @@
                   {% else %}<a href="{{ sample }}" target="_blank" rel="noopener noreferrer">Work sample {{ loop.index }}</a>{% endif %}
                 {% endfor %}</div>
               {% endif %}
-              <a class="action" href="/campaigns/{{ campaign.id }}/invite/{{ creator.user_id }}">Review brief</a>
+              {% if creator.user_id not in invites | map(attribute="creator_id") | list %}
+                <a class="action" href="/campaigns/{{ campaign.id }}/invite/{{ creator.user_id }}">Review brief</a>
+              {% else %}<span class="campaign-tag">Invite sent</span>{% endif %}
             </div>
           </article>
-        {% else %}<p>No creators match your shoot date, locality, and budget.</p>{% endfor %}
+        {% else %}
+          <div class="empty-match"><h2>No creators match yet</h2><p>Try a different date, shoot locality or budget.</p>
+          <a class="action" href="/campaigns/new?retry={{ campaign.id }}">Adjust shoot details</a></div>
+        {% endfor %}
       </section>
     {% elif screen == "review" %}
-      <section class="campaign-panel">
+      <section class="campaign-panel brief-panel">
+        <a class="back-link" href="/campaigns/{{ campaign.id }}">← Back to matches</a>
         <h1>{{ title }}</h1>
         <p>Review the deliverables and usage terms before inviting {{ creator.display_name }}.</p>
         {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
         <form method="post" class="campaign-fields">
           <input type="hidden" name="csrf" value="{{ csrf }}">
-          <label>Posting requirement <select name="posting" required aria-label="Posting requirement">
-            <option value="">Select format</option><option value="create"{% if terms.posting == 'create' %} selected{% endif %}>Create only</option>
-            {% if creator.post_rate %}<option value="post"{% if terms.posting == 'post' %} selected{% endif %}>Create + post</option>{% endif %}
-          </select></label>
-          <p>Create only delivers the file. Create + post also includes a post on the creator’s account.</p>
+          <fieldset class="posting-options">
+            <legend>What should the creator do?</legend>
+            <label><input type="radio" name="posting" value="create" required{% if terms.posting == 'create' %} checked{% endif %}>
+              <span><strong>Create only</strong><small>Make the content and deliver the file.</small></span>
+            </label>
+            {% if creator.post_rate %}
+              <label><input type="radio" name="posting" value="post"{% if terms.posting == 'post' %} checked{% endif %}>
+                <span><strong>Create + post</strong><small>Make the content and post it to the creator’s channel.</small></span>
+              </label>
+            {% endif %}
+          </fieldset>
           <label>Deliverable <input name="deliverables" required minlength="3" maxlength="500" placeholder="One Reel" value="{{ terms.deliverables | default('') }}"></label>
           <label>Revisions <input name="revisions" type="number" min="0" max="5" required value="{{ terms.revisions | default(1) }}"></label>
           <label>Ad usage <input name="usage_rights" required minlength="3" maxlength="500" placeholder="Brand ads for 90 days" value="{{ terms.usage_rights | default('') }}"></label>
@@ -120,8 +146,8 @@
       <section class="campaign-panel">
         <h1>{{ title }}</h1>
         {% for offer in offers %}
-          <a class="campaign-row" href="/offers/{{ offer.id }}"><strong>{{ offer.goal }}</strong><span>{{ offer.business_name }} · {{ offer.locality }} · {{ offer.status | capitalize }}</span></a>
-        {% else %}<p>No offers yet.</p>{% endfor %}
+          <a class="campaign-row" href="/offers/{{ offer.id }}"><strong>{{ offer.goal }}</strong><span>{{ offer.business_name }} · {{ offer.locality }} · {{ offer.booking_status | replace('_', ' ') | capitalize if offer.booking_status else offer.status | capitalize }}</span></a>
+        {% else %}<div class="empty-match"><h2>No offers yet</h2><p>Publish your profile with rates and availability so businesses can find and invite you.</p><a class="action" href="/creator/profile">Manage creator profile</a></div>{% endfor %}
       </section>
     {% else %}
       <article class="campaign-panel offer-panel{% if offer.demo_art %} has-cover{% endif %}">
@@ -139,7 +165,10 @@
           <div><dt>Revisions</dt><dd>{{ offer.revisions }}</dd></div>
           <div><dt>Review deadline</dt><dd>{{ offer.review_days }} days after draft submission</dd></div>
         </dl>
-        {% if offer.display_status == 'sent' %}
+        {% if offer.booking_id %}
+          <p class="campaign-tag" role="status">{{ 'Booking cancelled' if offer.booking_status == 'cancelled' else 'Booking confirmed' }}</p>
+          <a class="action" href="/bookings/{{ offer.booking_id }}">Open booking</a>
+        {% elif offer.display_status == 'sent' %}
           <form method="post" class="offer-actions">
             <input type="hidden" name="csrf" value="{{ csrf }}">
             <button class="action" name="status" value="interested">I’m interested</button>

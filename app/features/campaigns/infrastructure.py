@@ -62,9 +62,11 @@ def create_invite(connection, campaign, creator_id, terms: InviteTerms):
 def campaign_invites(connection, campaign_id):
     return connection.execute(
         """
-        SELECT i.id, p.display_name,
+        SELECT i.id, i.creator_id, p.display_name, booking.id AS booking_id,
                CASE WHEN i.status = 'sent' AND i.expires_at <= now() THEN 'expired' ELSE i.status END AS status
         FROM campaign_invites i JOIN creator_profiles p ON p.user_id = i.creator_id
+        LEFT JOIN bookings booking ON booking.campaign_id = i.campaign_id AND booking.invite_id = i.id
+            AND booking.confirmed_at IS NOT NULL AND booking.status <> 'cancelled'
         WHERE i.campaign_id = %s ORDER BY i.sent_at DESC
         """,
         (campaign_id,),
@@ -74,10 +76,15 @@ def campaign_invites(connection, campaign_id):
 def creator_offers(connection, creator_id):
     return connection.execute(
         """
-        SELECT i.id, c.goal, c.locality, c.shoot_date, b.business_name,
+        SELECT i.id, c.goal, c.locality, c.shoot_date, b.business_name, booking.status AS booking_status,
                CASE WHEN i.status = 'sent' AND i.expires_at <= now() THEN 'expired' ELSE i.status END AS status
         FROM campaign_invites i
         JOIN campaigns c ON c.id = i.campaign_id JOIN business_profiles b ON b.user_id = c.business_id
+        LEFT JOIN LATERAL (
+            SELECT id, status FROM bookings
+            WHERE campaign_id = i.campaign_id AND invite_id = i.id AND confirmed_at IS NOT NULL
+            ORDER BY created_at DESC LIMIT 1
+        ) booking ON true
         WHERE i.creator_id = %s ORDER BY i.sent_at DESC LIMIT 100
         """,
         (creator_id,),
@@ -88,9 +95,15 @@ def load_offer(connection, offer_id, creator_id):
     return connection.execute(
         """
         SELECT i.*, i.payout_paise / 100 AS payout, c.goal, c.locality, c.shoot_date, b.business_name, b.demo_art,
+               booking.id AS booking_id, booking.status AS booking_status,
                CASE WHEN i.status = 'sent' AND i.expires_at <= now() THEN 'expired' ELSE i.status END AS display_status
         FROM campaign_invites i
         JOIN campaigns c ON c.id = i.campaign_id JOIN business_profiles b ON b.user_id = c.business_id
+        LEFT JOIN LATERAL (
+            SELECT id, status FROM bookings
+            WHERE campaign_id = i.campaign_id AND invite_id = i.id AND confirmed_at IS NOT NULL
+            ORDER BY created_at DESC LIMIT 1
+        ) booking ON true
         WHERE i.id = %s AND i.creator_id = %s
         """,
         (offer_id, creator_id),

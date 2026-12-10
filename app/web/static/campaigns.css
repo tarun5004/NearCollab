@@ -41,3 +41,55 @@
   .offer-panel.has-cover { grid-template-columns: minmax(0, 1fr); }
   .offer-cover { height: auto; min-height: 0; aspect-ratio: 16 / 10; object-position: center 23%; }
 }
+
+.campaign-steps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0;
+  margin: 12px 0;
+  font-size: .78rem;
+  color: var(--muted);
+}
+.campaign-steps li { padding: 4px 8px; background: #eff3ed; border-radius: 999px; }
+.campaign-steps li[aria-current] { color: var(--forest); background: #e7f4ce; font-weight: 800; }
+.selected-creator {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #eef6e8;
+}
+.selected-creator .avatar { width: 50px; flex-basis: 50px; font-size: 1.25rem; }
+.selected-creator strong, .selected-creator small, .selected-creator span { display: block; }
+.selected-creator span { color: var(--muted); font-size: .75rem; }
+.posting-options { padding: 7px; margin: 0; min-width: 0; border: 1px solid var(--line); border-radius: 13px; }
+.posting-options legend { padding-inline: 6px; font-weight: 800; }
+.campaign-fields .posting-options label {
+  grid-template-columns: auto 1fr;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 9px;
+  gap: 8px;
+}
+.posting-options label:has(:checked) { background: #e9f5df; }
+.posting-options small { display: block; color: var(--muted); margin-top: 3px; }
+.back-link { display: inline-block; margin-bottom: 8px; font-weight: 750; }
+@media (max-width: 440px) {
+  .campaign-intro .campaign-fields > label { grid-template-columns: minmax(0, 1fr); }
+}
+.brief-panel .campaign-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.brief-panel .campaign-fields > label { grid-template-columns: minmax(0, 1fr); }
+.brief-panel .posting-options {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.brief-panel .campaign-fields > .action { grid-column: 1 / -1; justify-self: start; min-width: 210px; }
+@media (max-width: 640px) {
+  .brief-panel .campaign-fields, .brief-panel .posting-options { grid-template-columns: minmax(0, 1fr); }
+  .brief-panel .campaign-fields > .action { width: 100%; min-width: 0; }
+}

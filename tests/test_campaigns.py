@@ -111,3 +111,26 @@ class CampaignTests(CampaignFixture, unittest.TestCase):
             connection.execute("UPDATE campaign_invites SET expires_at = now() WHERE creator_id = %s", (self.creator_id,))
         self.post(self.creator, offer, {"status": "interested"})
         self.assertIn("This invite expired", self.creator.get(offer).text)
+
+    def test_discovery_handoff_keeps_creator_budget_date_and_posting(self):
+        results = self.business.get("/discover", params={
+            "locality": "Noida", "q": "Product demo", "budget": 3000,
+            "shoot_date": self.shoot.isoformat(), "format": "post",
+        })
+        self.assertIn(f"/campaigns/new?creator={self.creator_id}", results.text)
+        draft = self.business.get("/campaigns/new", params={
+            "creator": self.creator_id, "locality": "Noida", "budget": 3000,
+            "shoot_date": self.shoot.isoformat(), "posting": "post",
+        })
+        self.assertIn("Selected creator", draft.text)
+        self.assertIn("Demo creator", draft.text)
+        self.assertIn('value="3000"', draft.text)
+        next_page = self.post(self.business, "/campaigns/new", {
+            "business_name": "Demo shop", "goal": "Product demo", "locality": "Noida",
+            "shoot_date": self.shoot.isoformat(), "budget": 3000,
+            "creator": str(self.creator_id), "posting": "post",
+        })
+        self.assertEqual(next_page.status_code, 303, next_page.text)
+        self.assertTrue(next_page.headers["location"].endswith(f"/invite/{self.creator_id}?posting=post"))
+        brief = self.business.get(next_page.headers["location"])
+        self.assertIn('name="posting" value="post" checked', brief.text)

@@ -49,6 +49,12 @@ class PaymentTests(BookingFixture, unittest.TestCase):
         self.assertEqual(self.webhook(capture).json(), {"applied": False})
         self.assertEqual(self.webhook(self.event("payment.failed")).status_code, 200)
         self.assertIn("Payment confirmed", self.creator.get(self.room).text)
+        with connect() as connection:
+            invite = connection.execute("SELECT invite_id FROM bookings WHERE id = %s", (self.booking_id,)).fetchone()
+        offer = self.creator.get(f"/offers/{invite['invite_id']}").text
+        self.assertIn("Booking confirmed", offer)
+        self.assertNotIn("Waiting for business to book", offer)
+        self.assertIn(f'href="{self.room}">Open booking</a>', offer)
         self.assertIn("Payment confirmed", self.business.get(self.checkout).text)
         self.assertEqual(self.creator.get(self.checkout).status_code, 404)
 

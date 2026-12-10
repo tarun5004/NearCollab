@@ -17,6 +17,16 @@ from app.web.views import templates
 router = APIRouter()
 
 
+def campaign_url(creator_id, filters: Search) -> str:
+    settings = {
+        "creator": creator_id, "locality": filters.locality,
+        "budget": filters.budget, "shoot_date": filters.shoot_date,
+        "posting": filters.format if filters.format != "either" else None,
+    }
+    values = urlencode({key: value for key, value in settings.items() if value is not None})
+    return f"/campaigns/new?{values}"
+
+
 def search_url(filters: Search, **changes) -> str:
     values = filters.model_dump(mode="json", exclude_none=True)
     return f"/discover?{urlencode({**values, **changes})}"
@@ -40,6 +50,8 @@ def discover(request: Request, filters: Annotated[Search, Query()]):
     business = user if user and user["role"] == "business" else None
     token = csrf_token(request) if business else None
     saved = {item["user_id"] for item in creators.saved_creators(business["id"])} if business else set()
+    for match in matches:
+        match["campaign_url"] = campaign_url(match["user_id"], filters)
     response = templates.TemplateResponse(
         request, "discovery.html",
         {
@@ -49,7 +61,7 @@ def discover(request: Request, filters: Annotated[Search, Query()]):
             "next_url": search_url(filters, after=cursor) if cursor else None,
             "expand_url": search_url(filters, radius=expanded) if expanded else None,
             "expanded": expanded, "save_token": token, "saved": saved,
-            "return_query": request.url.query,
+            "return_query": request.url.query, "viewer_role": user["role"] if user else None,
         },
         status_code=status, headers={"Cache-Control": "private, no-store"},
     )
