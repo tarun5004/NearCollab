@@ -24,6 +24,7 @@
     <aside class="campaign-sidebar">
       {% if user.role == 'creator' %}<a href="/offers">Offers</a><a href="/creator/profile">Profile</a>
       {% else %}<a href="/campaigns">My campaigns</a><a href="/discover">Find creators</a>{% endif %}
+      <a href="/bookings">Bookings</a>
       <a href="/notifications" aria-current="{{ 'page' if screen == 'inbox' else 'false' }}">Notifications</a>
       <a href="/account/settings" aria-current="{{ 'page' if screen == 'settings' else 'false' }}">Account settings</a>
     </aside>

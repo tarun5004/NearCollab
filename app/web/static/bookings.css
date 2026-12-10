@@ -1,0 +1,32 @@
+.booking-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.booking-heading h1 { margin-top: 9px; }
+.booking-heading p { margin-top: 5px; color: var(--muted); }
+.booking-tabs { display: none; }
+.booking-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(245px, 1fr); gap: 14px; align-items: start; }
+.booking-aside { display: grid; gap: 12px; min-width: 0; }
+.booking-terms dl div { display: grid; grid-template-columns: 95px minmax(0, 1fr); gap: 8px; padding-block: 9px; border-bottom: 1px solid var(--line); }
+.booking-terms dt { font-weight: 700; }
+.booking-terms dd { overflow-wrap: anywhere; }
+.booking-messages h2, .booking-aside h2 { margin-top: 0; }
+.chat-thread { display: grid; gap: 8px; margin: 10px 0; }
+.chat-message { justify-self: start; max-width: 84%; padding: 8px 12px; border-radius: 11px; background: #efefee; overflow-wrap: anywhere; }
+.chat-message.own { justify-self: end; background: #f0f8d5; }
+.chat-message p { margin: 3px 0 0; white-space: pre-wrap; }
+.draft-preview { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; padding: 10px; overflow-wrap: anywhere; }
+.draft-preview video { display: block; margin-top: 6px; width: 100%; max-height: 250px; border-radius: 8px; background: #21392e; }
+.draft-preview a { display: block; margin-top: 6px; }
+.booking-form, .message-composer { margin-top: 13px; display: grid; gap: 8px; }
+.booking-form textarea, .message-composer textarea { width: 100%; min-height: 44px; padding: 8px; border: 1px solid #b7c2ba; border-radius: 9px; font: inherit; }
+.booking-form .secondary { background: #fff; margin: 0; cursor: pointer; }
+.message-composer { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.booking-error { padding: 9px; background: #ffe9e5; border-radius: 8px; color: #8d2026; margin-bottom: 12px; }
+@media (max-width: 760px) {
+  .booking-nav { flex-wrap: wrap; justify-content: flex-end; }
+  .booking-heading { display: grid; }
+  .booking-grid { grid-template-columns: minmax(0, 1fr); }
+  .booking-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 11px; }
+  .booking-tabs a { text-align: center; padding: 9px; text-decoration: none; }
+  .booking-tabs a[aria-current] { background: #eaf8ba; border-radius: 9px; }
+  .booking-grid [data-active=false] { display: none; }
+  .booking-grid .campaign-panel { padding: 12px; }
+}

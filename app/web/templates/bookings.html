@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ booking.project_title if booking is defined else 'Bookings' }} · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/discovery.css">
+  <link rel="stylesheet" href="/static/campaigns.css">
+  <link rel="stylesheet" href="/static/bookings.css">
+</head>
+<body>
+{% macro money(paise) %}₹{{ "{:,.2f}".format(paise / 100).removesuffix('.00') }}{% endmacro %}
+{% macro token() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="wordmark" href="/">NearCollab</a>
+    <nav class="discovery-nav booking-nav" aria-label="Main navigation">
+      <a href="{{ '/offers' if user.role == 'creator' else '/discover' }}">{{ 'Offers' if user.role == 'creator' else 'Discover' }}</a>
+      <a href="/bookings" aria-current="page">Bookings</a>
+      <a href="/notifications">Alerts</a>
+      <a href="/account">Account</a>
+    </nav>
+  </div>
+</header>
+<main class="container discovery">
+  {% if screen == "list" %}
+    <section class="campaign-panel">
+      <h1>Bookings</h1>
+      {% for booking in bookings %}
+        <a class="campaign-row" href="/bookings/{{ booking.id }}"><strong>{{ booking.project_title }}</strong><span>{{ booking.business_name }} · {{ booking.shoot_date.strftime('%d %b') }} · {{ labels[booking.status] }}</span></a>
+      {% else %}<p>No bookings yet.</p>{% endfor %}
+    </section>
+  {% else %}
+    {% set room = '/bookings/' ~ booking.id %}
+    {% set state = booking.status %}
+    {% set final_file = deliverables | selectattr("kind", "equalto", "file") | first | default(None) %}
+    <section class="booking-heading">
+      <div>
+        <a href="/bookings">← Bookings</a>
+        <h1>{{ booking.business_name }} – {{ booking.project_title }}</h1>
+        <p>{{ booking.creator_name }} · {{ booking.locality }} · Shoot: {{ booking.shoot_date.strftime('%d %B') }}</p>
+      </div>
+      <div><strong class="campaign-tag">{{ labels[state] }}</strong><p>Payout to creator: {{ money(booking.payout_paise) }}</p></div>
+    </section>
+    <nav class="booking-tabs" aria-label="Booking sections">
+      {% for name in ("messages", "details", "terms") %}<a href="{{ room }}?tab={{ name }}"{% if tab == name %} aria-current="page"{% endif %}>{{ name | capitalize }}</a>{% endfor %}
+    </nav>
+    {% if error %}<p class="form-error booking-error" role="alert">{{ error }}</p>{% endif %}
+    <div class="booking-grid">
+      <section class="campaign-panel booking-messages" data-active="{{ 'true' if tab == 'messages' else 'false' }}">
+        <h2>Messages</h2>
+        {% if chat_enabled %}
+          <div class="chat-thread">
+          {% for message in messages %}
+            <article class="chat-message{% if message.author_id == user.id %} own{% endif %}">
+              <strong>{{ booking.business_name if message.author_id == booking.business_id else booking.creator_name }}</strong>
+              <p>{{ message.body }}</p>
+            </article>
+          {% else %}<p>No messages yet.</p>{% endfor %}
+          </div>
+          {% for item in deliverables %}
+            <article class="draft-preview">
+              <strong>{{ 'Draft v' ~ item.version if item.kind == 'draft' else ('Final file' if item.kind == 'file' else 'Live post') }}</strong>
+              {% if item.kind == 'live' %}<a href="{{ item.live_url }}" target="_blank" rel="noopener noreferrer">View live post</a>
+              {% else %}<video controls preload="none" aria-label="{{ 'Draft version ' ~ item.version if item.kind == 'draft' else 'Final file' }}" src="{{ room }}/assets/{{ item.id }}"></video>{% endif %}
+              {% if item.review_note %}<p>{{ item.review_note }}</p>{% endif %}
+              {% if item.kind == 'draft' and item.review == 'pending' %}<p>Review by {{ item.deadline }}</p>{% endif %}
+            </article>
+          {% endfor %}
+          {% if business and state == "draft_review" and current_draft %}
+            <form action="{{ room }}/review-draft" method="post" class="booking-form">
+              {{ token() }}<input name="draft_id" type="hidden" value="{{ current_draft.id }}">
+              {% if current_draft.version <= booking.revisions %}
+                <label>Revision feedback <textarea name="note" maxlength="2000" rows="2"></textarea></label>
+                <button name="decision" value="revision" class="secondary">Request revision</button>
+              {% endif %}
+              <button name="decision" value="approve" class="action">Approve draft</button>
+            </form>
+          {% elif not business and state in ("confirmed", "revision_requested") %}
+            <form action="{{ room }}/drafts" method="post" enctype="multipart/form-data" class="booking-form">
+              {{ token() }}<label>{{ 'Upload revised draft' if state == 'revision_requested' else 'Upload draft' }} (MP4, up to {{ upload_size }}) <input name="video" type="file" accept="video/mp4,.mp4" required></label>
+              <button class="action">Upload draft</button>
+            </form>
+          {% elif not business and state == "approved" and not final_file %}
+            <form action="{{ room }}/deliver" method="post" enctype="multipart/form-data" class="booking-form">
+              {{ token() }}
+              {% if booking.posting == "post" %}<label>Live post link <input name="live_url" type="url" maxlength="1024" required></label><button class="action">Add live link</button>
+              {% else %}<label>Final MP4 (up to {{ upload_size }}) <input name="video" type="file" accept="video/mp4,.mp4" required></label><button class="action">Deliver final file</button>{% endif %}
+            </form>
+          {% elif business and state == "approved" and final_file %}
+            <form action="{{ room }}/accept-file" method="post" class="booking-form">{{ token() }}<button class="action">Accept final file</button></form>
+          {% endif %}
+          <form action="{{ room }}/messages" method="post" class="message-composer">
+            {{ token() }}<label>Send a message <textarea name="body" rows="2" maxlength="2000" required placeholder="Write a message…"></textarea></label>
+            <button class="action">Send</button>
+          </form>
+        {% else %}<p>The workspace opens after payment is confirmed.</p>{% endif %}
+      </section>
+      <aside class="booking-aside">
+        <section class="campaign-panel booking-terms" data-active="{{ 'true' if tab == 'terms' else 'false' }}">
+          <h2>Terms</h2>
+          <p class="campaign-tag">Pinned terms</p>
+          <dl>
+            <div><dt>Deliverable</dt><dd>{{ booking.deliverables }} · {{ 'Create + post' if booking.posting == 'post' else 'Create only' }}</dd></div>
+            <div><dt>Shoot date</dt><dd>{{ booking.shoot_date.strftime('%d %B') }} · {{ booking.timezone }}</dd></div>
+            <div><dt>Payout</dt><dd>{{ money(booking.payout_paise) }}</dd></div>
+            <div><dt>Usage</dt><dd>{{ booking.usage_rights }}</dd></div>
+            <div><dt>Revisions</dt><dd>Up to {{ booking.revisions }}</dd></div>
+            <div><dt>Review window</dt><dd>{{ booking.review_days }} days from draft submission</dd></div>
+            <div><dt>Release</dt><dd>{{ booking.release_condition }}</dd></div>
+            <div><dt>Cancellation</dt><dd>{{ booking.cancellation_policy }}</dd></div>
+          </dl>
+        </section>
+        <section class="campaign-panel booking-details" data-active="{{ 'true' if tab == 'details' else 'false' }}">
+          <h2>Details</h2>
+          {% if state == "awaiting_payment" %}
+            {% if booking.checkout_expired %}<p>Checkout expired. Return to the campaign to choose a creator again.</p>
+            {% else %}<p>The shoot is reserved while payment is pending.</p>{% endif %}
+            <a href="/campaigns/{{ booking.campaign_id }}">Back to campaign</a>
+          {% endif %}
+          {% if dispute %}
+            <p><strong>{{ 'Cancellation requested' if dispute.kind == 'cancellation' else 'Issue reported' }}</strong></p>
+            <p>{{ dispute.description }}</p>
+          {% elif state in ("confirmed", "draft_review", "revision_requested", "approved", "delivered") %}
+            <details><summary>Booking support</summary>
+              <form action="{{ room }}/support" method="post" class="booking-form">
+                {{ token() }}
+                <label>Request type <select name="kind" aria-label="Request type"><option value="issue">Report an issue</option><option value="cancellation">Request cancellation</option></select></label>
+                <label>Description <textarea name="description" required minlength="3" maxlength="2000" rows="2"></textarea></label>
+                <button class="secondary">Send to support</button>
+              </form>
+            </details>
+          {% elif state == "completed" and business %}
+            <a class="action" href="/campaigns/new?rebook={{ booking.id }}">Book again</a>
+            <form action="{{ room }}/review" method="post" class="booking-form">
+              {{ token() }}<label>Rating <input type="number" name="rating" required min="1" max="5"></label>
+              <label>Review <textarea name="body" minlength="3" maxlength="1000" required rows="2"></textarea></label>
+              <button class="secondary">Leave review</button>
+            </form>
+          {% endif %}
+        </section>
+      </aside>
+    </div>
+  {% endif %}
+</main>
+</body>
+</html>

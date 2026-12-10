@@ -17,7 +17,7 @@
       <nav class="discovery-nav" aria-label="{{ 'Creator' if creator_view else 'Business' }} navigation">
         {% if creator_view %}<a href="/offers" aria-current="page">Offers</a><a href="/creator/profile">Profile</a>
         {% else %}<a href="/discover">Find creators</a><a href="/campaigns" aria-current="page">My campaigns</a>{% endif %}
-        <a href="/notifications">Alerts</a><a href="/account">Account</a>
+        <a href="/bookings">Bookings</a><a href="/notifications">Alerts</a><a href="/account">Account</a>
       </nav>
     </div>
   </header>
@@ -62,9 +62,20 @@
         <h1>{{ title }}</h1>
         <p>{{ campaign.business_name }} · {{ campaign.locality }} · {{ campaign.shoot_date.strftime('%d %b') }} · ₹{{ "{:,}".format(campaign.budget) }}</p>
         {% if request.query_params.get('invited') == '1' %}<p role="status">Invite sent.</p>{% endif %}
+        {% if request.query_params.get('booking_unavailable') == '1' %}<p role="alert">This creator or booking slot is unavailable.</p>{% endif %}
         {% if invites %}
           <h2>Invites</h2>
-          {% for invite in invites %}<p>{{ invite.display_name }} · {{ invite.status | capitalize }}</p>{% endfor %}
+          {% for invite in invites %}
+            <p>{{ invite.display_name }} · {{ invite.status | capitalize }}</p>
+            {% if invite.status == 'interested' %}
+              <form action="/bookings/select" method="post">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="campaign_id" value="{{ campaign.id }}">
+                <input type="hidden" name="invite_id" value="{{ invite.id }}">
+                <button class="action">Review &amp; pay</button>
+              </form>
+            {% endif %}
+          {% endfor %}
         {% endif %}
         {% for creator in matches %}
           <article class="campaign-match">

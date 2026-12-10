@@ -5,6 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from pydantic import ValidationError
 
+from app.features.bookings.application import rebook_defaults
 from app.features.campaigns import application as campaigns
 from app.features.campaigns.domain import GOALS, PAYMENT_CONDITION, CampaignDraft, CampaignError, InviteTerms
 from app.features.identity.presentation import redirect, viewer
@@ -61,10 +62,13 @@ def campaign_list(request: Request, user=Depends(business_role)):
 
 
 @router.get("/campaigns/new")
-def new_campaign(request: Request, user=Depends(business_role)):
+def new_campaign(request: Request, rebook: UUID | None = None, user=Depends(business_role)):
     if not user:
         return redirect("/sign-in")
-    return new_campaign_page(request)
+    draft = rebook_defaults(rebook, user["id"]) if rebook else None
+    if rebook and draft is None:
+        raise HTTPException(404, "Completed booking not found.")
+    return new_campaign_page(request, draft)
 
 
 @router.post("/campaigns/new", dependencies=CSRF)

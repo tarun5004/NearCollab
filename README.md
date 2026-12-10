@@ -81,6 +81,17 @@ SAM's scheduled dispatcher defaults to disabled. Enable it through
 `SendNotificationEmails` only after configuring SMTP and the public app URL.
 The PWA caches a public offline message and fetches account pages from the server.
 
+## Booking workspace
+
+An interested creator can be selected from a campaign. Selection reserves the
+campaign's slot and records the terms at that moment. The workspace opens only
+after verified capture. The booking tests use a captured-payment fixture to
+exercise chat, draft review and both delivery paths.
+
+Drafts and final files use participant-scoped playback routes. This local
+implementation stores validated MP4 files up to 4 MiB in PostgreSQL. Larger
+production uploads still require the S3 media adapter.
+
 ## Build the Lambda package
 
 With AWS SAM CLI, Make, and Python 3.12 available, run from the repository root.

@@ -13,8 +13,7 @@ from app.features.creators.domain import Profile
 from app.main import app
 
 
-@unittest.skipUnless(os.getenv("NEARCOLLAB_INTEGRATION_DATABASE_URL"), "set a disposable test database URL")
-class CampaignTests(unittest.TestCase):
+class CampaignFixture:
     def setUp(self):
         settings = patch.dict(os.environ, {"DATABASE_URL": os.environ["NEARCOLLAB_INTEGRATION_DATABASE_URL"]})
         settings.start()
@@ -76,6 +75,8 @@ class CampaignTests(unittest.TestCase):
             ).fetchone()
         return f"/offers/{row['id']}"
 
+@unittest.skipUnless(os.getenv("NEARCOLLAB_INTEGRATION_DATABASE_URL"), "set a disposable test database URL")
+class CampaignTests(CampaignFixture, unittest.TestCase):
     def test_invite_requires_terms_and_is_unique_and_recipient_scoped(self):
         self.assertIn("Demo creator", self.business.get(self.campaign).text)
         self.assertIn("Create + post", self.business.get(self.review).text)

@@ -127,6 +127,18 @@ Resources:
             ApiId: !Ref FoundationApi
             Path: /account
             Method: GET
+        Bookings:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /bookings
+            Method: GET
+        BookingActions:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /bookings/{path+}
+            Method: ANY
         Notifications:
           Type: HttpApi
           Properties:
