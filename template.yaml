@@ -1,0 +1,37 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: NearCollab Foundation
+
+Resources:
+  FoundationApi:
+    Type: AWS::Serverless::HttpApi
+  FoundationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: app.lambda_handler.handler
+      Runtime: python3.12
+      Architectures: [x86_64]
+      MemorySize: 256
+      Timeout: 10
+      Events:
+        Home:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /
+            Method: GET
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /health
+            Method: GET
+        Assets:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /static/{asset+}
+            Method: GET
+    Metadata:
+      BuildMethod: makefile
