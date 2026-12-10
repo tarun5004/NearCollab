@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find nearby creators for your shop, products, and promotions.">
+  <title>{{ app_name }} · Book a creator near your shop</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='landing.css').path }}">
+  <script src="{{ url_for('static', path='landing.js').path }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="{{ url_for('landing').path }}">{{ app_name }}</a>
+      <nav aria-label="Main navigation"><a href="#for-creators">For creators</a></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Book a creator near your shop</h1>
+        <p class="intro">Watch their work, share a brief, and book at an agreed price.</p>
+        <form action="{{ url_for('landing').path }}#locality-preview" method="get" class="search">
+          <div class="locality">
+            <label for="locality">Shoot locality</label>
+            <select id="locality" name="locality">
+              {% for locality in localities %}
+              <option{% if locality == selection %} selected{% endif %}>{{ locality }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit">Find creators</button>
+        </form>
+        <p id="locality-preview" class="preview" role="status"{% if not preview %} hidden{% endif %}>
+          {% if preview %}Selected locality: {{ selection }}. Creator search is coming soon.{% endif %}
+        </p>
+        <a class="secondary" href="#for-creators">For creators</a>
+        <p class="agreement">Agree on the scope, shoot date, and price before the shoot.</p>
+      </div>
+
+      <figure class="hero-visual">
+        <img class="hero-photo" src="{{ url_for('static', path='creator.webp').path }}" alt="Creator preparing her camera outside a neighbourhood shop" width="1200" height="900" fetchpriority="high">
+        <figcaption class="booking">
+          <span class="demo">Example booking · Demo data</span>
+          <img class="shop-photo" src="{{ url_for('static', path='shop.webp').path }}" alt="" width="207" height="112">
+          <h2>TechPoint</h2>
+          <p>Electronics shop, Noida</p>
+          <dl>
+            <div><dt>Creator</dt><dd>Riya Sharma</dd></div>
+            <div><dt>Shoot</dt><dd>19 December</dd></div>
+            <div><dt>Price</dt><dd>₹3,000</dd></div>
+          </dl>
+        </figcaption>
+      </figure>
+    </section>
+
+    <ul class="categories" aria-label="Shoot categories">
+      <li>Reels &amp; short video</li><li>Product shoot</li><li>Food &amp; café</li>
+      <li>Store launch</li><li>Offers &amp; promotions</li>
+    </ul>
+
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol>
+        <li>Find a creator near you</li>
+        <li>Share your brief and agree on terms</li>
+        <li>Shoot and get your content</li>
+      </ol>
+    </section>
+
+    <section class="creators" id="for-creators" aria-labelledby="creators-title" tabindex="-1">
+      <h2 id="creators-title">For creators</h2>
+      <p>Show your work and get booked by nearby shops. Creator profiles are coming soon.</p>
+    </section>
+  </main>
+</body>
+</html>
