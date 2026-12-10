@@ -109,6 +109,15 @@ Late captures on expired slots enter refund review automatically.
 The sandbox uses a local provider simulator. No real funds move. A Razorpay
 and Route integration needs separate provider credentials and staging checks.
 
+## Open the board preview
+
+Use a separate, empty PostgreSQL database for the preview. Set
+`DATABASE_URL` to that database, run `python -m app.db.migrate`, then run
+`python -m app.demo`. With sandbox payments enabled, start the app with
+`DEMO_SIGN_IN=1` and open **Sign in** to choose business or creator access.
+Use separate browser profiles to open both roles. The seeded photos and work
+samples are reference artwork. Demo accounts are disabled by default.
+
 ## Build the Lambda package
 
 With AWS SAM CLI, Make, and Python 3.12 available, run from the repository root.

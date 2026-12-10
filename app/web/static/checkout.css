@@ -13,3 +13,6 @@
 .checkout-total .secondary { background: white; cursor: pointer; }
 .checkout-note { background: #f0f8d5; padding: 10px; border-radius: 10px; }
 @media (max-width: 760px) { .checkout { grid-template-columns: minmax(0, 1fr); } }
+.checkout-cover { display: block; width: min(46%, 185px); float: left; margin: 0 12px 10px 0; border-radius: 10px; }
+.checkout-creator { clear: both; }
+.checkout-creator .avatar-image { width: 52px; }

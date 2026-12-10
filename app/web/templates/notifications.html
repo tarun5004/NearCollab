@@ -14,9 +14,9 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="wordmark">NearCollab</a>
-      <nav class="discovery-nav" aria-label="Main navigation">
+      <nav class="discovery-nav{% if user.role == 'creator' %} creator-header-nav{% endif %}" aria-label="Main navigation">
         <a href="/notifications" aria-current="{{ 'page' if screen == 'inbox' else 'false' }}">Notifications</a>
-        <a href="/account" aria-label="Account">Account</a>
+        <a href="/account" aria-label="Account" data-shortcut>Account</a>
       </nav>
     </div>
   </header>
@@ -88,5 +88,6 @@
       {% endif %}
     </section>
   </main>
+{% if user.role == 'creator' %}{% set creator_section = "notifications" if screen == "inbox" else "" %}{% include "creator-mobile-nav.html" %}{% endif %}
 </body>
 </html>

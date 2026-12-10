@@ -21,7 +21,7 @@ def work_samples(connection, ids: list) -> dict:
 def load_profile(connection, user_id):
     profile = connection.execute(
         """
-        SELECT display_name, locality, avatar_url, travel_km, niches, languages, published,
+        SELECT display_name, locality, avatar_url, is_demo, travel_km, niches, languages, published,
                video_rate_paise / 100 AS video_rate, post_rate_paise / 100 AS post_rate,
                available_from, available_until
         FROM creator_profiles WHERE user_id = %s
@@ -44,7 +44,7 @@ def save_profile(connection, user_id, profile: Profile) -> None:
         VALUES (%s, %s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, %s,
                 %s, %s, %s, %s, %s, %s, %s)
         ON CONFLICT (user_id) DO UPDATE SET
-            display_name = excluded.display_name, locality = excluded.locality, avatar_url = excluded.avatar_url,
+            display_name = excluded.display_name, locality = excluded.locality, avatar_url = coalesce(excluded.avatar_url, CASE WHEN creator_profiles.is_demo THEN creator_profiles.avatar_url END),
             service_center = excluded.service_center, travel_km = excluded.travel_km,
             niches = excluded.niches, languages = excluded.languages,
             video_rate_paise = excluded.video_rate_paise, post_rate_paise = excluded.post_rate_paise,
@@ -58,10 +58,10 @@ def save_profile(connection, user_id, profile: Profile) -> None:
             profile.available_from, profile.available_until, profile.published,
         ),
     )
-    connection.execute("DELETE FROM portfolio_items WHERE creator_id = %s", (user_id,))
+    connection.execute("DELETE FROM portfolio_items WHERE creator_id = %s AND work_url NOT LIKE '/static/demo/%%'", (user_id,))
     with connection.cursor() as cursor:
         cursor.executemany(
-            "INSERT INTO portfolio_items (creator_id, position, work_url) VALUES (%s, %s, %s)",
+            "INSERT INTO portfolio_items (creator_id, position, work_url) VALUES (%s, %s, %s) ON CONFLICT (creator_id, position) DO UPDATE SET work_url = excluded.work_url",
             [(user_id, index, url) for index, url in enumerate(profile.portfolio, start=1)],
         )
 
@@ -75,7 +75,7 @@ def nearby(connection, filters: Search, cursor, creator_id=None):
             SELECT ST_SetSRID(ST_MakePoint(%(lon)s, %(lat)s), 4326)::geography AS origin,
                    websearch_to_tsquery('simple', %(text)s) AS terms
         ), matches AS (
-            SELECT p.user_id, p.display_name, p.locality, p.avatar_url, p.niches, p.languages,
+            SELECT p.user_id, p.display_name, p.locality, p.avatar_url, p.is_demo, p.niches, p.languages,
                    p.video_rate_paise / 100 AS video_rate, p.post_rate_paise / 100 AS post_rate,
                    p.available_from, p.available_until,
                    round(ST_Distance(p.service_center, q.origin) / 1000)::int AS km,
@@ -110,7 +110,7 @@ def nearby(connection, filters: Search, cursor, creator_id=None):
 def saved_creators(connection, business_id):
     return connection.execute(
         """
-        SELECT p.user_id, p.display_name, p.locality, p.avatar_url, p.niches, p.languages,
+        SELECT p.user_id, p.display_name, p.locality, p.avatar_url, p.is_demo, p.niches, p.languages,
             p.video_rate_paise / 100 AS video_rate, p.post_rate_paise / 100 AS post_rate
         FROM saved_creators s JOIN creator_profiles p ON p.user_id = s.creator_id
         WHERE s.business_id = %s AND p.published ORDER BY s.created_at DESC LIMIT 100

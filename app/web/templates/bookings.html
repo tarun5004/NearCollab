@@ -15,11 +15,11 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="wordmark" href="/">NearCollab</a>
-    <nav class="discovery-nav booking-nav" aria-label="Main navigation">
+    <nav class="discovery-nav booking-nav{% if user.role == 'creator' %} creator-header-nav{% endif %}" aria-label="Main navigation">
       <a href="{{ '/offers' if user.role == 'creator' else '/discover' }}">{{ 'Offers' if user.role == 'creator' else 'Discover' }}</a>
       <a href="/bookings" aria-current="page">Bookings</a>
-      <a href="/notifications">Alerts</a>
-      <a href="/account">Account</a>
+      <a href="/notifications" data-shortcut>Alerts</a>
+      <a href="/account" data-shortcut>Account</a>
     </nav>
   </div>
 </header>
@@ -169,5 +169,6 @@
     </div>
   {% endif %}
 </main>
+{% if user.role == 'creator' %}{% set creator_section = "bookings" %}{% include "creator-mobile-nav.html" %}{% endif %}
 </body>
 </html>

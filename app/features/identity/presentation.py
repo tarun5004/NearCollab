@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
@@ -29,7 +29,7 @@ def screen(request: Request, step: str, status_code: int = 200, **context):
     response = templates.TemplateResponse(
         request,
         "sign-in.html",
-        {"step": step, "csrf": token, **context},
+        {"step": step, "csrf": token, "preview": identity.preview_enabled(), **context},
         status_code=status_code,
         headers={"Cache-Control": "no-store"},
     )
@@ -147,4 +147,14 @@ def sign_out(request: Request):
     response = redirect("/")
     response.delete_cookie(SESSION)
     response.delete_cookie(CSRF_COOKIE)
+    return response
+
+
+@router.post("/sign-in/demo", dependencies=CSRF)
+def enter_demo(request: Request, role: Annotated[str, Form()]):
+    if not (token := identity.preview_session(role)):
+        raise HTTPException(404, "Demo account unavailable.")
+    response = redirect("/account")
+    set_cookie(response, SESSION, token, SESSION_SECONDS)
+    response.delete_cookie(CHALLENGE)
     return response

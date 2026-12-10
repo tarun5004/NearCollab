@@ -14,10 +14,10 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="wordmark">NearCollab</a>
-      <nav class="discovery-nav" aria-label="{{ 'Creator' if creator_view else 'Business' }} navigation">
+      <nav class="discovery-nav{% if creator_view %} creator-header-nav{% endif %}" aria-label="{{ 'Creator' if creator_view else 'Business' }} navigation">
         {% if creator_view %}<a href="/offers" aria-current="page">Offers</a><a href="/creator/profile">Profile</a>
         {% else %}<a href="/discover">Find creators</a><a href="/campaigns" aria-current="page">My campaigns</a>{% endif %}
-        <a href="/bookings">Bookings</a><a href="/notifications">Alerts</a><a href="/account">Account</a>
+        <a href="/bookings">Bookings</a><a href="/notifications" data-shortcut>Alerts</a><a href="/account" data-shortcut>Account</a>
       </nav>
     </div>
   </header>
@@ -29,7 +29,7 @@
         <a class="action sidebar-new" href="/campaigns/new">＋ New campaign</a>
         <a href="/campaigns">My campaigns</a><a href="/saved-creators">Saved creators</a>
         {% if campaign is defined %}
-          <article class="sidebar-brief"><strong>{{ campaign.goal }}</strong><p>{{ campaign.locality }} · {{ campaign.shoot_date.strftime('%d %b') }}</p></article>
+          <article class="sidebar-brief">{% if campaign.demo_art %}<img src="/static/demo/shop.webp" alt="" class="campaign-demo-shop">{% endif %}<strong>{{ campaign.goal }}</strong><p>{{ campaign.locality }} · {{ campaign.shoot_date.strftime('%d %b') }}</p></article>
         {% endif %}
       {% endif %}
     </aside>
@@ -124,7 +124,10 @@
         {% else %}<p>No offers yet.</p>{% endfor %}
       </section>
     {% else %}
-      <article class="campaign-panel offer-panel">
+      <article class="campaign-panel offer-panel{% if offer.demo_art %} has-cover{% endif %}">
+        {% if offer.demo_art %}<img class="offer-cover" src="/static/demo/offer.webp" alt="Demo artwork of an electronics shop shoot">{% endif %}
+        <div>
+        {% if offer.demo_art %}<span class="demo">Demo data</span>{% endif %}
         <h1>{{ title }}</h1>
         <p>{{ offer.business_name }} · {{ offer.locality }}</p>
         <strong class="payout">You’ll receive ₹{{ "{:,}".format(offer.payout) }}</strong>
@@ -149,8 +152,10 @@
         {% else %}
           <p role="status">This invite expired.</p>
         {% endif %}
+        </div>
       </article>
     {% endif %}
   </main>
+{% if creator_view %}{% set creator_section = "offers" %}{% include "creator-mobile-nav.html" %}{% endif %}
 </body>
 </html>

@@ -32,7 +32,7 @@ def list_campaigns(connection, business_id):
 
 def load_campaign(connection, campaign_id, business_id, *, lock=False):
     query = """
-        SELECT c.*, c.budget_paise / 100 AS budget, b.business_name
+        SELECT c.*, c.budget_paise / 100 AS budget, b.business_name, b.demo_art
         FROM campaigns c JOIN business_profiles b ON b.user_id = c.business_id
         WHERE c.id = %s AND c.business_id = %s
     """
@@ -87,7 +87,7 @@ def creator_offers(connection, creator_id):
 def load_offer(connection, offer_id, creator_id):
     return connection.execute(
         """
-        SELECT i.*, i.payout_paise / 100 AS payout, c.goal, c.locality, c.shoot_date, b.business_name,
+        SELECT i.*, i.payout_paise / 100 AS payout, c.goal, c.locality, c.shoot_date, b.business_name, b.demo_art,
                CASE WHEN i.status = 'sent' AND i.expires_at <= now() THEN 'expired' ELSE i.status END AS display_status
         FROM campaign_invites i
         JOIN campaigns c ON c.id = i.campaign_id JOIN business_profiles b ON b.user_id = c.business_id

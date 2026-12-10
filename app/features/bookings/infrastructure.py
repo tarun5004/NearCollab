@@ -78,8 +78,10 @@ def list_bookings(connection, user_id):
 
 def room(connection, booking_id, user_id, *, lock=False):
     query = """
-        SELECT b.*, t.*, now() >= b.slot_expires_at AS checkout_expired FROM bookings b
+        SELECT b.*, t.*, p.demo_art, c.avatar_url, now() >= b.slot_expires_at AS checkout_expired FROM bookings b
         JOIN terms_snapshots t ON t.booking_id = b.id
+        JOIN business_profiles p ON p.user_id = b.business_id
+        JOIN creator_profiles c ON c.user_id = b.creator_id
         WHERE b.id = %(booking)s AND
             (b.business_id = %(user)s OR (b.creator_id = %(user)s AND b.confirmed_at IS NOT NULL))
     """

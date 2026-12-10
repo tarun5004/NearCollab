@@ -67,6 +67,7 @@
             {% include "creator-avatar.html" %}
             <div>
               <h2>{{ creator.display_name }}</h2>
+              {% if creator.is_demo %}<p class="demo">Demo data</p>{% endif %}
               <ul class="match-details">
                 <li>Create only from ₹{{ "{:,}".format(creator.video_rate) }}</li>
                 {% if creator.post_rate %}<li>Create + post from ₹{{ "{:,}".format(creator.post_rate) }}</li>{% endif %}
@@ -83,7 +84,7 @@
               <video controls preload="none" aria-label="Portfolio sample {{ loop.index }}" src="{{ url }}"></video>
               {% else %}
               {% if url.split('?')[0].lower().endswith(('.jpg', '.jpeg', '.png', '.webp')) %}
-              <a class="sample-photo" href="{{ url }}" target="_blank" rel="noopener noreferrer"><img src="{{ url }}" referrerpolicy="no-referrer" loading="lazy" alt="View work sample {{ loop.index }}"></a>
+              <a class="sample-photo" href="{{ url }}" target="_blank" rel="noopener noreferrer"><img src="{{ url }}" referrerpolicy="no-referrer" loading="lazy" alt="{{ 'Demo work sample' if creator.is_demo else 'View work sample' }} {{ loop.index }}"></a>
               {% else %}
               <a href="{{ url }}" target="_blank" rel="noopener noreferrer">View work sample {{ loop.index }} ↗</a>
               {% endif %}

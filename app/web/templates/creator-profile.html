@@ -11,9 +11,9 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="wordmark">NearCollab</a>
-      <nav class="discovery-nav" aria-label="Creator navigation">
+      <nav class="discovery-nav creator-header-nav" aria-label="Creator navigation">
         <a href="/creator/profile" aria-current="page">Profile</a>
-        <a href="/account">Account</a>
+        <a href="/notifications" data-shortcut>Alerts</a><a href="/account" data-shortcut>Account</a>
       </nav>
     </div>
   </header>
@@ -28,7 +28,7 @@
         <label>Locality <select name="locality" aria-label="Locality">{% for locality in localities %}
           <option{% if profile.locality == locality %} selected{% endif %}>{{ locality }}</option>
         {% endfor %}</select></label>
-        <label>Profile photo (HTTPS link) <input type="url" name="avatar_url" maxlength="1024" value="{{ (profile.avatar_url | default('')) or '' }}"></label>
+        <label>Profile photo (HTTPS link) <input type="url" name="avatar_url" maxlength="1024" value="{{ '' if profile.is_demo and profile.avatar_url and profile.avatar_url.startswith('/') else ((profile.avatar_url | default('')) or '') }}"></label>
         <label>Travel radius (km) <input required type="number" name="travel_km" min="1" max="50" value="{{ profile.travel_km | default(10) }}"></label>
         <label>Work categories <input required name="niches" maxlength="200" value="{{ profile.niches | default('') }}" placeholder="Electronics, product demos"></label>
         <label>Languages <input required name="languages" maxlength="100" value="{{ profile.languages | default('') }}"></label>
@@ -42,12 +42,13 @@
         <p>Add up to five public HTTPS links to work you have permission to share.</p>
         {% set samples = profile.portfolio | default([]) %}
         {% for index in range(5) %}
-          <label>Work sample {{ index + 1 }}<input type="url" name="portfolio" maxlength="1024" value="{{ samples[index] | default('') }}"></label>
+          <label>Work sample {{ index + 1 }}<input type="url" name="portfolio" maxlength="1024" value="{{ samples[index] if samples[index] is defined and not samples[index].startswith('/') else '' }}"></label>
         {% endfor %}
       </fieldset>
       <label class="publish"><input type="checkbox" name="published" value="true"{% if profile.published %} checked{% endif %}> Show my profile in creator search</label>
       <button class="action">Save profile</button>
     </form>
   </main>
+{% set creator_section = "profile" %}{% include "creator-mobile-nav.html" %}
 </body>
 </html>

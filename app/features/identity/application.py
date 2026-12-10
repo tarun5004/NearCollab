@@ -77,3 +77,19 @@ def sign_out(token: str) -> None:
     if token:
         with connect() as connection:
             store.delete_session(connection, _session_digest(token))
+
+
+def preview_enabled() -> bool:
+    return os.getenv("DEMO_SIGN_IN") == "1" and os.getenv("PAYMENTS_MODE") == "sandbox"
+
+
+def preview_session(role: str) -> str | None:
+    if not preview_enabled() or role not in ROLES:
+        return None
+    token = secrets.token_urlsafe(32)
+    with connect() as connection:
+        account = store.preview_account(connection, role)
+        if account is None:
+            return None
+        store.store_session(connection, account["user_id"], _session_digest(token))
+    return token

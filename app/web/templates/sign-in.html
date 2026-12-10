@@ -29,6 +29,14 @@
         </div>
         <button class="sign-in-action">Send code</button>
       </form>
+      {% if preview %}
+      <form action="/sign-in/demo" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <p><strong>Demo data · Sandbox</strong></p>
+        <button class="secondary install-action" name="role" value="business">Open business demo</button>
+        <button class="secondary install-action" name="role" value="creator">Open creator demo</button>
+      </form>
+      {% endif %}
     {% elif step == "otp" %}
       <p>We sent a code to <strong>{{ pending.email }}</strong>.</p>
       <form action="/sign-in/verify" method="post">

@@ -1,0 +1,6 @@
+<nav class="creator-mobile-nav" aria-label="Creator navigation">
+  <a href="/offers"{% if creator_section == 'offers' %} aria-current="page"{% endif %}><span aria-hidden="true">▤</span>Offers</a>
+  <a href="/bookings"{% if creator_section == 'bookings' %} aria-current="page"{% endif %}><span aria-hidden="true">▦</span>Bookings</a>
+  <a href="/notifications"{% if creator_section == 'notifications' %} aria-current="page"{% endif %}><span aria-hidden="true">♢</span>Notifications</a>
+  <a href="/creator/profile"{% if creator_section == 'profile' %} aria-current="page"{% endif %}><span aria-hidden="true">◎</span>Profile</a>
+</nav>

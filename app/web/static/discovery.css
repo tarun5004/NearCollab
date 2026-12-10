@@ -10,7 +10,7 @@
 }
 .discovery-filters {
   display: grid;
-  grid-template-columns: minmax(130px, 2fr) 1.2fr .65fr .95fr 1fr 1fr auto;
+  grid-template-columns: minmax(130px, 1.7fr) 1.1fr .65fr .95fr 1.18fr 1.18fr auto;
   align-items: end;
   gap: 12px;
   margin-bottom: 25px;

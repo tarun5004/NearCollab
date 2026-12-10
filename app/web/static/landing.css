@@ -212,3 +212,32 @@ h1 {
   .desktop-nav { display: none; }
   .mobile-nav { display: block; }
 }
+
+.creator-mobile-nav { display: none; }
+@media (max-width: 760px) {
+  .creator-header-nav a:not([data-shortcut]) { display: none; }
+  body:has(.creator-mobile-nav) { padding-bottom: calc(69px + env(safe-area-inset-bottom)); }
+  .creator-mobile-nav {
+    position: fixed;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    inset: auto 0 0;
+    gap: 4px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--cream);
+  }
+  .creator-mobile-nav a {
+    display: grid;
+    place-items: center;
+    padding: 3px 1px;
+    min-height: 48px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: .72rem;
+    font-weight: 650;
+  }
+  .creator-mobile-nav span { font-size: 1.25rem; line-height: 1; }
+  .creator-mobile-nav [aria-current] { background: #eaf8ba; }
+}

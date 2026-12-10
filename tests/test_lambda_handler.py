@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from app.lambda_handler import handler
 
@@ -48,3 +49,10 @@ class FoundationTests(unittest.TestCase):
         self.assertIn("Enter your email", response["body"])
         self.assertEqual(request("/static/sign-in.css")["statusCode"], 200)
         self.assertEqual(request("/static/sign-in.js")["statusCode"], 200)
+
+
+    def test_reference_artwork_is_packaged_and_demo_entry_is_disabled_by_default(self):
+        self.assertEqual(request("/static/demo/riya.webp")["statusCode"], 200)
+        self.assertEqual(request("/static/demo/offer.webp")["statusCode"], 200)
+        with patch.dict("os.environ", {"DEMO_SIGN_IN": "0", "PAYMENTS_MODE": "sandbox"}):
+            self.assertNotIn("Open business demo", request("/sign-in")["body"])

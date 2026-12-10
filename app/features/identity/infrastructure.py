@@ -56,12 +56,16 @@ def create_session(connection, email: str, challenge: str, digest: str):
     connection.execute("UPDATE email_otp_challenges SET attempts_left = 0 WHERE id = %s", (challenge,))
     connection.execute("INSERT INTO users (email) VALUES (%s) ON CONFLICT (email) DO NOTHING", (email,))
     user = connection.execute("SELECT id, email, role FROM users WHERE email = %s", (email,)).fetchone()
+    store_session(connection, user["id"], digest)
+    return user
+
+
+def store_session(connection, user_id, digest):
     connection.execute("DELETE FROM user_sessions WHERE expires_at <= now()")
     connection.execute(
         "INSERT INTO user_sessions VALUES (%s, %s, now() + %s * interval '1 second')",
-        (digest, user["id"], SESSION_SECONDS),
+        (digest, user_id, SESSION_SECONDS),
     )
-    return user
 
 
 def load_user(connection, digest: str):
@@ -81,3 +85,9 @@ def update_role(connection, user_id, role: str) -> None:
 
 def delete_session(connection, digest: str) -> None:
     connection.execute("DELETE FROM user_sessions WHERE digest = %s", (digest,))
+
+
+def preview_account(connection, role):
+    return connection.execute(
+        "SELECT user_id FROM preview_accounts WHERE role = %s", (role,)
+    ).fetchone()

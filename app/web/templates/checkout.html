@@ -28,10 +28,13 @@
     <h1>Checkout</h1>
     <p>Review the terms and pay to book.</p>
     <article class="campaign-panel checkout-project">
+      {% if booking.demo_art %}<img class="checkout-cover" src="/static/demo/shop.webp" alt="Demo storefront"><span class="demo">Demo data</span>{% endif %}
       <h2>{{ booking.business_name }} – {{ booking.project_title }}</h2>
       <p>{{ booking.shoot_date.strftime('%d %B') }} · {{ booking.locality }}</p>
       <p>{{ booking.deliverables }} · {{ 'Create + post' if booking.posting == 'post' else 'Create only' }}</p>
-      <div class="checkout-creator"><div class="avatar" aria-hidden="true">{{ booking.creator_name[:1] }}</div>
+      <div class="checkout-creator">
+        {% if booking.avatar_url %}<img class="avatar avatar-image" src="{{ booking.avatar_url }}" referrerpolicy="no-referrer" alt="">
+        {% else %}<div class="avatar" aria-hidden="true">{{ booking.creator_name[:1] }}</div>{% endif %}
         <div><small>Creator</small><strong>{{ booking.creator_name }}</strong></div><strong>{{ money(booking.payout_paise) }}</strong>
       </div>
       <a href="/bookings/{{ booking.id }}?tab=terms">View agreed terms</a>
