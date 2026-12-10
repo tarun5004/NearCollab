@@ -1,0 +1,20 @@
+{
+  "slug": "naina-goyal",
+  "display_name": "Naina Goyal",
+  "locality": "Noida Sector 18",
+  "niches": "Desserts bakeries food styling",
+  "languages": "Hindi, English",
+  "video_rate": 3600,
+  "post_rate": 4950,
+  "travel_km": 23,
+  "availability_start": 4,
+  "availability_days": 25,
+  "instagram": "nc_demo_naina_goyal",
+  "followers": 27500,
+  "average_views": 10800,
+  "audience_city": "Noida",
+  "bio": "Close-up dessert content that balances useful menu details with playful textures.",
+  "sample_title": "The weekend tart box",
+  "sample_brief": "A three-flavour tasting reel and a close-up of each slice.",
+  "portrait": "/static/demo/portraits/20.webp"
+}

@@ -77,10 +77,11 @@ def nearby(connection, filters: Search, cursor, creator_id=None):
         ), matches AS (
             SELECT p.user_id, p.display_name, p.locality, p.avatar_url, p.is_demo, p.niches, p.languages,
                    p.video_rate_paise / 100 AS video_rate, p.post_rate_paise / 100 AS post_rate,
-                   p.available_from, p.available_until,
+                   p.available_from, p.available_until, d.followers AS demo_followers, d.audience_city AS demo_audience_city,
                    round(ST_Distance(p.service_center, q.origin) / 1000)::int AS km,
                    -(ts_rank(p.search_document, q.terms) * 10000)::int AS rank
-            FROM creator_profiles p CROSS JOIN query q
+            FROM creator_profiles p LEFT JOIN demo_creator_details d ON d.creator_id = p.user_id AND p.is_demo
+            CROSS JOIN query q
             WHERE p.published
               AND (%(creator_id)s::uuid IS NULL OR p.user_id = %(creator_id)s)
               AND ST_DWithin(p.service_center, q.origin, %(radius)s * 1000)
@@ -131,3 +132,9 @@ def save_creator(connection, business_id, creator_id):
 
 def remove_saved_creator(connection, business_id, creator_id):
     connection.execute("DELETE FROM saved_creators WHERE business_id = %s AND creator_id = %s", (business_id, creator_id))
+
+
+def demo_details(connection, user_id):
+    return connection.execute(
+        "SELECT * FROM demo_creator_details WHERE creator_id = %s", (user_id,)
+    ).fetchone()

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/static/discovery.css">
   <link rel="stylesheet" href="/static/creator-profile.css">
   {% if not profile %}<script src="/static/creator-setup.js" defer></script>{% endif %}
+  <link rel="stylesheet" href="/static/interior.css">
 </head>
 <body>
   <header class="site-header">
@@ -15,7 +16,7 @@
       <a href="/account" class="wordmark">NearCollab</a>
       <nav class="discovery-nav creator-header-nav" aria-label="Creator navigation">
         <a href="/creator/profile" aria-current="page">Profile</a>
-        <a href="/notifications" data-shortcut>Alerts</a><a href="/account" data-shortcut>Account</a>
+        {% if public_profile_url %}<a href="{{ public_profile_url }}" data-shortcut>Public profile</a>{% endif %}<a href="/notifications" data-shortcut>Alerts</a><a href="/account" data-shortcut>Account</a>
       </nav>
     </div>
   </header>

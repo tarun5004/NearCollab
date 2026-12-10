@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/static/landing.css">
   <link rel="stylesheet" href="/static/discovery.css">
   <script src="/static/portfolio-preview.js" defer></script>
+  <link rel="stylesheet" href="/static/interior.css">
 </head>
 <body>
   <header class="site-header">
@@ -74,8 +75,11 @@
           <div class="creator-summary">
             {% include "creator-avatar.html" %}
             <div>
-              <h2>{{ creator.display_name }}</h2>
+              <h2><a class="creator-name-link" href="/creators/{{ creator.user_id }}">{{ creator.display_name }}</a></h2>
               {% if creator.is_demo %}<p class="demo">Demo data</p>{% endif %}
+              {% if creator.demo_followers is not none and creator.demo_followers is defined %}
+                <p class="creator-stat">{{ "{:,}".format(creator.demo_followers) }} Instagram followers <span>· Illustrative</span></p>
+              {% endif %}
               <ul class="match-details">
                 <li>Create only from ₹{{ "{:,}".format(creator.video_rate) }}</li>
                 {% if creator.post_rate %}<li>Create + post from ₹{{ "{:,}".format(creator.post_rate) }}</li>{% endif %}
@@ -98,11 +102,12 @@
               {% endif %}
               {% endif %}
             {% endfor %}</div>
+          {% elif creator.is_demo %}<p><a href="/creators/{{ creator.user_id }}#portfolio">See the sample concept on this profile</a></p>
           {% else %}<p>No work samples shared yet.</p>{% endif %}
         </div>
         <aside class="match-reasons">
           <p><strong>Why this match:</strong> Within your shoot radius and the creator’s travel range{% if filters.shoot_date %}, available on your shoot date{% endif %}{% if filters.budget %}, within budget{% endif %}{% if filters.q %}, matches your search{% endif %}.</p>
-          <p><strong>Audience city:</strong> Unknown</p>
+          <p><strong>Audience city:</strong> {{ creator.demo_audience_city ~ " · Illustrative" if creator.demo_audience_city else "Unknown" }}</p>
           {% if save_token %}
           <form action="/saved-creators/{{ creator.user_id }}" method="post">
             <input type="hidden" name="csrf" value="{{ save_token }}">

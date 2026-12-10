@@ -1,0 +1,20 @@
+{
+  "slug": "tara-sen",
+  "display_name": "Tara Sen",
+  "locality": "Greater Noida",
+  "niches": "Books education desk setup",
+  "languages": "Bengali, English, Hindi",
+  "video_rate": 2100,
+  "post_rate": null,
+  "travel_km": 22,
+  "availability_start": 3,
+  "availability_days": 26,
+  "instagram": "nc_demo_tara_sen",
+  "followers": 9300,
+  "average_views": 2700,
+  "audience_city": "Greater Noida",
+  "bio": "Warm book and desk-setup videos that prioritise readable titles and concrete recommendations.",
+  "sample_title": "Three books for a weekend",
+  "sample_brief": "A founder-led walkthrough of an independent bookstore’s new shelf.",
+  "portrait": "/static/demo/portraits/09.webp"
+}

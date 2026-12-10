@@ -1,0 +1,20 @@
+{
+  "slug": "dev-malhotra",
+  "display_name": "Dev Malhotra",
+  "locality": "Ghaziabad",
+  "niches": "Gaming repair electronics",
+  "languages": "Hindi, English",
+  "video_rate": 2600,
+  "post_rate": 4200,
+  "travel_km": 28,
+  "availability_start": 0,
+  "availability_days": 23,
+  "instagram": "nc_demo_dev_malhotra",
+  "followers": 15700,
+  "average_views": 5100,
+  "audience_city": "Ghaziabad",
+  "bio": "Hands-on repair stories and accessible tech explainers filmed at the workbench.",
+  "sample_title": "What a joystick repair looks like",
+  "sample_brief": "A close-up story from diagnosis to the first test after repair.",
+  "portrait": "/static/demo/portraits/06.webp"
+}

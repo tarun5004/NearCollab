@@ -125,6 +125,12 @@ Resources:
             ApiId: !Ref FoundationApi
             Path: /saved-creators/{id}
             Method: POST
+        PublicCreatorProfile:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /creators/{id}
+            Method: GET
         CreatorProfile:
           Type: HttpApi
           Properties:

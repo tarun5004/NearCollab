@@ -87,3 +87,8 @@ def respond(offer_id, creator_id, status):
         message = "A creator is interested." if status == "interested" else "A creator declined your invite."
         add_notification(connection, result["business_id"], message, f"/campaigns/{result['campaign_id']}")
         return True
+
+
+def business_details(business_id):
+    with connect() as connection:
+        return store.load_business(connection, business_id)

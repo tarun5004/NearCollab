@@ -1,0 +1,20 @@
+{
+  "slug": "samir-kohli",
+  "display_name": "Samir Kohli",
+  "locality": "Delhi",
+  "niches": "Restaurant menus café stories",
+  "languages": "Hindi, Punjabi, English",
+  "video_rate": 3800,
+  "post_rate": 5600,
+  "travel_km": 33,
+  "availability_start": 1,
+  "availability_days": 22,
+  "instagram": "nc_demo_samir_kohli",
+  "followers": 29600,
+  "average_views": 9500,
+  "audience_city": "Delhi",
+  "bio": "Kitchen-to-table stories focused on a signature dish and the people making it.",
+  "sample_title": "A counter seat at lunch",
+  "sample_brief": "From rolling the dough through serving the first plate.",
+  "portrait": "/static/demo/portraits/17.webp"
+}

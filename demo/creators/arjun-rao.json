@@ -1,0 +1,20 @@
+{
+  "slug": "arjun-rao",
+  "display_name": "Arjun Rao",
+  "locality": "Delhi",
+  "niches": "Automotive detailing tutorials",
+  "languages": "Hindi, English, Telugu",
+  "video_rate": 4300,
+  "post_rate": 6600,
+  "travel_km": 37,
+  "availability_start": 1,
+  "availability_days": 29,
+  "instagram": "nc_demo_arjun_rao",
+  "followers": 42900,
+  "average_views": 13200,
+  "audience_city": "Delhi",
+  "bio": "Process walkthroughs for car-detailing and service teams, with close-ups and measured voice-over.",
+  "sample_title": "A studio paint correction",
+  "sample_brief": "Follow one scratched panel from inspection to final polish.",
+  "portrait": "/static/demo/portraits/12.webp"
+}

@@ -114,9 +114,12 @@ and Route integration needs separate provider credentials and staging checks.
 Use a separate, empty PostgreSQL database for the preview. Set
 `DATABASE_URL` to that database, run `python -m app.db.migrate`, then run
 `python -m app.demo`. With sandbox payments enabled, start the app with
-`DEMO_SIGN_IN=1` and open **Sign in** to choose business or creator access.
-Use separate browser profiles to open both roles. The seeded photos and work
-samples are reference artwork. Demo accounts are disabled by default.
+`DEMO_SIGN_IN=1` and choose **Choose a demo persona** under **Sign in**.
+The 25 creator and 16 business fixtures are individually editable JSON files
+in `demo/creators/` and `demo/businesses/`. Re-running the seeder preserves
+existing persona activity. Instagram handles and audience numbers are fictional.
+Use separate browser profiles to open both roles. The portraits are AI-generated, and the work
+samples use reference artwork or illustrative concepts. Demo accounts are disabled by default.
 
 ## Build the Lambda package
 

@@ -72,3 +72,9 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(creator["statusCode"], 200)
         self.assertIn('href="/sign-in?next=/creator/profile"', creator["body"])
         self.assertIn("Creator payout ₹3,000", creator["body"])
+
+    def test_editorial_font_and_demo_access_guard(self):
+        self.assertEqual(request("/static/interior.css")["statusCode"], 200)
+        self.assertEqual(request("/static/fonts/fraunces-latin.woff2")["statusCode"], 200)
+        with patch.dict("os.environ", {"DEMO_SIGN_IN": "0", "PAYMENTS_MODE": "sandbox"}):
+            self.assertEqual(request("/sign-in/demo")["statusCode"], 404)

@@ -91,6 +91,9 @@ def new_campaign(
             "budget": budget if budget and 0 < budget <= 1_000_000 else "",
             "shoot_date": shoot_date or "",
         }
+    business = campaigns.business_details(user["id"])
+    if business and not draft.get("business_name"):
+        draft["business_name"] = business["business_name"]
     return new_campaign_page(request, user, draft, selected=selected_creator(creator), posting=posting)
 
 

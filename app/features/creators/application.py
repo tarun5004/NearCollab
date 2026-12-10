@@ -49,3 +49,12 @@ def set_saved(business_id, creator_id, save):
             store.save_creator(connection, business_id, creator_id)
         else:
             store.remove_saved_creator(connection, business_id, creator_id)
+
+
+def public_profile(user_id):
+    with connect() as connection:
+        profile = store.load_profile(connection, user_id)
+        if not profile or not profile["published"]:
+            return None
+        details = store.demo_details(connection, user_id) if profile["is_demo"] else None
+        return {**profile, "user_id": user_id, "demo_details": details}

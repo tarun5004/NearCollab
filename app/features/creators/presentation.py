@@ -70,11 +70,12 @@ def discover(request: Request, filters: Annotated[Search, Query()]):
     return response
 
 
-def profile_screen(request: Request, profile, error: str = "", status: int = 200):
+def profile_screen(request: Request, profile, error: str = "", status: int = 200, user_id=None):
     token = csrf_token(request)
     response = templates.TemplateResponse(
         request, "creator-profile.html",
-        {"csrf": token, "profile": profile or {}, "localities": LOCALITIES, "error": error},
+        {"csrf": token, "profile": profile or {}, "localities": LOCALITIES, "error": error,
+         "public_profile_url": f"/creators/{user_id}" if user_id and profile and profile["published"] else None},
         status_code=status, headers={"Cache-Control": "no-store"},
     )
     set_cookie(response, CSRF_COOKIE, token, 3600)
@@ -92,7 +93,7 @@ def require_creator(request: Request):
 def edit_profile(request: Request, user=Depends(require_creator)):
     if not user:
         return redirect("/sign-in")
-    return profile_screen(request, creators.get_profile(user["id"]))
+    return profile_screen(request, creators.get_profile(user["id"]), user_id=user["id"])
 
 
 @router.post("/creator/profile", dependencies=[Depends(require_csrf)])
@@ -161,3 +162,17 @@ def update_saved(
     if return_query and not any(c in return_query for c in ("\r", "\n", "#")):
         return redirect(f"/discover?{return_query}")
     return redirect("/saved-creators")
+
+
+@router.get("/creators/{creator_id}")
+def creator_portfolio(request: Request, creator_id: UUID):
+    creator = creators.public_profile(creator_id)
+    if creator is None:
+        raise HTTPException(404, "Creator not found.")
+    user = viewer(request)
+    next_url = campaign_url(creator_id, Search(locality=creator["locality"]))
+    return templates.TemplateResponse(
+        request, "creator-public.html",
+        {"creator": creator, "invite_url": next_url if not user or user["role"] == "business" else None},
+        headers={"Cache-Control": "private, no-store"},
+    )

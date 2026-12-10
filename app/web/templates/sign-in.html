@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/static/sign-in.css">
   <link rel="manifest" href="/static/manifest.webmanifest">
   {% if step == "otp" %}<script src="/static/sign-in.js" defer></script>{% endif %}
+  <link rel="stylesheet" href="/static/interior.css">
 </head>
 <body class="sign-in-page">
   <main class="sign-in-card" aria-labelledby="step-title">
@@ -35,6 +36,7 @@
         <p><strong>Demo data · Sandbox</strong></p>
         <button class="secondary install-action" name="role" value="business">Open business demo</button>
         <button class="secondary install-action" name="role" value="creator">Open creator demo</button>
+        <a class="secondary" href="/sign-in/demo">Choose a demo persona</a>
       </form>
       {% endif %}
     {% elif step == "otp" %}

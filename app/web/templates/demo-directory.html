@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose a demo persona · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/discovery.css">
+  <link rel="stylesheet" href="/static/interior.css">
+  <script src="/static/persona-filter.js" defer></script>
+</head>
+<body>
+<header class="site-header"><div class="container header-inner">
+  <a href="/" class="wordmark">NearCollab</a><a href="/account">Workspace</a>
+</div></header>
+<main class="container interior-layout">
+  <p class="interior-label">Sandbox · Fictional accounts</p>
+  <h1>Choose a demo persona</h1>
+  <p>Open a business and a creator in separate browser sessions to send and accept an invite.</p>
+  <nav class="persona-jump" aria-label="Demo roles">
+    <a href="#business-personas">Business owners</a><a href="#creator-personas">Creators</a>
+  </nav>
+  <div class="persona-search" hidden>
+    <label for="persona-filter">Find a persona</label>
+    <input id="persona-filter" type="search" placeholder="Name, specialty or locality" autocomplete="off">
+    <p class="persona-result" role="status"></p>
+  </div>
+  {% for role, title in [('business', 'Business owners'), ('creator', 'Creators')] %}
+  <section id="{{ role }}-personas" class="persona-section" aria-label="{{ title }}">
+    <h2>{{ title }} <span>{{ personas | selectattr('role', 'equalto', role) | list | length }}</span></h2>
+    <div class="persona-grid">
+      {% for persona in personas if persona.role == role %}
+      <form action="/sign-in/demo" method="post" class="persona-card">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="role" value="{{ role }}">
+        <div class="persona-identity">
+          {% if persona.avatar_url %}<img src="{{ persona.avatar_url }}" alt="" width="56" height="56" loading="lazy">
+          {% else %}<span class="persona-initial" aria-hidden="true">{{ persona.name[0] }}</span>{% endif %}
+          <div><h3>{{ persona.name }}</h3>
+          {% if persona.owner_name %}<p>{{ persona.owner_name }} · Owner</p>{% endif %}
+          <p>{{ persona.specialty }} · {{ persona.locality }}</p></div>
+        </div>
+        <button class="action" name="persona" value="{{ persona.slug }}" aria-label="Use {{ persona.name }}">Use this persona <span aria-hidden="true">→</span></button>
+      </form>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</main>
+</body>
+</html>

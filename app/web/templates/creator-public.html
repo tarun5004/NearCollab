@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ creator.display_name }} · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/discovery.css">
+  <link rel="stylesheet" href="/static/interior.css">
+</head>
+<body>
+<header class="site-header"><div class="container header-inner">
+  <a href="/" class="wordmark">NearCollab</a><a href="/discover">Find creators</a>
+</div></header>
+<main class="container interior-layout">
+  <section class="profile-spotlight">
+    {% include "creator-avatar.html" %}
+    <div>
+      <p class="interior-label">{{ 'Fictional creator · Demo data' if creator.is_demo else 'Creator profile' }}</p>
+      <h1>{{ creator.display_name }}</h1>
+      <p>{{ creator.niches }} · {{ creator.locality }}</p>
+      {% if creator.demo_details %}<p class="profile-bio">{{ creator.demo_details.bio }}</p>{% endif %}
+      {% if invite_url %}<a class="action" href="{{ invite_url }}">Review brief &amp; invite <span aria-hidden="true">→</span></a>{% endif %}
+    </div>
+  </section>
+  <div class="public-profile-grid">
+    <section class="interior-panel">
+      <h2>Rates &amp; availability</h2>
+      <dl class="profile-data">
+        <div><dt>Create only</dt><dd>From ₹{{ "{:,}".format(creator.video_rate) }}</dd></div>
+        <div><dt>Create + post</dt><dd>{{ 'From ₹' ~ "{:,}".format(creator.post_rate) if creator.post_rate else 'Unavailable' }}</dd></div>
+        <div><dt>Available dates</dt><dd>{{ creator.available_from.strftime('%d %b') }} – {{ creator.available_until.strftime('%d %b %Y') }}</dd></div>
+        <div><dt>Languages</dt><dd>{{ creator.languages }}</dd></div>
+      </dl>
+    </section>
+    <section class="interior-panel">
+      <h2>Instagram audience</h2>
+      {% if creator.demo_details %}
+      {% set details = creator.demo_details %}
+      <p class="interior-label">Illustrative metrics · {{ details.observed_on.strftime('%d %b %Y') }}</p>
+      <p class="profile-handle">@{{ details.instagram }}</p>
+      <dl class="profile-data">
+        <div><dt>Followers</dt><dd>{{ "{:,}".format(details.followers) }}</dd></div>
+        <div><dt>Average reel views</dt><dd>{{ "{:,}".format(details.average_views) }}</dd></div>
+        <div><dt>Top audience city</dt><dd>{{ details.audience_city }}</dd></div>
+      </dl>
+      {% else %}<p>Audience metrics are unknown.</p>{% endif %}
+    </section>
+    <section class="interior-panel" id="portfolio">
+      <h2>Portfolio</h2>
+      {% if creator.demo_details %}
+      <p class="interior-label">Illustrative work concept</p>
+      <h3>{{ creator.demo_details.sample_title }}</h3><p>{{ creator.demo_details.sample_brief }}</p>
+      {% endif %}
+      {% for url in creator.portfolio %}<a class="profile-sample-link" href="{{ url }}" target="_blank" rel="noopener noreferrer">View work sample {{ loop.index }}</a>
+      {% else %}{% if not creator.demo_details %}<p>No work samples shared yet.</p>{% endif %}{% endfor %}
+    </section>
+  </div>
+</main>
+</body>
+</html>

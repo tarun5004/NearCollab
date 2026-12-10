@@ -194,9 +194,22 @@ def sign_out(request: Request):
     return response
 
 
+@router.get("/sign-in/demo")
+def demo_directory(request: Request):
+    if not identity.preview_enabled():
+        raise HTTPException(404, "Demo accounts unavailable.")
+    token = csrf_token(request)
+    response = templates.TemplateResponse(
+        request, "demo-directory.html", {"csrf": token, "personas": identity.preview_directory()},
+        headers={"Cache-Control": "no-store"},
+    )
+    set_cookie(response, CSRF_COOKIE, token, 3600)
+    return response
+
+
 @router.post("/sign-in/demo", dependencies=CSRF)
-def enter_demo(request: Request, role: Annotated[str, Form()]):
-    if not (token := identity.preview_session(role)):
+def enter_demo(request: Request, role: Annotated[str, Form()], persona: Annotated[str, Form(max_length=80)] = ""):
+    if not (token := identity.preview_session(role, persona)):
         raise HTTPException(404, "Demo account unavailable.")
     response = continue_after_sign_in(request, role)
     set_cookie(response, SESSION, token, SESSION_SECONDS)

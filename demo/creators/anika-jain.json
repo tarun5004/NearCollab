@@ -1,0 +1,20 @@
+{
+  "slug": "anika-jain",
+  "display_name": "Anika Jain",
+  "locality": "Noida Sector 18",
+  "niches": "Fashion styling lookbooks",
+  "languages": "Hindi, English",
+  "video_rate": 3900,
+  "post_rate": 6100,
+  "travel_km": 24,
+  "availability_start": 4,
+  "availability_days": 22,
+  "instagram": "nc_demo_anika_jain",
+  "followers": 28700,
+  "average_views": 7900,
+  "audience_city": "Ghaziabad",
+  "bio": "Styling-focused short videos with repeatable outfits and product details in natural light.",
+  "sample_title": "One shirt, three ways",
+  "sample_brief": "A boutique lookbook built around a single cotton shirt.",
+  "portrait": "/static/demo/portraits/05.webp"
+}

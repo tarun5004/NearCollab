@@ -127,3 +127,14 @@ def respond(connection, offer_id, creator_id, status):
         """,
         (status, offer_id, creator_id),
     ).fetchone()
+
+
+def load_business(connection, business_id):
+    return connection.execute(
+        """
+        SELECT b.business_name, d.owner_name, d.category, d.locality, d.objective, d.typical_budget
+        FROM business_profiles b LEFT JOIN demo_business_details d ON d.business_id = b.user_id
+        WHERE b.user_id = %s
+        """,
+        (business_id,),
+    ).fetchone()

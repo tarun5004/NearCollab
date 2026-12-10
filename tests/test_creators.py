@@ -67,7 +67,7 @@ class DiscoveryTests(unittest.TestCase):
         self.assertIn("Profile published", saved.text)
         response = self.discover(shoot_date=(date.today() + timedelta(days=1)).isoformat())
         self.assertEqual(response.status_code, 200)
-        self.assertIn(f"<h2>{self.identifier}</h2>", response.text)
+        self.assertIn(f">{self.identifier}</a></h2>", response.text)
         self.assertIn("Create + post from ₹3,000", response.text)
         self.assertIn("https://example.com/creator/work", response.text)
         self.assertIn("Audience city:</strong> Unknown", response.text)
@@ -77,7 +77,7 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(self.profile(travel_km=2).status_code, 200)
         self.assertIn("No matches yet", self.discover().text)
         self.assertEqual(self.profile(published="false").status_code, 200)
-        self.assertNotIn(f"<h2>{self.identifier}</h2>", self.discover().text)
+        self.assertNotIn(f">{self.identifier}</a></h2>", self.discover().text)
 
     def test_rejects_bad_portfolio_and_enforces_role(self):
         self.sign_in("creator")

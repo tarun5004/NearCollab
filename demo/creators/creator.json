@@ -1,0 +1,20 @@
+{
+  "slug": "creator",
+  "display_name": "Riya Sharma",
+  "locality": "Noida Sector 18",
+  "niches": "Electronics product demo",
+  "languages": "Hindi, English",
+  "video_rate": 2500,
+  "post_rate": 3000,
+  "travel_km": 25,
+  "availability_start": 0,
+  "availability_days": 18,
+  "instagram": "nc_demo_riya_sharma",
+  "followers": 18600,
+  "average_views": 4300,
+  "audience_city": "Noida",
+  "bio": "Hands-on reels that explain how a gadget feels to use, from the unboxing through the main feature.",
+  "sample_title": "Headphones on the shop floor",
+  "sample_brief": "A 30-second reel demonstrating fit, controls and the noise-cancelling mode.",
+  "portrait": "/static/demo/portraits/01.webp"
+}

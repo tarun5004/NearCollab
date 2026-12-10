@@ -87,7 +87,23 @@ def delete_session(connection, digest: str) -> None:
     connection.execute("DELETE FROM user_sessions WHERE digest = %s", (digest,))
 
 
-def preview_account(connection, role):
+def preview_account(connection, role, slug):
     return connection.execute(
-        "SELECT user_id FROM preview_accounts WHERE role = %s", (role,)
+        "SELECT user_id FROM preview_accounts WHERE role = %s AND slug = %s", (role, slug)
     ).fetchone()
+
+
+def preview_directory(connection):
+    return connection.execute(
+        """
+        SELECT a.slug, a.role, coalesce(p.display_name, b.business_name) AS name,
+               coalesce(p.locality, d.locality) AS locality, p.avatar_url,
+               coalesce(p.niches, d.category) AS specialty, d.owner_name
+        FROM preview_accounts a
+        LEFT JOIN creator_profiles p ON p.user_id = a.user_id
+        LEFT JOIN business_profiles b ON b.user_id = a.user_id
+        LEFT JOIN demo_business_details d ON d.business_id = b.user_id
+        WHERE p.user_id IS NOT NULL OR b.user_id IS NOT NULL
+        ORDER BY a.role, name
+        """
+    ).fetchall()

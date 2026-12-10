@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/static/workspace.css">
   <link rel="manifest" href="/static/manifest.webmanifest">
   <script src="/static/pwa.js" defer></script>
+  <link rel="stylesheet" href="/static/interior.css">
 </head>
 <body>
 {% set creator = user.role == 'creator' %}
@@ -20,6 +21,7 @@
       <span class="workspace-role">{{ 'Creator' if creator else 'Business / Shop' }}</span>
       <h1>{{ 'Your creator workspace' if creator else 'Your business workspace' }}</h1>
       <p>{{ name or user.email }}</p>
+      {% if is_preview_account %}<span class="interior-label">Fictional profile · Sandbox</span>{% endif %}
     </div>
   </div>
   {% if request.query_params.get('requires') in ('business', 'creator') %}
@@ -52,13 +54,26 @@
       {% else %}
         <h2>Plan your next shoot</h2>
         <p>Set a date and budget to find creators for your shop, product or launch.</p>
-        <a class="action" href="/campaigns/new">Create a campaign <span aria-hidden="true">→</span></a>
+        <a class="action" href="/campaigns/new{% if business_details and business_details.owner_name %}?locality={{ business_details.locality | urlencode }}&amp;budget={{ business_details.typical_budget }}{% endif %}">Create a campaign <span aria-hidden="true">→</span></a>
         <a class="workspace-hero-link" href="/discover">Find creators</a>
       {% endif %}
     </div>
     <img src="/static/creator.webp" alt="" width="1200" height="900">
   </section>
 
+  {% if business_details and business_details.owner_name %}
+  <section class="interior-panel business-persona" aria-labelledby="business-details-title">
+    <p class="interior-label">Demo business</p>
+    <h2 id="business-details-title">{{ business_details.business_name }}</h2>
+    <dl class="profile-data">
+      <div><dt>Owner</dt><dd>{{ business_details.owner_name }}</dd></div>
+      <div><dt>Business</dt><dd>{{ business_details.category }}</dd></div>
+      <div><dt>Locality</dt><dd>{{ business_details.locality }}</dd></div>
+      <div><dt>Typical budget</dt><dd>₹{{ "{:,}".format(business_details.typical_budget) }}</dd></div>
+    </dl>
+    <p>{{ business_details.objective }}</p>
+  </section>
+  {% endif %}
   <div class="workspace-grid">
     <section class="workspace-panel" aria-labelledby="activity-heading">
       <div class="workspace-section-head">
@@ -97,6 +112,7 @@
 
   <nav class="workspace-utilities" aria-label="Account tools">
     <a href="{{ '/creator/profile' if creator else '/saved-creators' }}">{{ 'Creator profile' if creator else 'Saved creators' }}</a>
+    {% if is_preview_account and preview %}<a href="/sign-in/demo">Switch demo persona</a>{% endif %}
     <a href="/account/settings">Account settings</a>
     <a href="/account/tour">Replay tour</a>
     <button type="button" data-install>Install app</button>

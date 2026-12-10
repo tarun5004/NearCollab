@@ -1,0 +1,20 @@
+{
+  "slug": "neel-verma",
+  "display_name": "Neel Verma",
+  "locality": "Noida",
+  "niches": "Coffee cycling lifestyle",
+  "languages": "Hindi, English",
+  "video_rate": 3100,
+  "post_rate": 4500,
+  "travel_km": 32,
+  "availability_start": 2,
+  "availability_days": 25,
+  "instagram": "nc_demo_neel_verma",
+  "followers": 13200,
+  "average_views": 3550,
+  "audience_city": "Noida",
+  "bio": "Casual city stories about coffee stops and cycling routes, with fast edits and conversational voice-over.",
+  "sample_title": "A café stop off the cycling route",
+  "sample_brief": "A short visit, a drink recommendation and directions from the trail.",
+  "portrait": "/static/demo/portraits/08.webp"
+}
