@@ -32,7 +32,7 @@ class FoundationTests(unittest.TestCase):
         self.assertIn('action="/discover"', response["body"])
         self.assertIn("Demo data", response["body"])
 
-        for asset in ("landing.css", "creator.webp", "shop.webp", "fonts/manrope-latin.woff2"):
+        for asset in ("landing.css", "public-entry.css", "creator.webp", "business-owner.webp", "shop.webp", "fonts/manrope-latin.woff2"):
             with self.subTest(asset=asset):
                 path = f"/static/{asset}"
                 self.assertIn(path, response["body"])
@@ -56,3 +56,19 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(request("/static/demo/offer.webp")["statusCode"], 200)
         with patch.dict("os.environ", {"DEMO_SIGN_IN": "0", "PAYMENTS_MODE": "sandbox"}):
             self.assertNotIn("Open business demo", request("/sign-in")["body"])
+
+
+    def test_public_role_entries_expose_their_respective_next_actions(self):
+        home = request("/", "locality=Greater+Noida")["body"]
+        self.assertIn('href="/for-business?locality=Greater%20Noida"', home)
+        self.assertIn('href="/for-creators"', home)
+
+        business = request("/for-business", "locality=Greater+Noida")
+        self.assertEqual(business["statusCode"], 200)
+        self.assertIn("<option selected>Greater Noida</option>", business["body"])
+        self.assertIn('formaction="/campaigns/new"', business["body"])
+
+        creator = request("/for-creators")
+        self.assertEqual(creator["statusCode"], 200)
+        self.assertIn('href="/sign-in?next=/creator/profile"', creator["body"])
+        self.assertIn("Creator payout ₹3,000", creator["body"])

@@ -1,90 +1,54 @@
-<!doctype html>
-<html lang="en-IN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Find nearby creators for your shop, products, and promotions.">
-  <link rel="preload" href="/static/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="manifest" href="/static/manifest.webmanifest">
-  <script src="/static/pwa.js" defer></script>
-  <title>{{ app_name }} · Book a creator near your shop</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='landing.css').path }}">
-</head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="wordmark" href="{{ url_for('landing').path }}">{{ app_name }}</a>
-      <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="#for-creators">For creators</a>
-        <a class="sign-in-link" href="/sign-in">Sign in</a>
-      </nav>
-      <details class="mobile-nav">
-        <summary aria-label="Menu"><span aria-hidden="true">☰</span></summary>
-        <nav aria-label="Mobile navigation">
-          <a href="#for-creators">For creators</a>
-          <a class="sign-in-link" href="/sign-in">Sign in</a>
-        </nav>
-      </details>
-    </div>
-  </header>
+{% extends "public-base.html" %}
+{% block title %}{{ app_name }} · Local businesses and creators{% endblock %}
+{% block content %}
+<main class="container public-main">
+  <section class="market-intro" aria-labelledby="market-title">
+    <h1 id="market-title">Hire local creators.<br class="market-line"> Get paid to create.</h1>
+    <p>Find creators for reels and product shoots, or share your work and receive offers from local businesses.</p>
+  </section>
 
-  <main class="container">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <h1 id="hero-title">Book a creator near your shop</h1>
-        <p class="intro">Find local influencers for your shop, launch or brand campaign. See their work, then agree on the brief and price.</p>
-        <form action="/discover" method="get" class="search" id="landing-search">
-          <div class="locality">
-            <label for="locality">Shoot locality</label>
-            <select id="locality" name="locality">
-              {% for locality in localities %}
-              <option{% if locality == selection %} selected{% endif %}>{{ locality }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <button type="submit">Find creators</button>
-        </form>
-        <a class="secondary" href="/sign-in?next=/creator/profile">Join as a creator <span aria-hidden="true">→</span></a>
-        <p class="agreement">Agree on the scope, shoot date, and price before the shoot.</p>
+  <section class="role-grid" aria-label="Choose how to use NearCollab">
+    <a class="role-entry-card business-entry" href="{{ url_for('for_business').path }}{% if selection != 'Noida' %}?locality={{ selection | urlencode }}{% endif %}" aria-labelledby="buyer-title buyer-cta">
+      <img src="/static/business-owner.webp" alt="" width="1000" height="750" fetchpriority="high">
+      <div class="role-entry-content">
+        <p class="role-tag">For shops and brands</p>
+        <h2 id="buyer-title">Hire a creator</h2>
+        <p>See their work and book a shoot that fits your budget.</p>
+        <span class="entry-action" id="buyer-cta">For businesses <span aria-hidden="true">→</span></span>
       </div>
+    </a>
+    <a class="role-entry-card creator-entry" href="/for-creators" aria-labelledby="creator-title creator-cta">
+      <img src="/static/creator.webp" alt="" width="1200" height="900">
+      <div class="role-entry-content">
+        <p class="role-tag">For creators and influencers</p>
+        <h2 id="creator-title">Get booked</h2>
+        <p>Showcase your work and receive offers from local businesses.</p>
+        <span class="entry-action" id="creator-cta">For creators <span aria-hidden="true">→</span></span>
+      </div>
+    </a>
+  </section>
 
-      <figure class="hero-visual">
-        <img class="hero-photo" src="{{ url_for('static', path='creator.webp').path }}" alt="Creator preparing her camera outside a neighbourhood shop" width="1200" height="900" fetchpriority="high">
-        <figcaption class="booking">
-          <span class="demo">Example booking · Demo data</span>
-          <img class="shop-photo" src="{{ url_for('static', path='shop.webp').path }}" alt="" width="207" height="112">
-          <h2>TechPoint</h2>
-          <p>Electronics shop, Noida</p>
-          <dl>
-            <div><dt>Creator</dt><dd>Riya Sharma</dd></div>
-            <div><dt>Shoot</dt><dd>19 December</dd></div>
-            <div><dt>Price</dt><dd>₹3,000</dd></div>
-          </dl>
-        </figcaption>
-      </figure>
-    </section>
-
-    <ul class="categories" aria-label="Shoot categories">
-      <li><button form="landing-search" name="q" value="reels">Reels &amp; short video</button></li>
-      <li><button form="landing-search" name="q" value="product">Product shoot</button></li>
-      <li><button form="landing-search" name="q" value="food OR café">Food &amp; café</button></li>
-      <li><button form="landing-search" name="q" value="store launch">Store launch</button></li>
-      <li><button form="landing-search" name="q" value="offers OR promotions">Offers &amp; promotions</button></li>
-    </ul>
-
-    <section class="how" aria-labelledby="how-title">
-      <h2 id="how-title">How it works</h2>
-      <ol>
-        <li>Find a creator near you</li>
-        <li>Share your brief and agree on terms</li>
-        <li>Shoot and get your content</li>
-      </ol>
-    </section>
-
-    <section class="creators" id="for-creators" aria-labelledby="creators-title" tabindex="-1">
-      <h2 id="creators-title">For creators</h2>
-      <p>Show your work and get booked by nearby shops. <a href="/sign-in?next=/creator/profile">Set up your creator profile</a>.</p>
-    </section>
-  </main>
-</body>
-</html>
+  <section class="market-detail" aria-labelledby="search-title">
+    <div class="market-search-panel">
+      <h2 id="search-title">Already know where you want to shoot?</h2>
+      <p>Browse portfolios and starting rates before signing in.</p>
+      {% include "locality-search.html" %}
+      <ul class="public-categories" aria-label="Search by content type">
+        <li><button form="landing-search" name="q" value="reels">Reels</button></li>
+        <li><button form="landing-search" name="q" value="product">Product shoots</button></li>
+        <li><button form="landing-search" name="q" value="food OR café">Food &amp; café</button></li>
+        <li><button form="landing-search" name="q" value="store launch">Store launches</button></li>
+      </ul>
+    </div>
+    <aside class="public-example home-example" aria-label="Example booking">
+      <img src="/static/shop.webp" alt="" width="207" height="112" loading="lazy">
+      <div>
+        <span class="public-sample-label">Example booking · Demo data</span>
+        <h2>TechPoint product reel</h2>
+        <p>Creator: Riya Sharma · Noida</p>
+        <strong>₹3,000 creator payout</strong>
+      </div>
+    </aside>
+  </section>
+</main>
+{% endblock %}

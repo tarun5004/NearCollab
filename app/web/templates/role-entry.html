@@ -1,0 +1,53 @@
+{% extends "public-base.html" %}
+{% set business = page == 'business' %}
+{% block title %}{{ 'Hire local creators' if business else 'Find paid creator work' }} · {{ app_name }}{% endblock %}
+{% block content %}
+<main class="container public-main">
+  <a href="/" class="entry-back">← Explore both roles</a>
+  <section class="role-detail" aria-labelledby="entry-title">
+    <div class="role-detail-copy">
+      <p class="role-tag">{{ 'For shops and brands' if business else 'For creators and influencers' }}</p>
+      {% if business %}
+        <h1 id="entry-title">Hire a local creator for your next shoot.</h1>
+        <p>Find people who make reels and product content near you. Compare their work and rates, then send a brief to the creator you choose.</p>
+        {% include "locality-search.html" %}
+        <button type="submit" class="entry-secondary" form="landing-search" formaction="/campaigns/new">Start with a campaign brief <span aria-hidden="true">→</span></button>
+      {% else %}
+        <h1 id="entry-title">Get booked for paid content work.</h1>
+        <p>Share your work, starting rates and availability so local shops and brands can invite you to shoots.</p>
+        <a class="entry-action" href="/sign-in?next=/creator/profile">Set up your creator profile <span aria-hidden="true">→</span></a>
+        <a class="entry-secondary" href="/sign-in">Already have a profile? Sign in</a>
+      {% endif %}
+    </div>
+    <figure class="role-example">
+      <img src="{{ '/static/business-owner.webp' if business else '/static/creator.webp' }}" alt="" width="1000" height="750" fetchpriority="high">
+      <figcaption class="public-example role-example-card">
+        {% if business %}<img class="public-example-avatar" src="/static/demo/riya.webp" width="52" height="52" alt="">{% endif %}
+        <div>
+          <span class="public-sample-label">{{ 'Example creator' if business else 'Example offer' }} · Demo data</span>
+          <h2>{{ 'Riya Sharma' if business else 'TechPoint product reel' }}</h2>
+          <p>{{ 'Noida · Product demos and reels' if business else 'Noida · One reel · Create + post' }}</p>
+          <strong>{{ 'Create + post from ₹3,000' if business else 'Creator payout ₹3,000' }}</strong>
+        </div>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="role-steps" aria-labelledby="steps-title">
+    <h2 id="steps-title">{{ 'How booking works' if business else 'How creators get booked' }}</h2>
+    {% if business %}
+      <ol>
+        <li><strong>Find your match</strong><p>Check portfolios, formats and starting prices in your shoot area.</p></li>
+        <li><strong>Agree on the brief</strong><p>Set the scope, shoot date and price, then invite your chosen creator.</p></li>
+        <li><strong>Book and review</strong><p>Confirm the booking, review the draft and get the agreed file or live post.</p></li>
+      </ol>
+    {% else %}
+      <ol>
+        <li><strong>Publish your profile</strong><p>Add examples of your work, your area, starting rates and availability.</p></li>
+        <li><strong>Review offers</strong><p>See the payout, shoot date, deliverables and usage before responding.</p></li>
+        <li><strong>Submit your work</strong><p>Share a draft, deliver the approved content and track your payout.</p></li>
+      </ol>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

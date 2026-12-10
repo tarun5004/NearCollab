@@ -77,6 +77,18 @@ Resources:
             ApiId: !Ref FoundationApi
             Path: /
             Method: GET
+        BusinessEntry:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /for-business
+            Method: GET
+        CreatorEntry:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /for-creators
+            Method: GET
         Health:
           Type: HttpApi
           Properties:

@@ -13,18 +13,32 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@router.get("/", response_class=HTMLResponse)
-def landing(request: Request, locality: str = DEFAULT_LOCALITY) -> HTMLResponse:
+def public_page(request: Request, page: str, locality: str) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
-        "landing.html",
+        "landing.html" if page == "home" else "role-entry.html",
         {
             "app_name": APP_NAME,
+            "page": page,
             "localities": LOCALITIES,
             "selection": locality if locality in LOCALITIES else DEFAULT_LOCALITY,
         },
     )
 
+
+@router.get("/", response_class=HTMLResponse)
+def landing(request: Request, locality: str = DEFAULT_LOCALITY) -> HTMLResponse:
+    return public_page(request, "home", locality)
+
+
+@router.get("/for-business", response_class=HTMLResponse)
+def for_business(request: Request, locality: str = DEFAULT_LOCALITY) -> HTMLResponse:
+    return public_page(request, "business", locality)
+
+
+@router.get("/for-creators", response_class=HTMLResponse)
+def for_creators(request: Request) -> HTMLResponse:
+    return public_page(request, "creator", DEFAULT_LOCALITY)
 
 
 @router.get("/service-worker.js")

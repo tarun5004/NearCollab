@@ -1,0 +1,11 @@
+<form action="/discover" method="get" class="public-search" id="landing-search">
+  <div>
+    <label for="locality">Shoot locality</label>
+    <select id="locality" name="locality">
+      {% for locality in localities %}
+      <option{% if locality == selection %} selected{% endif %}>{{ locality }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="entry-action" type="submit">Find creators <span aria-hidden="true">→</span></button>
+</form>
