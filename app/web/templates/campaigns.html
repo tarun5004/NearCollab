@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% set title = {"new":"Create a campaign", "campaigns":"My campaigns", "matches":"Suggested creators for your campaign", "review":"Final brief", "offers":"Offers", "offer":offer.goal if offer is defined else ""}[screen] %}
+  <title>{{ title }} · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/discovery.css">
+  <link rel="stylesheet" href="/static/campaigns.css">
+</head>
+<body>
+  {% set creator_view = screen in ("offer", "offers") %}
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="wordmark">NearCollab</a>
+      <nav class="discovery-nav" aria-label="{{ 'Creator' if creator_view else 'Business' }} navigation">
+        {% if creator_view %}<a href="/offers" aria-current="page">Offers</a><a href="/creator/profile">Profile</a>
+        {% else %}<a href="/discover">Find creators</a><a href="/campaigns" aria-current="page">My campaigns</a>{% endif %}
+        <a href="/account">Account</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container discovery campaign-layout">
+    <aside class="campaign-sidebar">
+      {% if creator_view %}
+        <a href="/offers">Offers</a><a href="/creator/profile">Profile</a>
+      {% else %}
+        <a class="action sidebar-new" href="/campaigns/new">＋ New campaign</a>
+        <a href="/campaigns">My campaigns</a>
+        {% if campaign is defined %}
+          <article class="sidebar-brief"><strong>{{ campaign.goal }}</strong><p>{{ campaign.locality }} · {{ campaign.shoot_date.strftime('%d %b') }}</p></article>
+        {% endif %}
+      {% endif %}
+    </aside>
+    {% if screen == "new" %}
+      <section class="campaign-panel campaign-intro">
+        <span class="campaign-tag">Quick campaign</span>
+        <h1>{{ title }}</h1>
+        <p>Tell us what you need and find the right creators nearby.</p>
+        {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+        <form method="post" class="campaign-fields">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label>Business name <input name="business_name" required minlength="2" maxlength="80" placeholder="Your shop name" value="{{ draft.business_name | default('') }}"></label>
+          <label>Goal <select name="goal" aria-label="Goal">{% for goal in goals %}<option{% if draft.goal == goal %} selected{% endif %}>{{ goal }}</option>{% endfor %}</select></label>
+          <label>Locality <select name="locality" aria-label="Locality">{% for locality in localities %}<option{% if draft.locality == locality %} selected{% endif %}>{{ locality }}</option>{% endfor %}</select></label>
+          <label>Shoot date <input type="date" name="shoot_date" required value="{{ draft.shoot_date | default('') }}"></label>
+          <label>Budget (₹) <input type="number" name="budget" min="1" max="1000000" required value="{{ draft.budget | default('') }}"></label>
+          <button class="action">See matching creators →</button>
+        </form>
+      </section>
+    {% elif screen == "campaigns" %}
+      <section class="campaign-panel">
+        <h1>{{ title }}</h1>
+        {% for campaign in campaigns %}
+          <a class="campaign-row" href="/campaigns/{{ campaign.id }}"><strong>{{ campaign.goal }}</strong><span>{{ campaign.locality }} · {{ campaign.shoot_date.strftime('%d %b') }} · {{ campaign.invite_count }} invites</span></a>
+        {% else %}<p>No campaigns yet.</p>{% endfor %}
+        <a class="action" href="/campaigns/new">New campaign</a>
+      </section>
+    {% elif screen == "matches" %}
+      <section class="campaign-panel">
+        <h1>{{ title }}</h1>
+        <p>{{ campaign.business_name }} · {{ campaign.locality }} · {{ campaign.shoot_date.strftime('%d %b') }} · ₹{{ "{:,}".format(campaign.budget) }}</p>
+        {% if request.query_params.get('invited') == '1' %}<p role="status">Invite sent.</p>{% endif %}
+        {% if invites %}
+          <h2>Invites</h2>
+          {% for invite in invites %}<p>{{ invite.display_name }} · {{ invite.status | capitalize }}</p>{% endfor %}
+        {% endif %}
+        {% for creator in matches %}
+          <article class="campaign-match">
+            <div class="avatar" aria-hidden="true">{{ creator.display_name[:1] }}</div>
+            <div>
+              <h2>{{ creator.display_name }}</h2>
+              <p>{{ creator.locality }} · {{ creator.languages }}</p>
+              <p>Create only from ₹{{ "{:,}".format(creator.video_rate) }}{% if creator.post_rate %} · Create + post from ₹{{ "{:,}".format(creator.post_rate) }}{% endif %}</p>
+              {% if creator.portfolio %}
+                <div class="work-samples">{% for sample in creator.portfolio %}
+                  <a href="{{ sample }}" target="_blank" rel="noopener noreferrer">Work sample {{ loop.index }}</a>
+                {% endfor %}</div>
+              {% endif %}
+              <a class="action" href="/campaigns/{{ campaign.id }}/invite/{{ creator.user_id }}">Review brief</a>
+            </div>
+          </article>
+        {% else %}<p>No creators match your shoot date, locality, and budget.</p>{% endfor %}
+      </section>
+    {% elif screen == "review" %}
+      <section class="campaign-panel">
+        <h1>{{ title }}</h1>
+        <p>Review the deliverables and usage terms before inviting {{ creator.display_name }}.</p>
+        {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+        <form method="post" class="campaign-fields">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label>Posting requirement <select name="posting" required aria-label="Posting requirement">
+            <option value="">Select format</option><option value="create"{% if terms.posting == 'create' %} selected{% endif %}>Create only</option>
+            {% if creator.post_rate %}<option value="post"{% if terms.posting == 'post' %} selected{% endif %}>Create + post</option>{% endif %}
+          </select></label>
+          <p>Create only delivers the file. Create + post also includes a post on the creator’s account.</p>
+          <label>Deliverable <input name="deliverables" required minlength="3" maxlength="500" placeholder="One Reel" value="{{ terms.deliverables | default('') }}"></label>
+          <label>Revisions <input name="revisions" type="number" min="0" max="5" required value="{{ terms.revisions | default(1) }}"></label>
+          <label>Ad usage <input name="usage_rights" required minlength="3" maxlength="500" placeholder="Brand ads for 90 days" value="{{ terms.usage_rights | default('') }}"></label>
+          <label>Confirm payout (₹) <input name="payout" type="number" min="1" max="{{ campaign.budget }}" required value="{{ terms.payout | default(campaign.budget) }}"></label>
+          <label>Review window (days) <input name="review_days" type="number" min="1" max="14" required value="{{ terms.review_days | default(3) }}"></label>
+          <button class="action">Send invite →</button>
+        </form>
+      </section>
+    {% elif screen == "offers" %}
+      <section class="campaign-panel">
+        <h1>{{ title }}</h1>
+        {% for offer in offers %}
+          <a class="campaign-row" href="/offers/{{ offer.id }}"><strong>{{ offer.goal }}</strong><span>{{ offer.business_name }} · {{ offer.locality }} · {{ offer.status | capitalize }}</span></a>
+        {% else %}<p>No offers yet.</p>{% endfor %}
+      </section>
+    {% else %}
+      <article class="campaign-panel offer-panel">
+        <h1>{{ title }}</h1>
+        <p>{{ offer.business_name }} · {{ offer.locality }}</p>
+        <strong class="payout">You’ll receive ₹{{ "{:,}".format(offer.payout) }}</strong>
+        <dl class="offer-terms">
+          <div><dt>Shoot</dt><dd>{{ offer.shoot_date.strftime('%d %b') }} · {{ offer.locality }}</dd></div>
+          <div><dt>Deliverable</dt><dd>{{ offer.deliverables }} · {{ 'Create + post' if offer.posting == 'post' else 'Create only' }}</dd></div>
+          <div><dt>Payment</dt><dd>{{ payment_condition }}</dd></div>
+          <div><dt>Content usage</dt><dd>{{ offer.usage_rights }}</dd></div>
+          <div><dt>Revisions</dt><dd>{{ offer.revisions }}</dd></div>
+          <div><dt>Review deadline</dt><dd>{{ offer.review_days }} days after draft submission</dd></div>
+        </dl>
+        {% if offer.display_status == 'sent' %}
+          <form method="post" class="offer-actions">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="action" name="status" value="interested">I’m interested</button>
+            <button class="secondary" name="status" value="declined">Decline</button>
+          </form>
+        {% elif offer.display_status == 'interested' %}
+          <p class="campaign-tag">Waiting for business to book</p><p>Shoot pending payment</p>
+        {% elif offer.display_status == 'declined' %}
+          <p role="status">You declined this offer.</p>
+        {% else %}
+          <p role="status">This invite expired.</p>
+        {% endif %}
+      </article>
+    {% endif %}
+  </main>
+</body>
+</html>

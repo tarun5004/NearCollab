@@ -86,6 +86,30 @@ Resources:
             ApiId: !Ref FoundationApi
             Path: /creator/profile
             Method: ANY
+        CampaignList:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /campaigns
+            Method: GET
+        CampaignRoutes:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /campaigns/{path+}
+            Method: ANY
+        Offers:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /offers
+            Method: GET
+        OfferRoutes:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /offers/{id}
+            Method: ANY
         Account:
           Type: HttpApi
           Properties:

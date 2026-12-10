@@ -66,7 +66,7 @@ def save_profile(connection, user_id, profile: Profile) -> None:
         )
 
 
-def nearby(connection, filters: Search, cursor):
+def nearby(connection, filters: Search, cursor, creator_id=None):
     longitude, latitude = LOCALITIES[filters.locality]
     # The ordering key uses the distance shown in the UI so the cursor cannot expose finer location data.
     return connection.execute(
@@ -82,6 +82,7 @@ def nearby(connection, filters: Search, cursor):
                    -(ts_rank(p.search_document, q.terms) * 10000)::int AS rank
             FROM creator_profiles p CROSS JOIN query q
             WHERE p.published
+              AND (%(creator_id)s::uuid IS NULL OR p.user_id = %(creator_id)s)
               AND ST_DWithin(p.service_center, q.origin, %(radius)s * 1000)
               AND ST_DWithin(p.service_center, q.origin, p.travel_km * 1000)
               AND (%(text)s = '' OR p.search_document @@ q.terms)
@@ -99,7 +100,7 @@ def nearby(connection, filters: Search, cursor):
         {
             "lon": longitude, "lat": latitude, "text": filters.q.strip(), "radius": filters.radius,
             "shoot_date": filters.shoot_date, "format": filters.format,
-            "budget": filters.budget * 100 if filters.budget else None,
+            "budget": filters.budget * 100 if filters.budget else None, "creator_id": creator_id,
             "after_id": cursor[2] if cursor else None, "after_rank": cursor[0] if cursor else None,
             "after_km": cursor[1] if cursor else None, "limit": PAGE_SIZE + 1,
         },

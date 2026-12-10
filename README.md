@@ -59,6 +59,14 @@ PostGIS radius and creator travel eligibility. Filters include budget, posting
 format, and shoot date. Audience city is shown as Unknown while metric sources
 are pending.
 
+## Campaigns and offers
+
+A Business / Shop account can create a campaign with a goal, shoot locality,
+date and budget. Open a match to review the brief and set posting, deliverables,
+payout, usage, revisions and the review window before sending an invite.
+Creators open **Offers** to review and respond. Invites expire after 72 hours
+or at the end of the shoot date in India, whichever is earlier.
+
 ## Build the Lambda package
 
 With AWS SAM CLI, Make, and Python 3.12 available, run from the repository root.

@@ -1,0 +1,36 @@
+.campaign-layout { display: grid; grid-template-columns: 205px minmax(0, 1fr); gap: 20px; align-items: start; }
+.campaign-sidebar { display: grid; gap: 12px; border-right: 1px solid var(--line); padding: 8px 15px 20px 0; }
+.campaign-sidebar > a { min-height: 42px; padding: 10px; border-radius: 10px; background: #edf5dd; text-decoration: none; font-weight: 650; }
+.campaign-sidebar .sidebar-new { background: var(--forest); color: #fff; }
+.sidebar-brief { border-top: 1px solid var(--line); padding: 12px 4px; }
+.sidebar-brief p { font-size: .85rem; margin-top: 5px; }
+.campaign-panel { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.campaign-intro { max-width: 600px; }
+.campaign-panel p { margin-block: 7px; line-height: 1.45; }
+.campaign-panel h2 { margin-block: 10px 3px; font-size: 1.22rem; }
+.campaign-tag, .payout { display: inline-block; padding: 5px 11px; border-radius: 12px; background: #eaf8ba; color: var(--forest); }
+.campaign-tag + h1 { margin-top: 8px; }
+.campaign-fields { display: grid; gap: 11px; margin-top: 17px; }
+.campaign-fields label { grid-template-columns: minmax(92px, 1fr) minmax(0, 2.3fr); align-items: center; }
+.campaign-panel .form-error { color: #9b272b; }
+.campaign-row { display: grid; gap: 3px; margin-block: 12px; padding: 11px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; }
+.campaign-row:hover { background: #f6f8ee; }
+.campaign-row span { color: var(--muted); }
+.campaign-match { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 12px; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.campaign-match .avatar { width: 70px; }
+.campaign-match .action { margin-top: 8px; }
+.payout { margin-top: 8px; font-size: 1.18rem; }
+.offer-terms { display: grid; gap: 11px; margin-block: 20px; }
+.offer-terms div { display: grid; grid-template-columns: minmax(85px, 1fr) minmax(0, 3fr); gap: 10px; }
+.offer-terms dt { font-weight: 700; }
+.offer-actions { display: flex; gap: 10px; }
+.offer-actions .action { flex: 1; }
+.offer-actions .secondary { background: #fff; margin: 0; cursor: pointer; }
+@media (max-width: 760px) {
+  .campaign-layout { grid-template-columns: minmax(0, 1fr); }
+  .campaign-sidebar { display: none; }
+  .campaign-panel { padding: 14px; }
+  .campaign-layout .offer-actions { flex-direction: column; }
+  .site-header:has(+ .campaign-layout) .header-inner { flex-wrap: wrap; }
+  .site-header:has(+ .campaign-layout) .discovery-nav { padding-bottom: 7px; }
+}

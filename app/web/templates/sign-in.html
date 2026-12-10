@@ -60,8 +60,8 @@
     {% else %}
       <p>{{ user.email }}</p>
       <p>{{ 'Business / Shop' if user.role == 'business' else 'Creator' }}</p>
-      {% if user.role == 'creator' %}<p><a href="/creator/profile">Complete your onboarding</a></p>
-      {% else %}<p><a href="/discover">Find creators</a></p>{% endif %}
+      {% if user.role == 'creator' %}<p><a href="/offers">Offers</a></p><p><a href="/creator/profile">Complete your onboarding</a></p>
+      {% else %}<p><a href="/discover">Find creators</a></p><p><a href="/campaigns">My campaigns</a></p>{% endif %}
       <form action="/sign-out" method="post">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <button class="sign-in-action">Sign out</button>
