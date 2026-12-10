@@ -1,0 +1,6 @@
+<nav class="workspace-mobile-nav" aria-label="Workspace navigation">
+  <a href="/account"{% if workspace_section == 'home' %} aria-current="page"{% endif %}>Overview</a>
+  <a href="{{ '/offers' if user.role == 'creator' else '/campaigns' }}"{% if workspace_section == 'activity' %} aria-current="page"{% endif %}>{{ 'Offers' if user.role == 'creator' else 'Campaigns' }}</a>
+  <a href="/bookings"{% if workspace_section == 'bookings' %} aria-current="page"{% endif %}>Bookings</a>
+  <a href="/notifications"{% if workspace_section == 'alerts' %} aria-current="page"{% endif %}>Alerts</a>
+</nav>

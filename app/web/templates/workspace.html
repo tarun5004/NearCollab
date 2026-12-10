@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ 'Creator' if user.role == 'creator' else 'Business' }} workspace · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/discovery.css">
+  <link rel="stylesheet" href="/static/workspace.css">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <script src="/static/pwa.js" defer></script>
+</head>
+<body>
+{% set creator = user.role == 'creator' %}
+{% set workspace_section = 'home' %}
+{% include "workspace-header.html" %}
+<main class="container workspace">
+  <div class="workspace-heading">
+    <div>
+      <span class="workspace-role">{{ 'Creator' if creator else 'Business / Shop' }}</span>
+      <h1>{{ 'Your creator workspace' if creator else 'Your business workspace' }}</h1>
+      <p>{{ name or user.email }}</p>
+    </div>
+  </div>
+  {% if request.query_params.get('requires') in ('business', 'creator') %}
+    <p class="workspace-warning" role="alert">This action needs a {{ request.query_params.get('requires') }} account. <a href="/sign-out">Switch accounts</a>.</p>
+  {% endif %}
+  <section class="workspace-hero">
+    <div>
+      {% if creator and (not profile or not profile.published) %}
+        <h2>Get found by nearby shops</h2>
+        <p>Set your rates and availability, then publish your profile so businesses can invite you.</p>
+        <a class="action" href="/creator/profile">Complete your profile <span aria-hidden="true">→</span></a>
+      {% elif creator and pending_offers %}
+        <h2>{{ pending_offers | length }} {{ 'offer to review' if pending_offers | length == 1 else 'offers to review' }}</h2>
+        <p>Check the shoot, payout, posting requirement and usage before you reply.</p>
+        <a class="action" href="/offers">Review offers <span aria-hidden="true">→</span></a>
+      {% elif active_bookings %}
+        <h2>{{ active_bookings[0].next_action }}</h2>
+        <p>{{ active_bookings[0].project_title }} · {{ status_labels[active_bookings[0].status] }}</p>
+        <a class="action" href="/bookings/{{ active_bookings[0].id }}">Open booking <span aria-hidden="true">→</span></a>
+        {% if not creator %}<a class="workspace-hero-link" href="/campaigns/new">New campaign</a>{% endif %}
+      {% elif campaigns_to_book %}
+        <h2>Review creator replies</h2>
+        <p>{{ campaigns_to_book[0].goal }} · {{ campaigns_to_book[0].bookable_replies }} interested</p>
+        <a class="action" href="/campaigns/{{ campaigns_to_book[0].id }}">Open campaign <span aria-hidden="true">→</span></a>
+        <a class="workspace-hero-link" href="/campaigns/new">New campaign</a>
+      {% elif creator %}
+        <h2>Your profile is live</h2>
+        <p>Keep your work samples and availability current while you wait for offers.</p>
+        <a class="action" href="/creator/profile">Edit creator profile <span aria-hidden="true">→</span></a>
+      {% else %}
+        <h2>Plan your next shoot</h2>
+        <p>Set a date and budget to find creators for your shop, product or launch.</p>
+        <a class="action" href="/campaigns/new">Create a campaign <span aria-hidden="true">→</span></a>
+        <a class="workspace-hero-link" href="/discover">Find creators</a>
+      {% endif %}
+    </div>
+    <img src="/static/creator.webp" alt="" width="1200" height="900">
+  </section>
+
+  <div class="workspace-grid">
+    <section class="workspace-panel" aria-labelledby="activity-heading">
+      <div class="workspace-section-head">
+        <h2 id="activity-heading">{{ 'Creator offers' if creator else 'Your campaigns' }}</h2>
+        <a href="{{ '/offers' if creator else '/campaigns' }}">View all <span aria-hidden="true">→</span></a>
+      </div>
+      {% for item in activity %}
+        <a class="workspace-row" href="{{ '/offers/' if creator else '/campaigns/' }}{{ item.id }}">
+          <div><strong>{{ item.goal }}</strong><span>{{ item.business_name ~ ' · ' if creator else '' }}{{ item.locality }} · {{ item.shoot_date.strftime('%d %b') }}</span></div>
+          <span class="workspace-status{% if creator and item.status == 'sent' %} attention{% endif %}">
+            {% if creator %}{{ status_labels.get(item.booking_status, 'Needs a reply' if item.status == 'sent' else item.status | capitalize) }}
+            {% else %}{{ (item.invite_count ~ (' invite' if item.invite_count == 1 else ' invites')) if item.invite_count else 'Draft' }}{% endif %}
+          </span>
+        </a>
+      {% else %}
+        <div class="workspace-empty">
+          <strong>{{ 'No offers yet' if creator else 'No campaigns yet' }}</strong>
+          <p>{{ 'New invitations will show up here.' if creator else 'Your shoot briefs and replies will show up here.' }}</p>
+        </div>
+      {% endfor %}
+    </section>
+    <section class="workspace-panel" aria-labelledby="booking-heading">
+      <div class="workspace-section-head">
+        <h2 id="booking-heading">Recent bookings</h2><a href="/bookings">View all <span aria-hidden="true">→</span></a>
+      </div>
+      {% for booking in recent_bookings %}
+        <a class="workspace-row" href="/bookings/{{ booking.id }}">
+          <div><strong>{{ booking.project_title }}</strong><span>{{ booking.business_name if creator else booking.creator_name }} · {{ booking.shoot_date.strftime('%d %b') }}</span></div>
+          <span class="workspace-status">{{ status_labels[booking.status] }}</span>
+        </a>
+      {% else %}
+        <div class="workspace-empty"><strong>No bookings yet</strong><p>Confirmed shoots and their progress will show up here.</p></div>
+      {% endfor %}
+    </section>
+  </div>
+
+  <nav class="workspace-utilities" aria-label="Account tools">
+    <a href="{{ '/creator/profile' if creator else '/saved-creators' }}">{{ 'Creator profile' if creator else 'Saved creators' }}</a>
+    <a href="/account/settings">Account settings</a>
+    <a href="/account/tour">Replay tour</a>
+    <button type="button" data-install>Install app</button>
+    <a href="/sign-out">Sign out</a>
+    <p data-install-status role="status"></p>
+  </nav>
+</main>
+{% include "workspace-mobile-nav.html" %}
+</body>
+</html>

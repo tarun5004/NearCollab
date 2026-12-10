@@ -67,7 +67,10 @@ def start_booking(connection, campaign_id, invite_id, business_id):
 def list_bookings(connection, user_id):
     return connection.execute(
         """
-        SELECT b.id, b.status, t.project_title, t.business_name, t.creator_name, t.shoot_date
+        SELECT b.id, b.status, t.project_title, t.business_name, t.creator_name, t.shoot_date, t.posting,
+               EXISTS (
+                   SELECT 1 FROM deliverables d WHERE d.booking_id = b.id AND d.kind = 'file'
+               ) AS final_file_shared
         FROM bookings b JOIN terms_snapshots t ON t.booking_id = b.id
         WHERE b.business_id = %(user)s OR (b.creator_id = %(user)s AND b.confirmed_at IS NOT NULL)
         ORDER BY b.created_at DESC LIMIT 100
@@ -173,3 +176,9 @@ def load_dispute(connection, booking_id):
 
 def save_review(connection, booking_id, rating, body):
     connection.execute("INSERT INTO reviews VALUES (%s, %s, %s) ON CONFLICT DO NOTHING", (booking_id, rating, body))
+
+
+def load_review(connection, booking_id):
+    return connection.execute(
+        "SELECT rating, body FROM reviews WHERE booking_id = %s", (booking_id,)
+    ).fetchone()

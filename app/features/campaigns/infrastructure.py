@@ -22,7 +22,13 @@ def save_draft(connection, business_id, draft: CampaignDraft):
 def list_campaigns(connection, business_id):
     return connection.execute(
         """
-        SELECT c.id, c.goal, c.locality, c.shoot_date, count(i.id) AS invite_count
+        SELECT c.id, c.goal, c.locality, c.shoot_date, count(i.id) AS invite_count,
+               count(i.id) FILTER (
+                   WHERE i.status = 'interested' AND i.expires_at > now()
+                   AND NOT EXISTS (
+                       SELECT 1 FROM bookings b WHERE b.campaign_id = c.id AND b.status <> 'cancelled'
+                   )
+               ) AS bookable_replies
         FROM campaigns c LEFT JOIN campaign_invites i ON i.campaign_id = c.id
         WHERE c.business_id = %s GROUP BY c.id ORDER BY c.created_at DESC LIMIT 100
         """,

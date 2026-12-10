@@ -5,9 +5,9 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from app.features.creators.application import get_profile
 from app.features.identity import application as identity
 from app.features.identity.domain import SESSION_SECONDS, SignInError
+from app.features.workspace.application import load_workspace
 from app.settings import WEB_DIR
 from app.web.security import CSRF_COOKIE, csrf_token, require_csrf, set_cookie
 
@@ -59,7 +59,7 @@ def screen(request: Request, step: str, status_code: int = 200, **context):
     token = csrf_token(request)
     response = templates.TemplateResponse(
         request,
-        "sign-in.html",
+        "workspace.html" if step == "account" else "sign-in.html",
         {"step": step, "csrf": token, "preview": identity.preview_enabled(),
          "intent_role": CONTINUE_ROLES.get(urlsplit(continuation(request)).path), **context},
         status_code=status_code,
@@ -174,8 +174,7 @@ def account(request: Request):
     user = viewer(request)
     if user is None or user["role"] is None:
         return redirect("/sign-in")
-    profile = get_profile(user["id"]) if user["role"] == "creator" else None
-    return screen(request, "account", user=user, profile=profile)
+    return screen(request, "account", user=user, **load_workspace(user))
 
 
 @router.get("/sign-out")

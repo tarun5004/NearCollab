@@ -3,15 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% set heading = {"email": "Enter your email", "otp": "Enter OTP", "role": "Continue as", "account": "Account", "signout": "Sign out?"}[step] %}
+  {% set heading = {"email": "Enter your email", "otp": "Enter OTP", "role": "Continue as", "signout": "Sign out?"}[step] %}
   <title>{{ heading }} · NearCollab</title>
   <link rel="stylesheet" href="/static/landing.css">
   <link rel="stylesheet" href="/static/sign-in.css">
   <link rel="manifest" href="/static/manifest.webmanifest">
-  {% if step == "account" %}<script src="/static/pwa.js" defer></script>{% endif %}
   {% if step == "otp" %}<script src="/static/sign-in.js" defer></script>{% endif %}
 </head>
-<body class="sign-in-page{% if step == 'account' %} account-page{% endif %}">
+<body class="sign-in-page">
   <main class="sign-in-card" aria-labelledby="step-title">
     <a class="wordmark" href="/">NearCollab</a>
     {% if step in ("email", "otp") %}
@@ -68,47 +67,6 @@
           <span aria-hidden="true">›</span>
         </button>
       </form>
-    {% elif step == "account" %}
-      <p class="account-identity">{{ user.email }} · {{ 'Business / Shop' if user.role == 'business' else 'Creator' }}</p>
-      {% if request.query_params.get('requires') in ('business', 'creator') %}
-        <p class="form-error" role="alert">This action requires a {{ request.query_params.get('requires') }} account. Sign out to use a different account.</p>
-      {% endif %}
-      <section class="account-next" aria-label="Next step">
-        {% if user.role == 'creator' %}
-          {% if not profile or not profile.published %}
-            <h2>Get found by nearby shops</h2>
-            <p>Add your work, rates and availability, then publish your profile.</p>
-            <a class="sign-in-action" href="/creator/profile">Complete your onboarding <span aria-hidden="true">→</span></a>
-            <a class="account-inline" href="/offers">View offers</a>
-          {% else %}
-            <h2>Your profile is live</h2>
-            <p>Businesses can find your profile in search. Check offers or update your availability.</p>
-            <a class="sign-in-action" href="/offers">View offers <span aria-hidden="true">→</span></a>
-            <a class="account-inline" href="/creator/profile">Edit creator profile</a>
-          {% endif %}
-        {% else %}
-          <h2>Book a creator for your business</h2>
-          <p>Start with a shoot date and budget, or browse creator portfolios first.</p>
-          <a class="sign-in-action" href="/campaigns/new">Create a campaign <span aria-hidden="true">→</span></a>
-          <a class="account-inline" href="/discover">Find creators</a>
-        {% endif %}
-      </section>
-      <nav class="account-links" aria-label="Your workspace">
-        {% if user.role == 'business' %}
-        <a href="/campaigns">My campaigns <span aria-hidden="true">›</span></a>
-        <a href="/saved-creators">Saved creators <span aria-hidden="true">›</span></a>
-        {% endif %}
-        <a href="/bookings">Bookings <span aria-hidden="true">›</span></a>
-        <a href="/notifications">Notifications <span aria-hidden="true">›</span></a>
-      </nav>
-      <details class="account-more">
-        <summary>Settings and help</summary>
-        <a href="/account/settings">Account settings</a>
-        <a href="/account/tour">Replay tour</a>
-        <button type="button" class="secondary install-action" data-install>Install app</button>
-        <p data-install-status role="status"></p>
-        <a href="/sign-out">Sign out</a>
-      </details>
     {% else %}
       <p>You’ll be signed out of NearCollab on this device.</p>
       <form action="/sign-out" method="post" class="sign-out-actions">

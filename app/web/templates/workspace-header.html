@@ -1,0 +1,12 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="wordmark" href="/account">NearCollab</a>
+    <nav class="workspace-desktop-nav" aria-label="Workspace navigation">
+      <a href="/account"{% if workspace_section == 'home' %} aria-current="page"{% endif %}>Overview</a>
+      <a href="{{ '/offers' if user.role == 'creator' else '/campaigns' }}"{% if workspace_section == 'activity' %} aria-current="page"{% endif %}>{{ 'Offers' if user.role == 'creator' else 'Campaigns' }}</a>
+      <a href="/bookings"{% if workspace_section == 'bookings' %} aria-current="page"{% endif %}>Bookings</a>
+      <a href="/notifications"{% if workspace_section == 'alerts' %} aria-current="page"{% endif %}>Notifications</a>
+    </nav>
+    <a class="workspace-avatar" href="/account" aria-label="Open account overview">{{ (name or user.email)[0] | upper }}</a>
+  </div>
+</header>
