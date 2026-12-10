@@ -6,6 +6,8 @@
   <title>Creator profile · NearCollab</title>
   <link rel="stylesheet" href="/static/landing.css">
   <link rel="stylesheet" href="/static/discovery.css">
+  <link rel="stylesheet" href="/static/creator-profile.css">
+  {% if not profile %}<script src="/static/creator-setup.js" defer></script>{% endif %}
 </head>
 <body>
   <header class="site-header">
@@ -18,35 +20,62 @@
     </div>
   </header>
   <main class="container discovery profile-layout">
-    <form method="post" class="profile-form">
+    <form method="post" class="profile-form"{% if not profile %} data-creator-setup{% endif %}>
       <input type="hidden" name="csrf" value="{{ csrf }}">
-      <h1>{{ 'Edit creator profile' if profile else 'Complete your onboarding' }}</h1>
-      {% if request.query_params.get('saved') == '1' %}<p role="status">Profile saved.</p>{% endif %}
+      <header class="setup-heading">
+        <div><h1>{{ 'Edit creator profile' if profile else 'Set up your creator profile' }}</h1>
+        <p>Tell nearby businesses what you create, what you charge, and when you’re free.</p></div>
+        <span class="visibility-pill{% if profile.published %} live{% endif %}">{{ 'Visible in search' if profile.published else 'Private profile' }}</span>
+      </header>
+      {% if request.query_params.get('saved') == '1' %}<p class="inline-success" role="status">{{ 'Profile published. Businesses can now find you.' if profile.published else 'Profile saved privately.' }}</p>{% endif %}
       {% if error %}<p role="alert" class="form-error">{{ error }}</p>{% endif %}
-      <div class="profile-fields">
-        <label>Display name <input required name="display_name" minlength="2" maxlength="80" value="{{ profile.display_name | default('') }}"></label>
-        <label>Locality <select name="locality" aria-label="Locality">{% for locality in localities %}
-          <option{% if profile.locality == locality %} selected{% endif %}>{{ locality }}</option>
-        {% endfor %}</select></label>
-        <label>Profile photo (HTTPS link) <input type="url" name="avatar_url" maxlength="1024" value="{{ '' if profile.is_demo and profile.avatar_url and profile.avatar_url.startswith('/') else ((profile.avatar_url | default('')) or '') }}"></label>
-        <label>Travel radius (km) <input required type="number" name="travel_km" min="1" max="50" value="{{ profile.travel_km | default(10) }}"></label>
-        <label>Work categories <input required name="niches" maxlength="200" value="{{ profile.niches | default('') }}" placeholder="Electronics, product demos"></label>
-        <label>Languages <input required name="languages" maxlength="100" value="{{ profile.languages | default('') }}"></label>
-        <label>Create only from (₹) <input required type="number" name="video_rate" min="1" max="1000000" value="{{ profile.video_rate | default('') }}"></label>
-        <label>Create + post from (₹) <input type="number" name="post_rate" min="1" max="1000000" value="{{ profile.post_rate or '' }}"></label>
-        <label>Available from <input required type="date" name="available_from" value="{{ profile.available_from | default('') }}"></label>
-        <label>Available until <input required type="date" name="available_until" value="{{ profile.available_until | default('') }}"></label>
-      </div>
-      <fieldset class="portfolio-fields">
-        <legend>Work samples</legend>
-        <p>Add up to five public HTTPS links to work you have permission to share.</p>
-        {% set samples = profile.portfolio | default([]) %}
-        {% for index in range(5) %}
-          <label>Work sample {{ index + 1 }}<input type="url" name="portfolio" maxlength="1024" value="{{ samples[index] if samples[index] is defined and not samples[index].startswith('/') else '' }}"></label>
-        {% endfor %}
+      <p class="setup-progress" hidden aria-live="polite"></p>
+      <nav class="setup-index" aria-label="Profile sections"><a href="#about">About you</a><a href="#rates">Rates & dates</a><a href="#work">Portfolio</a></nav>
+      <fieldset class="setup-section" id="about">
+        <legend>About you</legend>
+        <div class="profile-fields">
+          <label>Display name <input required name="display_name" minlength="2" maxlength="80" autocomplete="name" value="{{ profile.display_name | default('') }}" placeholder="e.g. Riya Sharma"></label>
+          <label>Locality <select name="locality" aria-label="Locality">{% for locality in localities %}
+            <option{% if profile.locality == locality %} selected{% endif %}>{{ locality }}</option>
+          {% endfor %}</select></label>
+          <label>Content specialties <input required name="niches" maxlength="200" value="{{ profile.niches | default('') }}" placeholder="e.g. Food reels, product demos"></label>
+          <label>Languages <input required name="languages" maxlength="100" value="{{ profile.languages | default('') }}" placeholder="e.g. Hindi, English"></label>
+          <label>How far can you travel? (km) <input required type="number" name="travel_km" min="1" max="50" value="{{ profile.travel_km | default(10) }}"></label>
+        </div>
       </fieldset>
-      <label class="publish"><input type="checkbox" name="published" value="true"{% if profile.published %} checked{% endif %}> Show my profile in creator search</label>
-      <button class="action">Save profile</button>
+      <fieldset class="setup-section" id="rates">
+        <legend>Rates and availability</legend>
+        <div class="profile-fields">
+          <label>Create only from (₹) <input required type="number" name="video_rate" min="1" max="1000000" value="{{ profile.video_rate | default('') }}" placeholder="2,500"><small>Make and deliver the content.</small></label>
+          <label>Create + post from (₹) <input type="number" name="post_rate" min="1" max="1000000" value="{{ profile.post_rate or '' }}" placeholder="Optional"><small>Also post it to your own channel.</small></label>
+          <label>Available from <input required type="date" name="available_from" value="{{ profile.available_from | default('') }}"></label>
+          <label>Available until <input required type="date" name="available_until" value="{{ profile.available_until | default('') }}"></label>
+        </div>
+      </fieldset>
+      <fieldset class="setup-section" id="work">
+        <legend>Portfolio <small>Optional</small></legend>
+        <p>Link to work you can share publicly. Add up to five examples.</p>
+        {% set samples = profile.portfolio | default([]) %}
+        <div class="profile-fields">
+          <label>Work sample 1<input type="url" name="portfolio" maxlength="1024" placeholder="https://…" value="{{ samples[0] if samples[0] is defined and not samples[0].startswith('/') else '' }}"></label>
+          <label>Profile photo link<input type="url" name="avatar_url" maxlength="1024" placeholder="https://…" value="{{ '' if profile.is_demo and profile.avatar_url and profile.avatar_url.startswith('/') else ((profile.avatar_url | default('')) or '') }}"></label>
+        </div>
+        <details{% if samples|length > 1 and not profile.is_demo %} open{% endif %}>
+          <summary>Add more work samples</summary>
+          <div class="profile-fields">{% for index in range(1, 5) %}
+            <label>Work sample {{ index + 1 }}<input type="url" name="portfolio" maxlength="1024" placeholder="https://…" value="{{ samples[index] if samples[index] is defined and not samples[index].startswith('/') else '' }}"></label>
+          {% endfor %}</div>
+        </details>
+      </fieldset>
+      <div class="setup-navigation" hidden>
+        <button type="button" class="secondary" data-setup-back>Back</button>
+        <button type="button" class="action" data-setup-next>Continue <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="setup-actions">
+        <button class="action" name="published" value="true">{{ 'Save changes' if profile.published else 'Publish profile' }} <span aria-hidden="true">→</span></button>
+        <button class="secondary" name="published" value="false">{{ 'Make profile private' if profile.published else 'Save privately' }}</button>
+        {% if profile.published %}<a class="setup-offers" href="/offers">View offers</a>{% endif %}
+      </div>
     </form>
   </main>
 {% set creator_section = "profile" %}{% include "creator-mobile-nav.html" %}

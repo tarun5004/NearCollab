@@ -64,7 +64,7 @@ class DiscoveryTests(unittest.TestCase):
         self.sign_in("creator")
         saved = self.profile()
         self.assertEqual(saved.status_code, 200)
-        self.assertIn("Profile saved", saved.text)
+        self.assertIn("Profile published", saved.text)
         response = self.discover(shoot_date=(date.today() + timedelta(days=1)).isoformat())
         self.assertEqual(response.status_code, 200)
         self.assertIn(f"<h2>{self.identifier}</h2>", response.text)

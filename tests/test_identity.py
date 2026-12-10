@@ -88,3 +88,18 @@ class SignInTests(unittest.TestCase):
         self.assertIn("Code delivery is unavailable", self.post("/sign-in", email=self.email).text)
         self.send_code.side_effect = None
         self.assertEqual(self.post("/sign-in", email=self.email).status_code, 303)
+
+    def test_campaign_intent_survives_email_verification_and_role_selection(self):
+        target = "/campaigns/new?creator=9bb6bf90-f257-4ef2-941c-4517397272f9&budget=3000"
+        self.client.get("/sign-in", params={"next": target})
+        code = self.start_sign_in()
+        self.assertEqual(self.post("/sign-in/verify", code=code).headers["location"], "/sign-in/role")
+        self.assertEqual(self.post("/sign-in/role", role="business").headers["location"], target)
+        self.assertNotIn("nearcollab_continue", self.client.cookies)
+
+    def test_new_creator_lands_on_setup_and_external_continuation_is_ignored(self):
+        self.client.get("/sign-in", params={"next": "//outside.example/redirect"})
+        self.assertNotIn("nearcollab_continue", self.client.cookies)
+        code = self.start_sign_in()
+        self.post("/sign-in/verify", code=code)
+        self.assertEqual(self.post("/sign-in/role", role="creator").headers["location"], "/creator/profile")

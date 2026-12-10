@@ -1,9 +1,11 @@
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from app.features.creators.application import get_profile
 from app.features.identity import application as identity
 from app.features.identity.domain import SESSION_SECONDS, SignInError
 from app.settings import WEB_DIR
@@ -13,6 +15,8 @@ router = APIRouter()
 templates = Jinja2Templates(directory=WEB_DIR / "templates")
 SESSION = "nearcollab_session"
 CHALLENGE = "nearcollab_otp"
+CONTINUE = "nearcollab_continue"
+CONTINUE_ROLES = {"/creator/profile": "creator", "/campaigns/new": "business"}
 CSRF = [Depends(require_csrf)]
 
 
@@ -24,16 +28,50 @@ def redirect(path: str):
     return RedirectResponse(path, status_code=303, headers={"Cache-Control": "no-store"})
 
 
+
+def continuation(request: Request) -> str:
+    target = request.query_params.get("next", request.cookies.get(CONTINUE, ""))
+    if not target.startswith("/") or target.startswith("//") or len(target) > 600:
+        return ""
+    if any(ord(char) < 32 or char == "\\" for char in target):
+        return ""
+    parts = urlsplit(target)
+    return target if parts.path in CONTINUE_ROLES and not parts.fragment else ""
+
+
+def continue_after_sign_in(request: Request, role: str, *, new_account: bool = False):
+    target = continuation(request)
+    needed_role = CONTINUE_ROLES[urlsplit(target).path] if target else ""
+    if role == needed_role:
+        destination = target
+    elif needed_role:
+        destination = f"/account?requires={needed_role}"
+    elif new_account and role == "creator":
+        destination = "/creator/profile"
+    else:
+        destination = "/account"
+    response = redirect(destination)
+    response.delete_cookie(CONTINUE)
+    return response
+
+
 def screen(request: Request, step: str, status_code: int = 200, **context):
     token = csrf_token(request)
     response = templates.TemplateResponse(
         request,
         "sign-in.html",
-        {"step": step, "csrf": token, "preview": identity.preview_enabled(), **context},
+        {"step": step, "csrf": token, "preview": identity.preview_enabled(),
+         "intent_role": CONTINUE_ROLES.get(urlsplit(continuation(request)).path), **context},
         status_code=status_code,
         headers={"Cache-Control": "no-store"},
     )
     set_cookie(response, CSRF_COOKIE, token, 3600)
+    if "next" in request.query_params:
+        target = continuation(request)
+        if target:
+            set_cookie(response, CONTINUE, target, 1800)
+        else:
+            response.delete_cookie(CONTINUE)
     return response
 
 
@@ -41,7 +79,12 @@ def screen(request: Request, step: str, status_code: int = 200, **context):
 def sign_in(request: Request):
     user = viewer(request)
     if user:
-        return redirect("/account" if user["role"] else "/sign-in/role")
+        if user["role"]:
+            return continue_after_sign_in(request, user["role"])
+        response = redirect("/sign-in/role")
+        if target := continuation(request):
+            set_cookie(response, CONTINUE, target, 1800)
+        return response
     return screen(request, "email")
 
 
@@ -83,7 +126,7 @@ def check_code(request: Request, code: Annotated[str, Form(max_length=6)]):
         verified = identity.verify_code(challenge, code)
         if verified:
             token, user = verified
-            response = redirect("/account" if user["role"] else "/sign-in/role")
+            response = continue_after_sign_in(request, user["role"]) if user["role"] else redirect("/sign-in/role")
             set_cookie(response, SESSION, token, SESSION_SECONDS)
             response.delete_cookie(CHALLENGE)
             return response
@@ -123,7 +166,7 @@ def select_role(request: Request, role: Annotated[str, Form()]):
         identity.choose_role(user["id"], role)
     except SignInError as error:
         return screen(request, "role", 400, error=str(error))
-    return redirect("/account")
+    return continue_after_sign_in(request, role, new_account=True)
 
 
 @router.get("/account")
@@ -131,7 +174,8 @@ def account(request: Request):
     user = viewer(request)
     if user is None or user["role"] is None:
         return redirect("/sign-in")
-    return screen(request, "account", user=user)
+    profile = get_profile(user["id"]) if user["role"] == "creator" else None
+    return screen(request, "account", user=user, profile=profile)
 
 
 @router.get("/sign-out")
@@ -147,6 +191,7 @@ def sign_out(request: Request):
     response = redirect("/")
     response.delete_cookie(SESSION)
     response.delete_cookie(CSRF_COOKIE)
+    response.delete_cookie(CONTINUE)
     return response
 
 
@@ -154,7 +199,7 @@ def sign_out(request: Request):
 def enter_demo(request: Request, role: Annotated[str, Form()]):
     if not (token := identity.preview_session(role)):
         raise HTTPException(404, "Demo account unavailable.")
-    response = redirect("/account")
+    response = continue_after_sign_in(request, role)
     set_cookie(response, SESSION, token, SESSION_SECONDS)
     response.delete_cookie(CHALLENGE)
     return response

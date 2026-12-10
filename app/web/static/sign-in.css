@@ -97,3 +97,47 @@
 .install-action { background: #fff; cursor: pointer; width: 100%; }
 .sign-out-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sign-out-actions .sign-in-action, .sign-out-actions .secondary { margin: 0; }
+
+.auth-description { margin: 9px 0 15px; color: var(--muted); }
+.auth-field-label { display: block; margin-bottom: 6px; font-size: .875rem; font-weight: 750; }
+.email-input input {
+  min-height: 49px;
+  border-color: var(--field-border);
+  background: var(--field);
+}
+.email-input span { top: 12px; }
+.sign-in-action { min-height: 48px; }
+.role-option { min-height: 64px; padding: 10px; }
+.role-option .role-hint { color: #235e3a; font-weight: 750; margin-top: 4px; }
+.account-page { padding-top: clamp(16px, 6vh, 62px); }
+.account-page .sign-in-card { width: min(100%, 560px); }
+.account-page .wordmark, .account-page h1 { padding-left: 0; margin-left: 0; }
+.account-identity { color: var(--muted); font-size: .86rem; }
+.account-next { margin-top: 18px; padding: 16px; border-radius: 16px; background: #ecf4e4; }
+.account-next h2 { margin-bottom: 5px; font-size: 1.28rem; line-height: 1.25; }
+.account-next .sign-in-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  text-decoration: none;
+}
+.account-inline { display: inline-block; font-weight: 750; margin-top: 12px; padding: 5px 0; }
+.account-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block: 14px; }
+.account-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 47px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 8px 10px;
+  font-size: .9rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.account-links a:hover { background: var(--surface-hover); }
+.account-more { padding-top: 6px; border-top: 1px solid var(--line); }
+.account-more summary { cursor: pointer; font-weight: 750; padding-block: 9px; }
+.account-more a { display: block; padding: 8px 0; }

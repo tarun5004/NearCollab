@@ -11,7 +11,7 @@
   {% if step == "account" %}<script src="/static/pwa.js" defer></script>{% endif %}
   {% if step == "otp" %}<script src="/static/sign-in.js" defer></script>{% endif %}
 </head>
-<body class="sign-in-page">
+<body class="sign-in-page{% if step == 'account' %} account-page{% endif %}">
   <main class="sign-in-card" aria-labelledby="step-title">
     <a class="wordmark" href="/">NearCollab</a>
     {% if step in ("email", "otp") %}
@@ -20,9 +20,10 @@
     <h1 id="step-title">{{ heading }}</h1>
     {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
     {% if step == "email" %}
+      <p class="auth-description">{% if intent_role == 'creator' %}Sign in or create an account to set up your creator profile.{% elif intent_role == 'business' %}Sign in or create a business account to continue your campaign.{% else %}Use your email to sign in or create an account.{% endif %} We’ll send you a six-digit code.</p>
       <form action="/sign-in" method="post">
         <input type="hidden" name="csrf" value="{{ csrf }}">
-        <label class="visually-hidden" for="email">Email address</label>
+        <label class="auth-field-label" for="email">Email address</label>
         <div class="email-input">
           <span aria-hidden="true">✉</span>
           <input type="email" id="email" name="email" value="{{ email | default('') }}" maxlength="254" autocomplete="email" required placeholder="owner@example.com">
@@ -53,32 +54,61 @@
         <button class="resend" data-wait="{{ [0, pending.retry_after] | max }}">Resend code</button>
       </form>
     {% elif step == "role" %}
-      <p>Choose the option that fits you.</p>
+      <p>Choose what you want to do with NearCollab.</p>
       <form action="/sign-in/role" method="post" class="role-form">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <button class="role-option" name="role" value="business">
           <span class="role-icon" aria-hidden="true">▤</span>
-          <span><strong>Business / Shop</strong><small>Book creators for your store, product, or offer</small></span>
+          <span><strong>Business / Shop</strong><small>Hire creators for your shop or brand</small>{% if intent_role == "business" %}<small class="role-hint">Continue your campaign</small>{% endif %}</span>
           <span aria-hidden="true">›</span>
         </button>
         <button class="role-option" name="role" value="creator">
           <span class="role-icon" aria-hidden="true">◎</span>
-          <span><strong>Creator</strong><small>Show your work and get booked by nearby shops</small></span>
+          <span><strong>Creator</strong><small>Share your portfolio as a creator or influencer</small>{% if intent_role == "creator" %}<small class="role-hint">Continue to your creator profile</small>{% endif %}</span>
           <span aria-hidden="true">›</span>
         </button>
       </form>
     {% elif step == "account" %}
-      <p>{{ user.email }}</p>
-      <p>{{ 'Business / Shop' if user.role == 'business' else 'Creator' }}</p>
-      {% if user.role == 'creator' %}<p><a href="/offers">Offers</a></p><p><a href="/creator/profile">Complete your onboarding</a></p>
-      {% else %}<p><a href="/discover">Find creators</a></p><p><a href="/campaigns">My campaigns</a></p><p><a href="/saved-creators">Saved creators</a></p>{% endif %}
-      <p><a href="/bookings">Bookings</a></p>
-      <p><a href="/notifications">Notifications</a></p>
-      <p><a href="/account/settings">Account settings</a></p>
-      <p><a href="/account/tour">Replay tour</a></p>
-      <p><button type="button" class="secondary install-action" data-install>Install app</button></p>
-      <p data-install-status role="status"></p>
-      <a class="secondary" href="/sign-out">Sign out</a>
+      <p class="account-identity">{{ user.email }} · {{ 'Business / Shop' if user.role == 'business' else 'Creator' }}</p>
+      {% if request.query_params.get('requires') in ('business', 'creator') %}
+        <p class="form-error" role="alert">This action requires a {{ request.query_params.get('requires') }} account. Sign out to use a different account.</p>
+      {% endif %}
+      <section class="account-next" aria-label="Next step">
+        {% if user.role == 'creator' %}
+          {% if not profile or not profile.published %}
+            <h2>Get found by nearby shops</h2>
+            <p>Add your work, rates and availability, then publish your profile.</p>
+            <a class="sign-in-action" href="/creator/profile">Complete your onboarding <span aria-hidden="true">→</span></a>
+            <a class="account-inline" href="/offers">View offers</a>
+          {% else %}
+            <h2>Your profile is live</h2>
+            <p>Businesses can find your profile in search. Check offers or update your availability.</p>
+            <a class="sign-in-action" href="/offers">View offers <span aria-hidden="true">→</span></a>
+            <a class="account-inline" href="/creator/profile">Edit creator profile</a>
+          {% endif %}
+        {% else %}
+          <h2>Book a creator for your business</h2>
+          <p>Start with a shoot date and budget, or browse creator portfolios first.</p>
+          <a class="sign-in-action" href="/campaigns/new">Create a campaign <span aria-hidden="true">→</span></a>
+          <a class="account-inline" href="/discover">Find creators</a>
+        {% endif %}
+      </section>
+      <nav class="account-links" aria-label="Your workspace">
+        {% if user.role == 'business' %}
+        <a href="/campaigns">My campaigns <span aria-hidden="true">›</span></a>
+        <a href="/saved-creators">Saved creators <span aria-hidden="true">›</span></a>
+        {% endif %}
+        <a href="/bookings">Bookings <span aria-hidden="true">›</span></a>
+        <a href="/notifications">Notifications <span aria-hidden="true">›</span></a>
+      </nav>
+      <details class="account-more">
+        <summary>Settings and help</summary>
+        <a href="/account/settings">Account settings</a>
+        <a href="/account/tour">Replay tour</a>
+        <button type="button" class="secondary install-action" data-install>Install app</button>
+        <p data-install-status role="status"></p>
+        <a href="/sign-out">Sign out</a>
+      </details>
     {% else %}
       <p>You’ll be signed out of NearCollab on this device.</p>
       <form action="/sign-out" method="post" class="sign-out-actions">

@@ -1,3 +1,11 @@
+@font-face {
+  font-family: Manrope;
+  src: url("/static/fonts/manrope-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   --cream: #faf9f4;
@@ -5,8 +13,12 @@
   --lime: #d9f464;
   --ink: #20392f;
   --muted: #495c52;
-  --line: #d9ded4;
-  font-family: Inter, system-ui, sans-serif;
+  --line: #dce3d7;
+  --field: #fcfdf9;
+  --field-border: #bdc9bc;
+  --focus: #28784f;
+  --surface-hover: #f0f7e8;
+  font-family: Manrope, system-ui, sans-serif;
   color: var(--ink);
   background: var(--cream);
 }
@@ -14,8 +26,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 body, figure, h1, h2, p, dl, dd { margin: 0; }
 a { color: var(--forest); }
-button, select { font: inherit; }
-:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; }
+button, select, input, textarea { font: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .container { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
 
 .site-header { border-bottom: 1px solid var(--line); }
@@ -127,14 +139,19 @@ h1 {
   margin: 23px 0 29px;
   list-style: none;
 }
-.categories li {
+.categories button {
+  min-height: 44px;
   padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #fff;
+  color: var(--forest);
+  cursor: pointer;
   font-size: .9rem;
-  font-weight: 600;
+  font-weight: 700;
 }
+.categories button:hover { background: var(--surface-hover); }
+.hero-copy .secondary { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .how, .creators { padding: 22px; border-radius: 16px; background: #f0f2e9; }
 .how { display: flex; align-items: center; gap: clamp(20px, 4vw, 50px); }
 .how h2 { flex-shrink: 0; }
@@ -240,4 +257,22 @@ h1 {
   }
   .creator-mobile-nav span { font-size: 1.25rem; line-height: 1; }
   .creator-mobile-nav [aria-current] { background: #eaf8ba; }
+}
+
+.search button, .action, .secondary, .sign-in-action, .role-option {
+  touch-action: manipulation;
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+.search button:active, .action:active, .secondary:active, .sign-in-action:active {
+  transform: translateY(1px);
+}
+.search button, .action, .sign-in-action { box-shadow: 0 2px 0 #a9c63b; }
+.search button span, .secondary span { margin-left: 5px; }
+.locality select {
+  background-color: var(--field);
+  border-color: var(--field-border);
+}
+.locality select:focus { background-color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .search button, .action, .secondary, .sign-in-action, .role-option { transition: none; }
 }

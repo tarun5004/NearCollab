@@ -32,7 +32,7 @@ class FoundationTests(unittest.TestCase):
         self.assertIn('action="/discover"', response["body"])
         self.assertIn("Demo data", response["body"])
 
-        for asset in ("landing.css", "creator.webp", "shop.webp"):
+        for asset in ("landing.css", "creator.webp", "shop.webp", "fonts/manrope-latin.woff2"):
             with self.subTest(asset=asset):
                 path = f"/static/{asset}"
                 self.assertIn(path, response["body"])

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Find nearby creators for your shop, products, and promotions.">
+  <link rel="preload" href="/static/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="manifest" href="/static/manifest.webmanifest">
   <script src="/static/pwa.js" defer></script>
   <title>{{ app_name }} · Book a creator near your shop</title>
@@ -31,8 +32,8 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title">Book a creator near your shop</h1>
-        <p class="intro">Watch their work, share a brief, and book at an agreed price.</p>
-        <form action="/discover" method="get" class="search">
+        <p class="intro">Find local influencers for your shop, launch or brand campaign. See their work, then agree on the brief and price.</p>
+        <form action="/discover" method="get" class="search" id="landing-search">
           <div class="locality">
             <label for="locality">Shoot locality</label>
             <select id="locality" name="locality">
@@ -43,7 +44,7 @@
           </div>
           <button type="submit">Find creators</button>
         </form>
-        <a class="secondary" href="#for-creators">For creators</a>
+        <a class="secondary" href="/sign-in?next=/creator/profile">Join as a creator <span aria-hidden="true">→</span></a>
         <p class="agreement">Agree on the scope, shoot date, and price before the shoot.</p>
       </div>
 
@@ -64,8 +65,11 @@
     </section>
 
     <ul class="categories" aria-label="Shoot categories">
-      <li>Reels &amp; short video</li><li>Product shoot</li><li>Food &amp; café</li>
-      <li>Store launch</li><li>Offers &amp; promotions</li>
+      <li><button form="landing-search" name="q" value="reels">Reels &amp; short video</button></li>
+      <li><button form="landing-search" name="q" value="product">Product shoot</button></li>
+      <li><button form="landing-search" name="q" value="food OR café">Food &amp; café</button></li>
+      <li><button form="landing-search" name="q" value="store launch">Store launch</button></li>
+      <li><button form="landing-search" name="q" value="offers OR promotions">Offers &amp; promotions</button></li>
     </ul>
 
     <section class="how" aria-labelledby="how-title">
@@ -79,7 +83,7 @@
 
     <section class="creators" id="for-creators" aria-labelledby="creators-title" tabindex="-1">
       <h2 id="creators-title">For creators</h2>
-      <p>Show your work and get booked by nearby shops. <a href="/sign-in">Sign in to set up your creator profile.</a></p>
+      <p>Show your work and get booked by nearby shops. <a href="/sign-in?next=/creator/profile">Set up your creator profile</a>.</p>
     </section>
   </main>
 </body>
