@@ -74,6 +74,18 @@ Resources:
             ApiId: !Ref FoundationApi
             Path: /sign-in/{step}
             Method: ANY
+        Discover:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /discover
+            Method: GET
+        CreatorProfile:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /creator/profile
+            Method: ANY
         Account:
           Type: HttpApi
           Properties:

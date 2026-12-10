@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Creator profile · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/discovery.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="wordmark">NearCollab</a>
+      <nav class="discovery-nav" aria-label="Creator navigation">
+        <a href="/creator/profile" aria-current="page">Profile</a>
+        <a href="/account">Account</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container discovery profile-layout">
+    <form method="post" class="profile-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <h1>{{ 'Edit creator profile' if profile else 'Complete your onboarding' }}</h1>
+      {% if request.query_params.get('saved') == '1' %}<p role="status">Profile saved.</p>{% endif %}
+      {% if error %}<p role="alert" class="form-error">{{ error }}</p>{% endif %}
+      <div class="profile-fields">
+        <label>Display name <input required name="display_name" minlength="2" maxlength="80" value="{{ profile.display_name | default('') }}"></label>
+        <label>Locality <select name="locality" aria-label="Locality">{% for locality in localities %}
+          <option{% if profile.locality == locality %} selected{% endif %}>{{ locality }}</option>
+        {% endfor %}</select></label>
+        <label>Travel radius (km) <input required type="number" name="travel_km" min="1" max="50" value="{{ profile.travel_km | default(10) }}"></label>
+        <label>Work categories <input required name="niches" maxlength="200" value="{{ profile.niches | default('') }}" placeholder="Electronics, product demos"></label>
+        <label>Languages <input required name="languages" maxlength="100" value="{{ profile.languages | default('') }}"></label>
+        <label>Create only from (₹) <input required type="number" name="video_rate" min="1" max="1000000" value="{{ profile.video_rate | default('') }}"></label>
+        <label>Create + post from (₹) <input type="number" name="post_rate" min="1" max="1000000" value="{{ profile.post_rate or '' }}"></label>
+        <label>Available from <input required type="date" name="available_from" value="{{ profile.available_from | default('') }}"></label>
+        <label>Available until <input required type="date" name="available_until" value="{{ profile.available_until | default('') }}"></label>
+      </div>
+      <fieldset class="portfolio-fields">
+        <legend>Work samples</legend>
+        <p>Add up to five public HTTPS links to work you have permission to share.</p>
+        {% set samples = profile.portfolio | default([]) %}
+        {% for index in range(5) %}
+          <label>Work sample {{ index + 1 }}<input type="url" name="portfolio" maxlength="1024" value="{{ samples[index] | default('') }}"></label>
+        {% endfor %}
+      </fieldset>
+      <label class="publish"><input type="checkbox" name="published" value="true"{% if profile.published %} checked{% endif %}> Show my profile in creator search</label>
+      <button class="action">Save profile</button>
+    </form>
+  </main>
+</body>
+</html>

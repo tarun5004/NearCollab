@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find creators · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/discovery.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="wordmark">NearCollab</a>
+      <nav class="discovery-nav" aria-label="Main navigation">
+        <a href="/discover" aria-current="page">Find creators</a>
+        <a href="/account">Account</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container discovery">
+    <form method="get" action="/discover" class="discovery-filters">
+      <label class="search-term">Search creators
+        <input name="q" type="search" maxlength="100" value="{{ filters.q }}" placeholder="Product demo">
+      </label>
+      <label>Shoot locality
+        <select name="locality" aria-label="Shoot locality">{% for locality in localities %}
+          <option{% if filters.locality == locality %} selected{% endif %}>{{ locality }}</option>
+        {% endfor %}</select>
+      </label>
+      <label>Radius
+        <select name="radius" aria-label="Radius">{% for radius in radius_options %}
+          <option value="{{ radius }}"{% if filters.radius == radius %} selected{% endif %}>{{ radius }} km</option>
+        {% endfor %}</select>
+      </label>
+      <label>Budget
+        <select name="budget" aria-label="Budget"><option value="">Any budget</option>{% for budget in budget_options %}
+          <option value="{{ budget }}"{% if filters.budget == budget %} selected{% endif %}>₹{{ "{:,}".format(budget) }}</option>
+        {% endfor %}</select>
+      </label>
+      <label>Format
+        <select name="format" aria-label="Format">
+          <option value="either"{% if filters.format == "either" %} selected{% endif %}>Any format</option>
+          <option value="create"{% if filters.format == "create" %} selected{% endif %}>Create only</option>
+          <option value="post"{% if filters.format == "post" %} selected{% endif %}>Create + post</option>
+        </select>
+      </label>
+      <label>Shoot date
+        <input name="shoot_date" type="date" value="{{ filters.shoot_date or '' }}">
+      </label>
+      <button class="action search-action">Search</button>
+    </form>
+    <h1>Matching creators</h1>
+    <p class="filter-summary">{{ filters.locality }} · within {{ filters.radius }} km{% if filters.budget %} · ₹{{ "{:,}".format(filters.budget) }}{% endif %}</p>
+    {% if error %}
+      <section class="empty-match"><p role="alert">{{ error }}</p><a href="/discover">Start a new search</a></section>
+    {% elif not matches %}
+      <section class="empty-match">
+        <h2>No matches yet</h2>
+        <p>No creators{% if filters.q %} found for “{{ filters.q }}”{% else %} match these filters{% endif %} within {{ filters.radius }} km.</p>
+        {% if expand_url %}<a class="action" href="{{ expand_url }}">Expand radius to {{ expanded }} km</a>{% endif %}
+      </section>
+    {% endif %}
+    {% for creator in matches %}
+      <article class="creator-match">
+        <div>
+          <div class="creator-summary">
+            <div class="avatar" aria-hidden="true">{{ creator.display_name[:1] }}</div>
+            <div>
+              <h2>{{ creator.display_name }}</h2>
+              <ul class="match-details">
+                <li>Create only from ₹{{ "{:,}".format(creator.video_rate) }}</li>
+                {% if creator.post_rate %}<li>Create + post from ₹{{ "{:,}".format(creator.post_rate) }}</li>{% endif %}
+                <li>{{ creator.niches }}</li><li>{{ creator.languages }}</li>
+              </ul>
+              <p>{{ creator.locality }} · {% if creator.km == 0 %}under 1 km{% else %}about {{ creator.km }} km{% endif %}</p>
+              <p>Available {{ creator.available_from.strftime('%d %b') }} – {{ creator.available_until.strftime('%d %b') }}</p>
+            </div>
+          </div>
+          <h3>Portfolio</h3>
+          {% if creator.portfolio %}
+            <div class="work-samples">{% for url in creator.portfolio %}
+              {% if url.split('?')[0].lower().endswith(('.mp4', '.webm')) %}
+              <video controls preload="none" aria-label="Portfolio sample {{ loop.index }}" src="{{ url }}"></video>
+              {% else %}
+              <a href="{{ url }}" target="_blank" rel="noopener noreferrer">View work sample {{ loop.index }} ↗</a>
+              {% endif %}
+            {% endfor %}</div>
+          {% else %}<p>No work samples shared yet.</p>{% endif %}
+        </div>
+        <aside class="match-reasons">
+          <p><strong>Why this match:</strong> Within your shoot radius and the creator’s travel range{% if filters.shoot_date %}, available on your shoot date{% endif %}{% if filters.budget %}, within budget{% endif %}{% if filters.q %}, matches your search{% endif %}.</p>
+          <p><strong>Audience city:</strong> Unknown</p>
+        </aside>
+      </article>
+    {% endfor %}
+    {% if next_url %}<a class="action more-results" href="{{ next_url }}">Next results</a>{% endif %}
+  </main>
+</body>
+</html>

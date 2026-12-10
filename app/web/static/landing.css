@@ -65,7 +65,6 @@ h1 {
 }
 .search button { background: var(--lime); border: 1px solid transparent; cursor: pointer; }
 .search button:hover { background: #cbe950; }
-.preview { font-size: .9rem; line-height: 1.45; margin-top: 12px; }
 .secondary {
   display: grid;
   place-items: center;

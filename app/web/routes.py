@@ -1,12 +1,11 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
 
-from app.settings import APP_NAME, WEB_DIR
+from app.settings import APP_NAME
+from app.localities import DEFAULT_LOCALITY, LOCALITIES
+from app.web.views import templates
 
 router = APIRouter()
-templates = Jinja2Templates(directory=WEB_DIR / "templates")
-LOCALITIES = ("Noida", "Greater Noida", "Delhi", "Ghaziabad")
 
 
 @router.get("/health")
@@ -15,14 +14,13 @@ def health() -> dict[str, str]:
 
 
 @router.get("/", response_class=HTMLResponse)
-def landing(request: Request, locality: str = LOCALITIES[0]) -> HTMLResponse:
+def landing(request: Request, locality: str = DEFAULT_LOCALITY) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
         "landing.html",
         {
             "app_name": APP_NAME,
             "localities": LOCALITIES,
-            "selection": locality if locality in LOCALITIES else LOCALITIES[0],
-            "preview": locality in LOCALITIES and "locality" in request.query_params,
+            "selection": locality if locality in LOCALITIES else DEFAULT_LOCALITY,
         },
     )

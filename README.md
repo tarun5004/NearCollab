@@ -16,10 +16,10 @@ python -m uvicorn app.main:app --reload --port 3000
 Open http://127.0.0.1:3000/ for the landing page or run
 `curl -fsS http://127.0.0.1:3000/health` for the liveness check.
 The landing page and liveness check run independently of the database.
-The locality picker previews the selection. The booking card is demo data, with a generated creator photo and a storefront crop from the V2 board.
+The locality picker opens creator search for the selected shoot area. The booking card is demo data, with a generated creator photo and a storefront crop from the V2 board.
 Install `requirements-dev.txt` and run `python -m unittest discover -s tests`.
 Set `NEARCOLLAB_INTEGRATION_DATABASE_URL` to a disposable migrated database to
-include the PostgreSQL identity tests.
+include the PostgreSQL identity and Discovery tests.
 
 ## Initialize PostgreSQL/PostGIS
 
@@ -34,7 +34,7 @@ psql -X -v ON_ERROR_STOP=1 -c 'SELECT PostGIS_Full_Version();'
 ```
 
 The migration command applies pending numbered SQL files in one transaction.
-It enables PostGIS and creates the sign-in tables. Re-running it skips files
+It enables PostGIS and creates the identity and creator tables. Re-running it skips files
 already recorded in `schema_migrations`.
 
 ## Sign in locally
@@ -46,6 +46,18 @@ on by default. Set `SMTP_STARTTLS=0` only for a local mail catcher. For local
 HTTP development set `COOKIE_SECURE=0`. Open `/sign-in`, enter an email, and
 retrieve the six-digit code from your inbox or local mail catcher. First-time
 users choose Business / Shop or Creator.
+
+## Creator onboarding and Discovery
+
+Choose Creator at sign-in, open **Complete your onboarding**, and publish a
+profile with public locality, travel radius, categories, languages, rates and
+availability. Work samples use public HTTPS links. Direct MP4 and WebM links
+can play on the results page. Other links open the original work.
+
+The landing form opens **Find creators**. Search uses locality centers,
+PostGIS radius and creator travel eligibility. Filters include budget, posting
+format, and shoot date. Audience city is shown as Unknown while metric sources
+are pending.
 
 ## Build the Lambda package
 

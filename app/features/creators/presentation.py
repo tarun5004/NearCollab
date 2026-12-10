@@ -1,0 +1,107 @@
+from datetime import date
+from typing import Annotated
+from urllib.parse import urlencode
+
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
+from psycopg import OperationalError
+from pydantic import ValidationError
+
+from app.features.creators import application as creators
+from app.features.creators.domain import BUDGET_OPTIONS, RADIUS_OPTIONS, Profile, Search
+from app.features.identity.presentation import redirect, viewer
+from app.localities import DEFAULT_LOCALITY, LOCALITIES
+from app.web.security import CSRF_COOKIE, csrf_token, require_csrf, set_cookie
+from app.web.views import templates
+
+router = APIRouter()
+
+
+def search_url(filters: Search, **changes) -> str:
+    values = filters.model_dump(mode="json", exclude_none=True)
+    return f"/discover?{urlencode({**values, **changes})}"
+
+
+@router.get("/discover")
+def discover(request: Request, filters: Annotated[Search, Query()]):
+    if filters.locality not in LOCALITIES:
+        return redirect(search_url(filters, locality=DEFAULT_LOCALITY))
+    error = ""
+    matches, cursor = [], None
+    status = 200
+    try:
+        matches, cursor = creators.find_creators(filters, filters.after)
+    except OperationalError:
+        error, status = "Creator search is temporarily unavailable. Try again shortly.", 503
+    except ValueError as invalid_page:
+        error, status = str(invalid_page), 400
+    expanded = next((radius for radius in RADIUS_OPTIONS if radius > filters.radius), None)
+    return templates.TemplateResponse(
+        request, "discovery.html",
+        {
+            "filters": filters, "localities": LOCALITIES, "matches": matches, "error": error,
+            "radius_options": sorted({*RADIUS_OPTIONS, filters.radius}),
+            "budget_options": sorted({*BUDGET_OPTIONS, *([filters.budget] if filters.budget else [])}),
+            "next_url": search_url(filters, after=cursor) if cursor else None,
+            "expand_url": search_url(filters, radius=expanded) if expanded else None,
+            "expanded": expanded,
+        },
+        status_code=status,
+    )
+
+
+def profile_screen(request: Request, profile, error: str = "", status: int = 200):
+    token = csrf_token(request)
+    response = templates.TemplateResponse(
+        request, "creator-profile.html",
+        {"csrf": token, "profile": profile or {}, "localities": LOCALITIES, "error": error},
+        status_code=status, headers={"Cache-Control": "no-store"},
+    )
+    set_cookie(response, CSRF_COOKIE, token, 3600)
+    return response
+
+
+def require_creator(request: Request):
+    user = viewer(request)
+    if user and user["role"] != "creator":
+        raise HTTPException(403, "This page is for creator accounts.")
+    return user
+
+
+@router.get("/creator/profile")
+def edit_profile(request: Request, user=Depends(require_creator)):
+    if not user:
+        return redirect("/sign-in")
+    return profile_screen(request, creators.get_profile(user["id"]))
+
+
+@router.post("/creator/profile", dependencies=[Depends(require_csrf)])
+def save_profile(
+    request: Request,
+    display_name: Annotated[str, Form()],
+    locality: Annotated[str, Form()],
+    travel_km: Annotated[int, Form()],
+    niches: Annotated[str, Form()],
+    languages: Annotated[str, Form()],
+    video_rate: Annotated[int, Form()],
+    available_from: Annotated[date, Form()],
+    available_until: Annotated[date, Form()],
+    post_rate: Annotated[int | None, Form()] = None,
+    portfolio: Annotated[list[str] | None, Form()] = None,
+    published: Annotated[bool, Form()] = False,
+    user=Depends(require_creator),
+):
+    if not user:
+        return redirect("/sign-in")
+    submitted = {
+        "display_name": display_name, "locality": locality, "travel_km": travel_km,
+        "niches": niches, "languages": languages, "video_rate": video_rate, "post_rate": post_rate,
+        "available_from": available_from, "available_until": available_until,
+        "portfolio": [url.strip() for url in (portfolio or []) if url.strip()], "published": published,
+    }
+    try:
+        profile = Profile.model_validate(submitted)
+    except ValidationError as error:
+        message = error.errors(include_url=False, include_context=False, include_input=False)[0]["msg"]
+        return profile_screen(request, submitted, message.removeprefix("Value error, "), 400)
+    creators.update_profile(user["id"], profile)
+    return redirect("/creator/profile?saved=1")

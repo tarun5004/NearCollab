@@ -27,10 +27,11 @@ class FoundationTests(unittest.TestCase):
     def test_landing_and_assets(self):
         response = request("/", "locality=Greater+Noida")
         self.assertEqual(response["statusCode"], 200)
-        self.assertIn("Selected locality: Greater Noida.", response["body"])
+        self.assertIn("<option selected>Greater Noida</option>", response["body"])
+        self.assertIn('action="/discover"', response["body"])
         self.assertIn("Demo data", response["body"])
 
-        for asset in ("landing.css", "landing.js", "creator.webp", "shop.webp"):
+        for asset in ("landing.css", "creator.webp", "shop.webp"):
             with self.subTest(asset=asset):
                 path = f"/static/{asset}"
                 self.assertIn(path, response["body"])
@@ -39,7 +40,6 @@ class FoundationTests(unittest.TestCase):
     def test_unknown_locality_falls_back_to_noida(self):
         response = request("/", "locality=Unknown")
         self.assertIn("<option selected>Noida</option>", response["body"])
-        self.assertIn('id="locality-preview" class="preview" role="status" hidden', response["body"])
 
 
     def test_sign_in_screen_and_assets(self):

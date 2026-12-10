@@ -6,7 +6,6 @@
   <meta name="description" content="Find nearby creators for your shop, products, and promotions.">
   <title>{{ app_name }} · Book a creator near your shop</title>
   <link rel="stylesheet" href="{{ url_for('static', path='landing.css').path }}">
-  <script src="{{ url_for('static', path='landing.js').path }}" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -31,7 +30,7 @@
       <div class="hero-copy">
         <h1 id="hero-title">Book a creator near your shop</h1>
         <p class="intro">Watch their work, share a brief, and book at an agreed price.</p>
-        <form action="{{ url_for('landing').path }}#locality-preview" method="get" class="search">
+        <form action="/discover" method="get" class="search">
           <div class="locality">
             <label for="locality">Shoot locality</label>
             <select id="locality" name="locality">
@@ -42,9 +41,6 @@
           </div>
           <button type="submit">Find creators</button>
         </form>
-        <p id="locality-preview" class="preview" role="status"{% if not preview %} hidden{% endif %}>
-          {% if preview %}Selected locality: {{ selection }}. Creator search is coming soon.{% endif %}
-        </p>
         <a class="secondary" href="#for-creators">For creators</a>
         <p class="agreement">Agree on the scope, shoot date, and price before the shoot.</p>
       </div>
@@ -81,7 +77,7 @@
 
     <section class="creators" id="for-creators" aria-labelledby="creators-title" tabindex="-1">
       <h2 id="creators-title">For creators</h2>
-      <p>Show your work and get booked by nearby shops. Creator profiles are coming soon.</p>
+      <p>Show your work and get booked by nearby shops. <a href="/sign-in">Sign in to set up your creator profile.</a></p>
     </section>
   </main>
 </body>
