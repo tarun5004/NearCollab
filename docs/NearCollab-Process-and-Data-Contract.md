@@ -32,3 +32,5 @@ Draft baseline · 10 December 2026
 
 ## Implementation handoff
 Read PRD, then SSD, then this contract. Use these names and statuses in migrations, APIs and UI copy. Put any incompatible change into all affected files in the same revision. Unverified analytics, payment promises and new scope require explicit decisions in the contract. First implementation slice is registration → creator profile → indexed nearby search → campaign → targeted invite. Next slice is booking, media, checkout and notifications in test mode.
+
+A feed upload reservation has a `post` or `avatar` purpose. Only an existing creator profile can own an avatar. The active avatar is exposed with the public profile or privately to the owner when the profile is unpublished. Avatar uploads never appear in the community feed. With the video worker enabled, a feed video can be pending upload, processing, published or failed. A queued video is visible in the feed after verification and conversion succeed. Repeat publication requests safely return the same state.

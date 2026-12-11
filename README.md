@@ -147,3 +147,7 @@ the Foundation function artifact.
 Run the migrations before opening `/feed` from a signed-in creator or business workspace. Choose a photo or video through the browser's native picker, preview it, add a caption and post. The browser shares only the file selected through its picker. JPG, PNG, WebP, MP4 and MOV are accepted up to 25 MiB. Playback depends on the device's codec support.
 
 The local app stores feed media in the local database. The SAM stack uses a private S3 bucket. Set `FeedMediaOrigin` to the exact serving origin, including scheme and any custom port, when configuring a stack. The member feed and its media require sign-in.
+
+### Capacity testing and Azure staging
+
+The [capacity report](docs/Capacity-and-Azure.md) describes the measured load, resource use, Azure estimate and access checklist. Reproduce the benchmark on an isolated PostGIS database with `scripts/load-fixtures.sql` and `scripts/loadtest.py`. The Azure `worker` image includes FFmpeg. Build it with `docker build --target worker .`. Start `python -m app.features.feed.video_worker` as a separate container before enabling `FEED_VIDEO_WORKER=1` on the web service.
