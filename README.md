@@ -152,6 +152,8 @@ The local app stores feed media in the local database. The SAM stack uses a priv
 
 The [user experience research and redesign report](docs/User-Experience-Research.md) covers both marketplace roles, mobile usability and the proposed pilot tasks.
 
+The [marketplace interface refresh](docs/Marketplace-Interface-Refresh.md) maps the mobile design references to the new layout and explains how to run the two-role demo.
+
 ### Capacity testing and Azure staging
 
 For an initial low-traffic deployment, review the [student-budget Azure launch plan and routing diagram](docs/Azure-Student-Launch.md) before provisioning services. The earlier estimates describe sustained peak-traffic scenarios.
