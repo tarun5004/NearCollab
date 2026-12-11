@@ -1,4 +1,5 @@
 {% extends "public-base.html" %}
+{% from "role-art.html" import role_art %}
 {% set business = page == 'business' %}
 {% block title %}{{ 'Hire local creators' if business else 'Find paid creator work' }} · {{ app_name }}{% endblock %}
 {% block content %}
@@ -20,7 +21,7 @@
       {% endif %}
     </div>
     <figure class="role-example">
-      <img src="{{ '/static/business-owner.webp' if business else '/static/creator.webp' }}" alt="" width="1000" height="750" fetchpriority="high">
+      {{ role_art('business-owner' if business else 'creator', '(max-width: 760px) calc(100vw - 32px), 470px', true) }}
       <figcaption class="public-example role-example-card">
         {% if business %}<img class="public-example-avatar" src="/static/demo/riya.webp" width="52" height="52" alt="">{% endif %}
         <div>

@@ -1,4 +1,5 @@
 {% extends "public-base.html" %}
+{% from "role-art.html" import role_art %}
 {% block title %}{{ app_name }} · Local businesses and creators{% endblock %}
 {% block content %}
 <main class="container public-main">
@@ -9,7 +10,7 @@
 
   <section class="role-grid" aria-label="Choose how to use NearCollab">
     <a class="role-entry-card business-entry" href="{{ url_for('for_business').path }}{% if selection != 'Noida' %}?locality={{ selection | urlencode }}{% endif %}" aria-labelledby="buyer-title buyer-cta">
-      <img src="/static/business-owner.webp" alt="" width="1000" height="750" fetchpriority="high">
+      {{ role_art('business-owner', '(max-width: 760px) 55vw, 305px', true) }}
       <div class="role-entry-content">
         <p class="role-tag">For shops and brands</p>
         <h2 id="buyer-title">Hire a creator</h2>
@@ -18,7 +19,7 @@
       </div>
     </a>
     <a class="role-entry-card creator-entry" href="/for-creators" aria-labelledby="creator-title creator-cta">
-      <img src="/static/creator.webp" alt="" width="1200" height="900">
+      {{ role_art('creator', '(max-width: 760px) 55vw, 305px') }}
       <div class="role-entry-content">
         <p class="role-tag">For creators and influencers</p>
         <h2 id="creator-title">Get booked</h2>
@@ -41,7 +42,7 @@
       </ul>
     </div>
     <aside class="public-example home-example" aria-label="Example booking">
-      <img src="/static/shop.webp" alt="" width="207" height="112" loading="lazy">
+      <img src="/static/shop.webp" alt="" width="207" height="112" loading="lazy" decoding="async">
       <div>
         <span class="public-sample-label">Example booking · Demo data</span>
         <h2>TechPoint product reel</h2>

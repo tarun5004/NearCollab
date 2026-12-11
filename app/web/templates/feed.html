@@ -53,9 +53,9 @@
         </header>
         {% if post.caption %}<p class="feed-caption">{{ post.caption }}</p>{% endif %}
         {% if post.media_type.startswith('video/') %}
-          <video src="/feed/media/{{ post.id }}{% if loop.first %}#t=0.1{% endif %}" controls playsinline preload="{{ 'metadata' if loop.first else 'none' }}" aria-label="Video by {{ post.author }}"></video>
+          <video src="/feed/media/{{ post.id }}" controls playsinline preload="none" aria-label="Video by {{ post.author }}"></video>
         {% else %}
-          <img class="feed-photo" src="/feed/media/{{ post.id }}" loading="lazy" alt="Photo shared by {{ post.author }}">
+          <img class="feed-photo" src="/feed/media/{{ post.id }}" loading="lazy" decoding="async" alt="Photo shared by {{ post.author }}">
         {% endif %}
       </article>
     {% else %}

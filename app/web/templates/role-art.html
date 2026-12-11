@@ -1,0 +1,7 @@
+{% macro role_art(name, sizes, priority=false) %}
+  {% set width = 1000 if name == 'business-owner' else 1200 %}
+  <img src="/static/{{ name }}.webp"
+       srcset="/static/{{ name }}-400.webp 400w, /static/{{ name }}-800.webp 800w, /static/{{ name }}.webp {{ width }}w"
+       sizes="{{ sizes }}" alt="" width="{{ width }}" height="{{ width * 3 // 4 }}"
+       {% if priority %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+{% endmacro %}
