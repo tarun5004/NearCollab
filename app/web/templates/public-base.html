@@ -10,6 +10,7 @@
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', path='landing.css').path }}">
   <link rel="stylesheet" href="/static/public-entry.css">
+  <link rel="stylesheet" href="/static/marketplace.css">
 </head>
 <body>
   <header class="site-header">
@@ -21,6 +22,7 @@
       <a href="/for-creators"{% if page == 'creator' %} aria-current="page"{% endif %}>For creators</a>
       </nav>
       <div class="public-tools">
+      {% if preview_enabled %}<a class="demo-entry-link" href="/sign-in/demo">Try demo</a>{% endif %}
       <a class="public-sign-in" href="/sign-in">Sign in</a>
       <details class="public-menu">
         <summary>Menu</summary>

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/static/discovery.css">
   <link rel="stylesheet" href="/static/interior.css">
   <script src="/static/persona-filter.js" defer></script>
+  <link rel="stylesheet" href="/static/marketplace.css">
 </head>
 <body>
 <header class="site-header"><div class="container header-inner">
@@ -17,6 +18,22 @@
   <p class="interior-label">Sandbox · Fictional accounts</p>
   <h1>Choose a demo persona</h1>
   <p>Open a business and a creator in separate browser sessions to send and accept an invite.</p>
+  <section class="demo-pair" aria-labelledby="demo-pair-title">
+    <h2 id="demo-pair-title">Try a booking from both sides</h2>
+    <div>
+      {% for role, label, action in [('business', 'TechPoint', 'Open business demo'), ('creator', 'Riya Sharma', 'Open creator demo')] %}
+        {% set account = (personas | selectattr('name', 'equalto', label) | selectattr('role', 'equalto', role) | first | default(none)) %}
+        {% if account %}
+          <form action="/sign-in/demo" method="post">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="role" value="{{ role }}">
+            <strong>{{ label }}</strong>
+            <button class="action" name="persona" value="{{ account.slug }}">{{ action }}</button>
+          </form>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
   <nav class="persona-jump" aria-label="Demo roles">
     <a href="#business-personas">Business owners</a><a href="#creator-personas">Creators</a>
   </nav>

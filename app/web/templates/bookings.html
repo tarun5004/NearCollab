@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/static/bookings.css">
   <link rel="stylesheet" href="/static/interior.css">
   {% if tab == "messages" and chat_enabled %}<script defer src="/static/booking-chat.js"></script>{% endif %}
+  <link rel="stylesheet" href="/static/marketplace.css">
 </head>
 <body>
 {% macro money(paise) %}₹{{ "{:,.2f}".format(paise / 100).removesuffix('.00') }}{% endmacro %}

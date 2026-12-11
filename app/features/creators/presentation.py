@@ -61,7 +61,7 @@ def discover(request: Request, filters: Annotated[Search, Query()]):
             "next_url": search_url(filters, after=cursor) if cursor else None,
             "expand_url": search_url(filters, radius=expanded) if expanded else None,
             "expanded": expanded, "save_token": token, "saved": saved,
-            "return_query": request.url.query, "viewer_role": user["role"] if user else None,
+            "return_query": request.url.query, "viewer_role": user["role"] if user else None, "user": user,
         },
         status_code=status, headers={"Cache-Control": "private, no-store"},
     )

@@ -1,3 +1,4 @@
+{% from "interface-icons.html" import icon %}
 <!doctype html>
 <html lang="en-IN">
 <head>
@@ -10,6 +11,7 @@
   <link rel="manifest" href="/static/manifest.webmanifest">
   <script src="/static/pwa.js" defer></script>
   <link rel="stylesheet" href="/static/interior.css">
+  <link rel="stylesheet" href="/static/marketplace.css">
 </head>
 <body>
 {% set creator = user.role == 'creator' %}
@@ -28,7 +30,8 @@
     <p class="workspace-warning" role="alert">This action needs a {{ request.query_params.get('requires') }} account. <a href="/sign-out">Switch accounts</a>.</p>
   {% endif %}
   <section class="workspace-hero">
-    <div>
+    <div class="workspace-next-copy">
+      <p class="task-label">Next step</p>
       {% if creator and (not profile or not profile.published) %}
         <h2>Get found by nearby shops</h2>
         <p>Set your rates and availability, then publish your profile so businesses can invite you.</p>
@@ -58,25 +61,24 @@
         <a class="workspace-hero-link" href="/discover">Find creators</a>
       {% endif %}
     </div>
-    <img src="/static/creator.webp" alt="" width="1200" height="900">
+    <img class="workspace-next-image" src="{{ '/static/creator-400.webp' if creator else '/static/business-owner-400.webp' }}" alt="" width="400" height="300">
   </section>
 
   <nav class="workspace-quick" aria-label="Quick actions">
     {% if creator %}
-      <a href="/creator/profile">My profile</a>
-      <a href="/offers">Paid offers</a>
-      <a href="/bookings">Bookings &amp; payouts</a>
+      <a href="/creator/profile"><span class="workspace-quick-icon">{{ icon('person') }}</span><span>My profile</span></a>
+      <a href="/offers"><span class="workspace-quick-icon">{{ icon('brief') }}</span><span>Paid offers</span></a>
+      <a href="/bookings"><span class="workspace-quick-icon">{{ icon('booking') }}</span><span>Bookings &amp; payouts</span></a>
     {% else %}
-      <a href="/discover">Find creators</a>
-      <a href="/campaigns/new">New shoot brief</a>
-      <a href="/saved-creators">Saved creators</a>
+      <a href="/discover"><span class="workspace-quick-icon">{{ icon('search') }}</span><span>Find creators</span></a>
+      <a href="/campaigns/new"><span class="workspace-quick-icon">{{ icon('brief') }}</span><span>New shoot brief</span></a>
+      <a href="/saved-creators"><span class="workspace-quick-icon">{{ icon('save') }}</span><span>Saved creators</span></a>
     {% endif %}
   </nav>
 
   {% if business_details and business_details.owner_name %}
-  <section class="interior-panel business-persona" aria-labelledby="business-details-title">
-    <p class="interior-label">Demo business</p>
-    <h2 id="business-details-title">{{ business_details.business_name }}</h2>
+  <details class="interior-panel business-persona">
+    <summary>{{ business_details.business_name }} · Business profile</summary>
     <dl class="profile-data">
       <div><dt>Owner</dt><dd>{{ business_details.owner_name }}</dd></div>
       <div><dt>Business</dt><dd>{{ business_details.category }}</dd></div>
@@ -84,7 +86,7 @@
       <div><dt>Typical budget</dt><dd>₹{{ "{:,}".format(business_details.typical_budget) }}</dd></div>
     </dl>
     <p>{{ business_details.objective }}</p>
-  </section>
+  </details>
   {% endif %}
   <div class="workspace-grid">
     <section class="workspace-panel" aria-labelledby="activity-heading">

@@ -1,7 +1,8 @@
-<nav class="creator-mobile-nav" aria-label="Creator navigation">
-  <a href="/offers"{% if creator_section == 'offers' %} aria-current="page"{% endif %}><span aria-hidden="true">▤</span>Offers</a>
-  <a href="/feed"><span aria-hidden="true">▧</span>Feed</a>
-  <a href="/bookings"{% if creator_section == 'bookings' %} aria-current="page"{% endif %}><span aria-hidden="true">▦</span>Bookings</a>
-  <a href="/notifications"{% if creator_section == 'notifications' %} aria-current="page"{% endif %}><span aria-hidden="true">♢</span>Notifications</a>
-  <a href="/creator/profile"{% if creator_section == 'profile' %} aria-current="page"{% endif %}><span aria-hidden="true">◎</span>Profile</a>
+{% from "interface-icons.html" import icon %}
+<nav class="creator-mobile-nav workspace-mobile-nav" aria-label="Creator navigation">
+  <a href="/account">{{ icon('home') }}<span>Home</span></a>
+  <a href="/offers">{{ icon('brief') }}<span>Offers</span></a>
+  <a href="/feed">{{ icon('feed') }}<span>Feed</span></a>
+  <a href="/bookings">{{ icon('booking') }}<span>Bookings</span></a>
+  <a href="/creator/profile" aria-current="page">{{ icon('person') }}<span>Profile</span></a>
 </nav>

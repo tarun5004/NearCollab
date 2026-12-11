@@ -32,7 +32,7 @@ class FoundationTests(unittest.TestCase):
         self.assertIn('action="/discover"', response["body"])
         self.assertIn("Demo data", response["body"])
 
-        for asset in ("landing.css", "public-entry.css", "creator.webp", "business-owner.webp", "shop.webp", "fonts/manrope-latin.woff2"):
+        for asset in ("landing.css", "public-entry.css", "marketplace.css", "creator.webp", "fonts/manrope-latin.woff2"):
             with self.subTest(asset=asset):
                 path = f"/static/{asset}"
                 self.assertIn(path, response["body"])
@@ -78,11 +78,14 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(request("/static/fonts/fraunces-latin.woff2")["statusCode"], 200)
         with patch.dict("os.environ", {"DEMO_SIGN_IN": "0", "PAYMENTS_MODE": "sandbox"}):
             self.assertEqual(request("/sign-in/demo")["statusCode"], 404)
+            self.assertNotIn('class="demo-entry-link"', request("/")["body"])
+        with patch.dict("os.environ", {"DEMO_SIGN_IN": "1", "PAYMENTS_MODE": "sandbox"}):
+            self.assertIn('class="demo-entry-link" href="/sign-in/demo"', request("/")["body"])
 
 
     def test_responsive_public_images_and_conditional_asset_cache(self):
         home = request("/")["body"]
-        self.assertIn("/static/business-owner-400.webp 400w", home)
+        self.assertIn("/static/business-owner-400.webp 400w", request("/for-business")["body"])
         self.assertIn("/static/creator-800.webp 800w", home)
         image = request("/static/business-owner-400.webp")
         self.assertEqual(image["statusCode"], 200)

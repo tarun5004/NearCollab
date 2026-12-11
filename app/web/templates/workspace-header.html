@@ -3,16 +3,17 @@
     <a class="wordmark" href="/account">NearCollab</a>
     <nav class="workspace-desktop-nav" aria-label="Workspace navigation">
       <a href="/account"{% if workspace_section == 'home' %} aria-current="page"{% endif %}>Overview</a>
+      {% if user.role == 'business' %}<a href="/discover"{% if workspace_section == 'discover' %} aria-current="page"{% endif %}>Discover</a>{% endif %}
       <a href="{{ '/offers' if user.role == 'creator' else '/campaigns' }}"{% if workspace_section == 'activity' %} aria-current="page"{% endif %}>{{ 'Offers' if user.role == 'creator' else 'Campaigns' }}</a>
       <a href="/feed"{% if workspace_section == 'feed' %} aria-current="page"{% endif %}>Feed</a>
       <a href="/bookings"{% if workspace_section == 'bookings' %} aria-current="page"{% endif %}>Bookings</a>
       <a href="/notifications"{% if workspace_section == 'alerts' %} aria-current="page"{% endif %}>Notifications</a>
     </nav>
     <details class="workspace-menu">
-      <summary aria-label="Open account menu">{{ (name or user.email)[0] | upper }}</summary>
+      <summary aria-label="Open account menu">{{ (name or user.email.split("@")[0].removeprefix("preview-"))[0] | upper }}</summary>
       <nav aria-label="Account menu">
         {% if user.role == 'creator' %}<a href="/creator/profile">My profile</a>
-        {% else %}<a href="/discover">Find creators</a><a href="/saved-creators">Saved creators</a>{% endif %}
+        {% else %}<a href="/discover">Find creators</a><a href="/campaigns">Campaigns</a><a href="/saved-creators">Saved creators</a>{% endif %}
         <a href="/notifications">Alerts</a>
         <a href="/account/settings">Settings</a>
         <a href="/account/tour" data-guide-open>Page tour</a>

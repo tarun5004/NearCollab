@@ -6,10 +6,16 @@
   <title>Find creators · NearCollab</title>
   <link rel="stylesheet" href="/static/landing.css">
   <link rel="stylesheet" href="/static/discovery.css">
+  <link rel="stylesheet" href="/static/workspace.css">
   <script src="/static/portfolio-preview.js" defer></script>
   <link rel="stylesheet" href="/static/interior.css">
+  <link rel="stylesheet" href="/static/marketplace.css">
 </head>
 <body>
+  {% if user %}
+    {% set workspace_section = "discover" %}
+    {% include "workspace-header.html" %}
+  {% else %}
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="wordmark">NearCollab</a>
@@ -19,6 +25,7 @@
       </nav>
     </div>
   </header>
+  {% endif %}
   <main data-guide-screen="discover" class="container discovery">
     <div class="search-intro"><h1>Find creators nearby</h1><p>Browse work, compare rates, and pick a creator for your shoot.</p></div>
     <form method="get" action="/discover" class="discovery-filters">
@@ -81,15 +88,16 @@
                 <p class="creator-stat">{{ "{:,}".format(creator.demo_followers) }} Instagram followers <span>· Illustrative</span></p>
               {% endif %}
               <ul class="match-details">
-                <li>Create only from ₹{{ "{:,}".format(creator.video_rate) }}</li>
-                {% if creator.post_rate %}<li>Create + post from ₹{{ "{:,}".format(creator.post_rate) }}</li>{% endif %}
                 <li>{{ creator.niches }}</li><li>{{ creator.languages }}</li>
               </ul>
               <p>{{ creator.locality }} · {% if creator.km == 0 %}under 1 km{% else %}about {{ creator.km }} km{% endif %}</p>
-              <p>Available {{ creator.available_from.strftime('%d %b') }} – {{ creator.available_until.strftime('%d %b') }}</p>
+              <p class="listing-rate">Create only from ₹{{ "{:,}".format(creator.video_rate) }}</p>
+              {% if creator.post_rate %}<p>Create + post from ₹{{ "{:,}".format(creator.post_rate) }}</p>{% endif %}
             </div>
           </div>
-          <h3>Portfolio</h3>
+          <details class="creator-evidence">
+          <summary>Portfolio &amp; availability</summary>
+          <p>Available {{ creator.available_from.strftime('%d %b') }} – {{ creator.available_until.strftime('%d %b') }}</p>
           {% if creator.portfolio %}
             <div class="work-samples">{% for url in creator.portfolio %}
               {% if url.split('?')[0].lower().endswith(('.mp4', '.webm')) %}
@@ -104,10 +112,11 @@
             {% endfor %}</div>
           {% elif creator.is_demo %}<p><a href="/creators/{{ creator.user_id }}#portfolio">See the sample concept on this profile</a></p>
           {% else %}<p>No work samples shared yet.</p>{% endif %}
-        </div>
-        <aside class="match-reasons">
           <p><strong>Why this match:</strong> Within your shoot radius and the creator’s travel range{% if filters.shoot_date %}, available on your shoot date{% endif %}{% if filters.budget %}, within budget{% endif %}{% if filters.q %}, matches your search{% endif %}.</p>
           <p><strong>Audience city:</strong> {{ creator.demo_audience_city ~ " · Illustrative" if creator.demo_audience_city else "Unknown" }}</p>
+          </details>
+        </div>
+        <aside class="match-reasons" aria-label="Creator actions">
           {% if save_token %}
           <form action="/saved-creators/{{ creator.user_id }}" method="post">
             <input type="hidden" name="csrf" value="{{ save_token }}">
@@ -129,6 +138,7 @@
     <h2 id="portfolio-preview-title">Work sample</h2>
     <img alt="" referrerpolicy="no-referrer">
   </dialog>
+{% if user %}{% include "workspace-mobile-nav.html" %}{% endif %}
 {% include "page-guide.html" %}
 </body>
 </html>

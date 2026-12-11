@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, HTMLResponse
 
+from app.features.identity.application import preview_enabled
 from app.settings import APP_NAME, WEB_DIR
 from app.localities import DEFAULT_LOCALITY, LOCALITIES
 from app.web.views import templates
@@ -20,6 +21,7 @@ def public_page(request: Request, page: str, locality: str) -> HTMLResponse:
         {
             "app_name": APP_NAME,
             "page": page,
+            "preview_enabled": preview_enabled(),
             "localities": LOCALITIES,
             "selection": locality if locality in LOCALITIES else DEFAULT_LOCALITY,
         },

@@ -1,66 +1,48 @@
 {% extends "public-base.html" %}
 {% from "role-art.html" import role_art %}
+{% from "interface-icons.html" import icon %}
 {% block title %}{{ app_name }} · Local businesses and creators{% endblock %}
 {% block content %}
-<main class="container public-main" data-guide-screen="home">
-  <div class="market-first">
-  <section class="market-intro" aria-labelledby="market-title">
-    <h1 id="market-title">Local shoots.
-    <br class="market-line"> Paid creator work.</h1>
-    <p>Book a creator for your shop or get paid to make content for nearby businesses.</p>
-  </section>
-
-  <section class="role-grid" aria-label="Choose how to use NearCollab">
-    <a class="role-entry-card business-entry" href="{{ url_for('for_business').path }}{% if selection != 'Noida' %}?locality={{ selection | urlencode }}{% endif %}" aria-labelledby="buyer-title buyer-cta">
-      {{ role_art('business-owner', '(max-width: 760px) 55vw, 305px', true) }}
-      <div class="role-entry-content">
-        <p class="role-tag">For shops and brands</p>
-        <h2 id="buyer-title">Hire a creator</h2>
-        <p>Compare portfolios and rates. Book a shoot within your budget.</p>
-        <span class="entry-action" id="buyer-cta">Book a creator <span aria-hidden="true">→</span></span>
+<main class="container public-main market-home" data-guide-screen="home">
+  <div class="market-start">
+    <div class="market-search-zone market-quick">
+      <div class="market-intro">
+        <h1 id="market-title">Local shoots.<br>Paid creator work.</h1>
+        <p>Find a creator for your shop, reel or product launch.</p>
       </div>
-    </a>
-    <a class="role-entry-card creator-entry" href="/for-creators" aria-labelledby="creator-title creator-cta">
-      {{ role_art('creator', '(max-width: 760px) 55vw, 305px') }}
-      <div class="role-entry-content">
-        <p class="role-tag">For creators and influencers</p>
-        <h2 id="creator-title">Get booked</h2>
-        <p>Set your rates and receive paid shoot offers.</p>
-        <span class="entry-action" id="creator-cta">Set up creator profile <span aria-hidden="true">→</span></span>
-      </div>
-    </a>
-  </section>
-
-  <section class="market-quick" aria-labelledby="search-title">
-      <h2 id="search-title">Find a creator near you</h2>
-      {% include "locality-search.html" %}
-  </section>
-  <a class="market-more" href="#how-it-works">How it works <span aria-hidden="true">↓</span></a>
-  </div>
-  <section class="market-detail" id="how-it-works" aria-labelledby="job-flow-title">
-    <div class="market-search-panel">
-      <h2 id="job-flow-title">From a brief to a paid shoot</h2>
-      <ol class="market-steps">
-        <li><strong>Find a match.</strong> Compare work, location and starting rates.</li>
-        <li><strong>Agree on the job.</strong> Confirm the shoot date, deliverable and payout.</li>
-        <li><strong>Review the work.</strong> Follow drafts, delivery and payout from the booking.</li>
-      </ol>
-      <ul class="public-categories" aria-label="Search by content type">
-        <li><button form="landing-search" name="q" value="reels">Reels</button></li>
-        <li><button form="landing-search" name="q" value="product">Product shoots</button></li>
-        <li><button form="landing-search" name="q" value="food OR café">Food &amp; café</button></li>
-        <li><button form="landing-search" name="q" value="store launch">Store launches</button></li>
-      </ul>
+      {% with search_query=true %}{% include "locality-search.html" %}{% endwith %}
+      <nav class="market-categories" aria-label="Browse by content type">
+        <a href="/discover?locality={{ selection | urlencode }}&amp;q=reels">Reels</a>
+        <a href="/discover?locality={{ selection | urlencode }}&amp;q=product">Product shoots</a>
+        <a href="/discover?locality={{ selection | urlencode }}&amp;q=food+OR+caf%C3%A9">Food &amp; cafés</a>
+      </nav>
     </div>
-    <aside class="public-example home-example" aria-label="Example booking">
-      <img src="/static/shop.webp" alt="" width="207" height="112" loading="lazy" decoding="async">
-      <div>
-        <span class="public-sample-label">Example booking · Demo data</span>
-        <h2>TechPoint product reel</h2>
-        <p>Creator: Riya Sharma · Noida</p>
-        <strong>₹3,000 creator payout</strong>
+    <aside class="market-feature home-example" aria-label="Example booking">
+      {{ role_art('creator', '(max-width: 760px) calc(100vw - 28px), 520px', true) }}
+      <div class="market-feature-text">
+        <span>Example booking · Demo data</span>
+        <strong>Product reel for TechPoint</strong>
+        <p>Noida · ₹3,000 creator payout</p>
       </div>
     </aside>
+  </div>
+  <section class="market-paths role-grid" aria-label="Choose how to use NearCollab">
+    <a class="market-path business-entry" href="{{ url_for('for_business').path }}{% if selection != 'Noida' %}?locality={{ selection | urlencode }}{% endif %}">
+      <span class="market-path-icon">{{ icon('brief') }}</span>
+      <span><strong>Hire a creator</strong><small>For shops &amp; brands</small></span>{{ icon('arrow', 15) }}
+    </a>
+    <a class="market-path creator-entry" href="/for-creators">
+      <span class="market-path-icon">{{ icon('camera') }}</span>
+      <span><strong>Get paid to create</strong><small>For creators</small></span>{{ icon('arrow', 15) }}
+    </a>
+  </section>
+  <section class="market-process" id="how-it-works" aria-labelledby="job-flow-title">
+    <h2 id="job-flow-title">How it works</h2>
+    <ol>
+      <li><strong>Find your match</strong><p>Compare work, locality and starting rates.</p></li>
+      <li><strong>Agree on the brief</strong><p>Confirm the scope, shoot date and price before the shoot.</p></li>
+      <li><strong>Track to delivery</strong><p>Review drafts and check payout from the booking.</p></li>
+    </ol>
   </section>
 </main>
 {% endblock %}

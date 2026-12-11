@@ -1,4 +1,11 @@
+{% from "interface-icons.html" import icon %}
 <form action="/discover" method="get" class="public-search" id="landing-search">
+  {% if search_query %}
+  <label class="market-keyword">
+    <span class="market-input-icon">{{ icon('search', 19) }}</span>
+    <input name="q" type="search" maxlength="100" placeholder="Search creators or skills" aria-label="Search creators or skills">
+  </label>
+  {% endif %}
   <div>
     <label for="locality">Shoot locality</label>
     <select id="locality" name="locality">

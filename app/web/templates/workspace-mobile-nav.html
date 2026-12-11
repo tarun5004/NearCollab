@@ -1,7 +1,8 @@
+{% from "interface-icons.html" import icon %}
 <nav class="workspace-mobile-nav" aria-label="Workspace navigation">
-  <a href="/account"{% if workspace_section == 'home' %} aria-current="page"{% endif %}>Home</a>
-  <a href="{{ '/offers' if user.role == 'creator' else '/campaigns' }}"{% if workspace_section == 'activity' %} aria-current="page"{% endif %}>{{ 'Offers' if user.role == 'creator' else 'Campaigns' }}</a>
-  <a href="/feed"{% if workspace_section == 'feed' %} aria-current="page"{% endif %}>Feed</a>
-  <a href="/bookings"{% if workspace_section == 'bookings' %} aria-current="page"{% endif %}>Bookings</a>
-  <a href="/notifications"{% if workspace_section == 'alerts' %} aria-current="page"{% endif %}>Alerts</a>
+  <a href="/account"{% if workspace_section == 'home' %} aria-current="page"{% endif %}>{{ icon('home') }}<span>Home</span></a>
+  <a href="{{ '/offers' if user.role == 'creator' else '/discover' }}"{% if workspace_section == ('activity' if user.role == 'creator' else 'discover') %} aria-current="page"{% endif %}>{{ icon('brief' if user.role == 'creator' else 'search') }}<span>{{ 'Offers' if user.role == 'creator' else 'Discover' }}</span></a>
+  <a href="/feed"{% if workspace_section == 'feed' %} aria-current="page"{% endif %}>{{ icon('feed') }}<span>Feed</span></a>
+  <a href="/bookings"{% if workspace_section == 'bookings' %} aria-current="page"{% endif %}>{{ icon('booking') }}<span>Bookings</span></a>
+  <a href="/notifications"{% if workspace_section == 'alerts' %} aria-current="page"{% endif %}>{{ icon('bell') }}<span>Alerts</span></a>
 </nav>
