@@ -4,8 +4,8 @@
   "short_name": "NearCollab",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf9f4",
-  "theme_color": "#15382b",
+  "background_color": "#fbf8fc",
+  "theme_color": "#ff77c7",
   "icons": [
     {"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png"}

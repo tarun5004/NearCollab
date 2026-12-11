@@ -34,7 +34,7 @@
   .setup-actions > * { width: 100%; }
 }
 
-.setup-index a[aria-current] { background: var(--lime); color: var(--forest); }
+.setup-index a[aria-current] { background: var(--accent); color: var(--forest); }
 .setup-progress { margin-top: 12px; color: var(--muted); font-size: .84rem; font-weight: 750; }
 .setup-navigation { display: flex; gap: 8px; margin-block: 12px; }
 .setup-navigation .secondary { background: white; cursor: pointer; margin: 0; }

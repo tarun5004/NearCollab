@@ -16,10 +16,12 @@ Use these boards for V1 layout and hierarchy. Each board shows the main desktop 
 
 | Token | Value |
 |---|---|
-| Canvas | Cream `#FAF9F4` |
-| Headings and wordmark | Forest `#15382B` |
-| Primary actions | Lime `#D9F464` with dark text |
-| Cards | White, subtle borders, 14 px corner radius |
-| Typography | Inter or a similar readable sans-serif |
+| Canvas | Soft lavender-white `#FBF8FC` |
+| Headings and wordmark | Dark plum `#24192B` |
+| Primary actions | Neon pink `#FF77C7` with dark text |
+| Cards | White, subtle borders, with pink accent lines on key panels |
+| Typography | Manrope for interface text and Satisfy by Sideshow for the cursive wordmark |
+
+Use the boards above for screen hierarchy. The light canvas and neon accents draw on [Phenomenon Studio's Creatorland shot](https://dribbble.com/shots/25659780-Creatorland-Gen-Z-Influencer-App-Design). Start two-line editors at 60 px and booking messages at 48 px. Allow vertical resize and retain existing length limits.
 
 Keep location easy to find. Use side-by-side content on desktop where useful. Stack mobile content, keep role-specific navigation and make the primary action easy to reach. Label example content as sample data. Use real work and verified provenance for live profiles and claims.

@@ -14,14 +14,13 @@ main h1, main h2 {
   line-height: 1.12;
 }
 main p { line-height: 1.55; }
-main .workspace-hero { background-color: #15382b; }
 main textarea,
 main .booking-form textarea,
 main input:not([type=hidden], [type=checkbox], [type=radio], [type=file], [type=submit]),
 main select {
-  background-color: #fffefa;
+  background-color: var(--field);
   color: var(--forest);
-  border: 1px solid #aab9ab;
+  border: 1px solid var(--field-border);
   border-radius: 11px;
   box-shadow: 0 1px 2px #193d2810;
 }
@@ -29,19 +28,20 @@ main textarea,
 main .booking-form textarea {
   display: block;
   width: 100%;
-  min-height: 108px;
-  line-height: 1.55;
-  padding: 11px 13px;
+  max-width: 42rem;
+  min-height: 60px;
+  line-height: 1.35;
+  padding: 7px 10px;
   resize: vertical;
 }
-main .message-composer textarea { min-height: 61px; padding: 9px 11px; }
-main textarea::placeholder, main input::placeholder { color: #626e62; }
+main .message-composer textarea { min-height: 48px; }
+main :is(input, textarea)::placeholder { color: var(--muted); }
 main textarea:focus,
 main .booking-form textarea:focus,
 main input:not([type=checkbox], [type=radio]):focus,
 main select:focus {
-  border-color: #226b48;
-  outline: 2px solid #226b483d;
+  border-color: var(--focus);
+  outline: 2px solid #a3065f3d;
   outline-offset: 1px;
   background-color: #fff;
 }
@@ -49,10 +49,10 @@ main label { text-underline-offset: 3px; }
 .interior-layout { margin-block: clamp(17px, 4vw, 40px) 38px; }
 .interior-layout h1 { max-width: none; font-size: clamp(2rem, 5vw, 3.8rem); }
 .interior-layout > p { color: var(--muted); }
-.interior-label { display: block; color: #305940; font-size: .79rem; font-weight: 800; margin-bottom: 5px; }
+.interior-label { display: block; color: var(--accent-ink); font-size: .79rem; font-weight: 800; margin-bottom: 5px; }
 .persona-section { margin-top: 22px; }
 .persona-section h2 { margin: 0 0 11px; font-size: 1.65rem; }
-.persona-section h2 span { font: 800 .75rem Manrope, sans-serif; background: #e8f3d2; border-radius: 50px; padding: 3px 8px; vertical-align: middle; }
+.persona-section h2 span { font: 800 .75rem Manrope, sans-serif; background: var(--accent-soft); border-radius: 50px; padding: 3px 8px; vertical-align: middle; }
 .persona-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .persona-card, .interior-panel {
   padding: 13px;
@@ -63,7 +63,7 @@ main label { text-underline-offset: 3px; }
 .persona-card { display: grid; align-content: space-between; gap: 9px; }
 .persona-identity { display: flex; gap: 8px; align-items: flex-start; }
 .persona-card img, .persona-initial { width: 56px; height: 56px; flex: 0 0 56px; border-radius: 11px; object-fit: cover; }
-.persona-initial { display: grid; place-items: center; background: #e4eedb; font-weight: 800; }
+.persona-initial { display: grid; place-items: center; background: var(--accent-soft); font-weight: 800; }
 .persona-card h3 { margin: 0 0 2px; font-size: .96rem; }
 .persona-card p { font-size: .78rem; color: var(--muted); }
 .persona-card .action { font-size: .82rem; min-height: 43px; }
@@ -74,7 +74,7 @@ main label { text-underline-offset: 3px; }
   padding: clamp(14px, 3vw, 30px);
   border: 1px solid var(--line);
   border-radius: 19px;
-  background: #eff4e9;
+  background: var(--accent-soft);
 }
 .profile-spotlight .avatar { width: 102px; flex: 0 0 102px; }
 .profile-spotlight h1 { margin: 0 0 6px; }
@@ -107,7 +107,7 @@ main label { text-underline-offset: 3px; }
   .profile-spotlight h1 { font-size: 1.8rem; }
 }
 .persona-jump { display: flex; flex-wrap: wrap; gap: 7px; margin-block: 12px; }
-.persona-jump a { padding: 9px 11px; border-radius: 9px; background: #e9f3dd; font-size: .86rem; font-weight: 800; text-decoration: none; }
+.persona-jump a { padding: 9px 11px; border-radius: 9px; background: var(--accent-soft); font-size: .86rem; font-weight: 800; text-decoration: none; }
 .persona-search { max-width: 430px; }
 .persona-search label { display: block; font-weight: 750; font-size: .82rem; margin-bottom: 4px; }
 .persona-search input { width: 100%; min-height: 43px; padding: 8px 10px; }

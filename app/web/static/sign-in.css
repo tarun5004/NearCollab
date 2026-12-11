@@ -8,27 +8,29 @@
 .sign-in-card {
   position: relative;
   width: min(100%, 402px);
-  border: 1px solid #ced5cd;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent-hover);
   border-radius: 20px;
   padding: 20px;
-  background: #fffefa;
-  color: #101e17;
+  background: var(--paper);
+  color: var(--ink);
 }
-.sign-in-card .wordmark { display: block; padding-left: 33px; font-weight: 800; text-decoration: none; }
+.sign-in-card .wordmark { display: block; padding-left: 33px; }
 .sign-in-card h1 { margin: 14px 0 5px 33px; font-size: 1.52rem; max-width: none; letter-spacing: -.04em; }
 .sign-in-card p { line-height: 1.45; overflow-wrap: anywhere; }
 .sign-in-card .back { position: absolute; top: 54px; left: 16px; width: 32px; text-align: center; text-decoration: none; }
-.sign-in-card form { margin-top: 15px; }
+.sign-in-card form { margin-top: 12px; }
 .sign-in-card input { font: inherit; }
 .email-input { position: relative; }
-.email-input span { position: absolute; left: 13px; top: 10px; }
+.email-input span { position: absolute; left: 13px; top: 11px; }
 .email-input input {
   width: 100%;
   min-height: 44px;
-  border: 1px solid #b7c2ba;
+  border: 1px solid var(--field-border);
   border-radius: 11px;
   padding: 8px 12px 8px 38px;
-  background: #fff;
+  background: var(--field);
+  font-size: 16px;
 }
 .sign-in-action {
   width: 100%;
@@ -36,12 +38,12 @@
   margin-top: 12px;
   border: 0;
   border-radius: 11px;
-  background: var(--lime);
+  background: var(--accent);
   color: var(--forest);
   font-weight: 750;
   cursor: pointer;
 }
-.sign-in-action:hover { background: #cbe950; }
+.sign-in-action:hover { background: var(--accent-hover); }
 .otp-input { position: relative; }
 .otp-input input {
   width: 100%;
@@ -88,9 +90,9 @@
   color: var(--forest);
   cursor: pointer;
 }
-.role-option:hover { background: #f4f8e8; }
+.role-option:hover { background: var(--accent-soft); }
 .role-option small { display: block; color: var(--ink); }
-.role-icon { display: grid; place-items: center; height: 36px; border-radius: 9px; background: #eaf6c9; }
+.role-icon { display: grid; place-items: center; height: 36px; border-radius: 9px; background: var(--accent-soft); }
 .form-error { margin-top: 10px; font-weight: 650; color: #9b272b; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -100,12 +102,7 @@
 
 .auth-description { margin: 9px 0 15px; color: var(--muted); }
 .auth-field-label { display: block; margin-bottom: 6px; font-size: .875rem; font-weight: 750; }
-.email-input input {
-  min-height: 49px;
-  border-color: var(--field-border);
-  background: var(--field);
-}
-.email-input span { top: 12px; }
-.sign-in-action { min-height: 48px; }
+.auth-support { padding-top: 9px; margin-top: 14px; border-top: 1px solid var(--line); font-size: .86rem; }
+.auth-support a { display: inline-flex; min-height: 44px; align-items: center; color: var(--accent-ink); }
 .role-option { min-height: 64px; padding: 10px; }
-.role-option .role-hint { color: #235e3a; font-weight: 750; margin-top: 4px; }
+.role-option .role-hint { color: var(--accent-ink); font-weight: 750; margin-top: 4px; }

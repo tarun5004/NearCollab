@@ -1,7 +1,7 @@
 .guide-invite { display: flex; align-items: center; gap: 7px; padding: 2px 0; margin-block: 6px 1px; }
 .guide-invite[hidden] { display: none; }
 .guide-invite p { margin: 0 auto 0 0; color: #435b4b; font-size: .81rem; font-weight: 650; }
-.guide-invite button, .guide-controls button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 9px; border: 1px solid #c8d7c6; padding: 5px 9px; background: #fff; color: #15382b; font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; }
+.guide-invite button, .guide-controls button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 9px; border: 1px solid #c8d7c6; padding: 5px 9px; background: #fff; color: var(--forest); font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; }
 .guide-invite button[data-guide-dismiss] { border: 0; min-width: 44px; background: transparent; font-size: 1.25rem; }
 .page-guide {
   position: fixed;
@@ -13,7 +13,7 @@
   padding: 15px;
   border: 1px solid #b4cbbb;
   border-radius: 15px;
-  color: #15382b;
+  color: var(--forest);
   background: #fffefa;
   box-shadow: 0 12px 40px #15382b48;
 }
@@ -23,7 +23,7 @@
 .page-guide p[data-guide-progress] { margin: 0; color: #496451; font-size: .78rem; font-weight: 800; }
 .guide-controls { display: flex; gap: 6px; flex-wrap: wrap; }
 .guide-controls [hidden] { display: none; }
-.guide-controls [data-guide-next] { margin-left: auto; background: #d9f464; }
+.guide-controls [data-guide-next] { margin-left: auto; background: var(--accent); }
 [data-guide-highlight] { outline: 3px solid #638d37; outline-offset: 3px; }
-.guide-replay { display: inline-flex; min-height: 44px; align-items: center; margin: 3px 16px 2px; padding: 5px 9px; color: #15382b; background: transparent; border: 1px solid #c8d7c6; border-radius: 9px; font: inherit; font-size: .85rem; cursor: pointer; }
+.guide-replay { display: inline-flex; min-height: 44px; align-items: center; margin: 3px 16px 2px; padding: 5px 9px; color: var(--forest); background: transparent; border: 1px solid #c8d7c6; border-radius: 9px; font: inherit; font-size: .85rem; cursor: pointer; }
 .guide-replay[hidden] { display: none; }

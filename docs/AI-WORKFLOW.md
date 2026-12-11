@@ -14,7 +14,7 @@
 - Update affected contracts and docs with behavior changes. Never claim a check passed without evidence.
 
 ## UI and assets
-- Open the relevant board in [ui-reference-v2](ui-reference-v2/README.md) and read the [UI gap fixes](ui-reference-v2/UI-GAP-FIXES.md). Use the documented cream, forest and lime theme and keep one obvious primary action per screen.
+- Open the relevant board in [ui-reference-v2](ui-reference-v2/README.md) and read the [UI gap fixes](ui-reference-v2/UI-GAP-FIXES.md). Use the current light and neon-pink theme and keep one obvious primary action per screen.
 - Check at 360px, 390px and desktop width. Walk actual role-specific flows, including keyboard focus and loading, empty, error and success states.
 - Business users can preview work and invite. Creators see payout, scope and date before expressing interest. Keep the tour skippable and replayable.
 - Use professional generated artwork for the landing and categories when useful. Use actual creator work for portfolios, and label demo examples. If image generation is unavailable, record an asset brief and mark the placeholder.

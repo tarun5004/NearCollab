@@ -4,8 +4,8 @@
 .feed-composer, .feed-post { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: clamp(14px, 3vw, 24px); }
 .feed-composer > p { margin: 9px 0 18px; color: var(--muted); }
 .feed-composer label { display: inline-block; margin: 8px 0 5px; font-weight: 800; }
-.feed-picker { width: 100%; min-height: 64px; border: 1px dashed #71907c; border-radius: 12px; display: flex; align-items: center; gap: 10px; padding: 10px; background: #f4f8ed; color: var(--forest); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
-.feed-picker-icon { display: grid; width: 36px; aspect-ratio: 1; place-items: center; border-radius: 9px; background: #d9f464; font-size: 1.55rem; }
+.feed-picker { width: 100%; min-height: 64px; border: 1px dashed var(--accent-ink); border-radius: 12px; display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--accent-soft); color: var(--forest); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.feed-picker-icon { display: grid; width: 36px; aspect-ratio: 1; place-items: center; border-radius: 9px; background: var(--accent); font-size: 1.55rem; }
 .feed-composer .feed-note { color: var(--muted); font-size: .81rem; margin: 6px 0 12px; }
 .feed-composer .action { border: 0; width: 100%; cursor: pointer; }
 .feed-composer .action:disabled { background: #e9eee5; color: #5a695e; box-shadow: none; cursor: default; }
@@ -19,7 +19,7 @@
 .feed-post h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
 .feed-post header p, .feed-post time { font-size: .78rem; color: var(--muted); margin: 0; }
 .feed-post time { margin-left: auto; text-align: right; min-width: max-content; }
-.feed-avatar { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; background: #e8f2de; font-weight: 800; object-fit: cover; }
+.feed-avatar { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; background: var(--accent-soft); font-weight: 800; object-fit: cover; }
 .feed-caption { margin: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .feed-post > :is(video, .feed-photo) { margin-top: 12px; }
 .feed-post > video { aspect-ratio: 16 / 9; background: #152b22; }

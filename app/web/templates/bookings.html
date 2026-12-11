@@ -86,7 +86,7 @@
             <a class="draft-shortcut" href="{{ room }}?tab=details#work-files">View drafts and feedback <span aria-hidden="true">→</span></a>
           {% endif %}
           <form action="{{ room }}/messages" method="post" class="message-composer">
-            {{ token() }}<input type="hidden" name="request_id" value="{{ message_request_id }}"><label>Send a message <textarea name="body" rows="2" maxlength="2000" required placeholder="Write a message…"></textarea></label>
+            {{ token() }}<input type="hidden" name="request_id" value="{{ message_request_id }}"><label>Send a message <textarea name="body" rows="1" maxlength="2000" required placeholder="Write a message…"></textarea></label>
             <button class="action">Send</button>
             <p data-send-status class="booking-muted" role="status"></p>
           </form>
