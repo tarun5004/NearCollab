@@ -3,7 +3,7 @@
 {% set business = page == 'business' %}
 {% block title %}{{ 'Hire local creators' if business else 'Find paid creator work' }} · {{ app_name }}{% endblock %}
 {% block content %}
-<main class="container public-main">
+<main class="container public-main" data-guide-screen="{{ 'business-entry' if business else 'creator-entry' }}">
   <a href="/" class="entry-back">← Explore both roles</a>
   <section class="role-detail" aria-labelledby="entry-title">
     <div class="role-detail-copy">

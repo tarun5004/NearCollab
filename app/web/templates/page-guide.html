@@ -1,0 +1,20 @@
+<div data-page-guide>
+  <div class="container guide-invite" hidden>
+    <p>New to this page?</p>
+    <button type="button" data-guide-open>Start tour</button>
+    <button type="button" data-guide-dismiss aria-label="Dismiss tour suggestion">×</button>
+  </div>
+  <button type="button" class="guide-replay" data-guide-replay hidden>Page tour</button>
+  <dialog class="page-guide" aria-labelledby="guide-title" aria-describedby="guide-body">
+    <p data-guide-progress></p>
+    <h2 id="guide-title" tabindex="-1"></h2>
+    <p id="guide-body"></p>
+    <div class="guide-controls">
+      <button type="button" data-guide-skip>Skip tour</button>
+      <button type="button" data-guide-back>Back</button>
+      <button type="button" data-guide-next>Next</button>
+    </div>
+  </dialog>
+  <link rel="stylesheet" href="/static/page-guide.css">
+  <script src="/static/page-guide.js" defer></script>
+</div>

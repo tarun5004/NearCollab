@@ -23,7 +23,7 @@
     </nav>
   </div>
 </header>
-<main class="container discovery checkout">
+<main data-guide-screen="checkout" class="container discovery checkout">
   <section>
     <a href="/bookings/{{ booking.id }}?tab=details">← Back</a>
     <h1>Checkout</h1>
@@ -76,5 +76,6 @@
     <details><summary>Cancellation policy</summary><p>{{ booking.cancellation_policy }}</p></details>
   </article>
 </main>
+{% include "page-guide.html" %}
 </body>
 </html>

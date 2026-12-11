@@ -17,12 +17,25 @@
       <a class="wordmark" href="/">{{ app_name }}</a>
       <nav class="public-nav" aria-label="Main navigation">
         <a href="/for-business"{% if page == 'business' %} aria-current="page"{% endif %}>For businesses</a>
-        <a href="/for-creators"{% if page == 'creator' %} aria-current="page"{% endif %}>For creators</a>
+        <a href="/#how-it-works">How it works</a>
+      <a href="/for-creators"{% if page == 'creator' %} aria-current="page"{% endif %}>For creators</a>
       </nav>
+      <div class="public-tools">
       <a class="public-sign-in" href="/sign-in">Sign in</a>
+      <details class="public-menu">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile menu">
+          <a href="/for-business">For businesses</a>
+          <a href="/for-creators">For creators</a>
+          <a href="/#how-it-works">How it works</a>
+          <button type="button" data-guide-open hidden>Page tour</button>
+        </nav>
+      </details>
+    </div>
     </div>
   </header>
   {% block content %}{% endblock %}
+  {% include "page-guide.html" %}
   <footer class="container public-footer">
     <a class="wordmark" href="/">{{ app_name }}</a>
     <a href="/for-business">For businesses</a>

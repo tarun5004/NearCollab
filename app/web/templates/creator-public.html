@@ -12,7 +12,7 @@
 <header class="site-header"><div class="container header-inner">
   <a href="/" class="wordmark">NearCollab</a><a href="/discover">Find creators</a>
 </div></header>
-<main class="container interior-layout">
+<main data-guide-screen="creator-public" class="container interior-layout">
   <section class="profile-spotlight">
     {% include "creator-avatar.html" %}
     <div>
@@ -57,5 +57,6 @@
     </section>
   </div>
 </main>
+{% include "page-guide.html" %}
 </body>
 </html>

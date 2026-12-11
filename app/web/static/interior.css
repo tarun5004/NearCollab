@@ -113,3 +113,18 @@ main label { text-underline-offset: 3px; }
 .persona-search input { width: 100%; min-height: 43px; padding: 8px 10px; }
 .persona-result { color: var(--muted); font-size: .78rem; }
 .persona-result:empty, .persona-card[hidden] { display: none; }
+
+@media (max-width: 760px) {
+  main:not(.public-main) h1 { font-size: clamp(1.55rem, 6.5vw, 1.9rem); }
+  main :is(.campaign-fields, .profile-fields, .filter-form, .booking-form)
+    :is(input:not([type=checkbox], [type=radio], [type=file]), select, textarea) { font-size: 16px; }
+  main :is(.campaign-fields, .profile-fields, .booking-form) label { font-size: .85rem; }
+}
+
+@media (max-width: 760px) {
+  main :is(.discovery-filters, .campaign-fields, .profile-fields) :is(input:not([type=checkbox], [type=radio]), select) { font-size: 16px; }
+  main .campaign-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  main .campaign-fields > :is(label:first-of-type, .action) { grid-column: 1 / -1; }
+  main .campaign-fields > label { min-width: 0; }
+  main .campaign-fields > label > :is(input, select) { min-width: 0; max-width: 100%; }
+}

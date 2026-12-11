@@ -8,6 +8,16 @@
       <a href="/bookings"{% if workspace_section == 'bookings' %} aria-current="page"{% endif %}>Bookings</a>
       <a href="/notifications"{% if workspace_section == 'alerts' %} aria-current="page"{% endif %}>Notifications</a>
     </nav>
-    <a class="workspace-avatar" href="/account" aria-label="Open account overview">{{ (name or user.email)[0] | upper }}</a>
+    <details class="workspace-menu">
+      <summary aria-label="Open account menu">{{ (name or user.email)[0] | upper }}</summary>
+      <nav aria-label="Account menu">
+        {% if user.role == 'creator' %}<a href="/creator/profile">My profile</a>
+        {% else %}<a href="/discover">Find creators</a><a href="/saved-creators">Saved creators</a>{% endif %}
+        <a href="/notifications">Alerts</a>
+        <a href="/account/settings">Settings</a>
+        <a href="/account/tour" data-guide-open>Page tour</a>
+        <a href="/sign-out">Sign out</a>
+      </nav>
+    </details>
   </div>
 </header>

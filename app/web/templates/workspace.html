@@ -15,7 +15,7 @@
 {% set creator = user.role == 'creator' %}
 {% set workspace_section = 'home' %}
 {% include "workspace-header.html" %}
-<main class="container workspace">
+<main class="container workspace" data-guide-screen="{{ 'creator-home' if creator else 'business-home' }}">
   <div class="workspace-heading">
     <div>
       <span class="workspace-role">{{ 'Creator' if creator else 'Business / Shop' }}</span>
@@ -60,6 +60,18 @@
     </div>
     <img src="/static/creator.webp" alt="" width="1200" height="900">
   </section>
+
+  <nav class="workspace-quick" aria-label="Quick actions">
+    {% if creator %}
+      <a href="/creator/profile">My profile</a>
+      <a href="/offers">Paid offers</a>
+      <a href="/bookings">Bookings &amp; payouts</a>
+    {% else %}
+      <a href="/discover">Find creators</a>
+      <a href="/campaigns/new">New shoot brief</a>
+      <a href="/saved-creators">Saved creators</a>
+    {% endif %}
+  </nav>
 
   {% if business_details and business_details.owner_name %}
   <section class="interior-panel business-persona" aria-labelledby="business-details-title">
@@ -114,12 +126,13 @@
     <a href="{{ '/creator/profile' if creator else '/saved-creators' }}">{{ 'Creator profile' if creator else 'Saved creators' }}</a>
     {% if is_preview_account and preview %}<a href="/sign-in/demo">Switch demo persona</a>{% endif %}
     <a href="/account/settings">Account settings</a>
-    <a href="/account/tour">Replay tour</a>
+    <a href="/account/tour" data-guide-open>Replay tour</a>
     <button type="button" data-install>Install app</button>
     <a href="/sign-out">Sign out</a>
     <p data-install-status role="status"></p>
   </nav>
 </main>
 {% include "workspace-mobile-nav.html" %}
+{% include "page-guide.html" %}
 </body>
 </html>

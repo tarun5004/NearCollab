@@ -2,10 +2,12 @@
 {% from "role-art.html" import role_art %}
 {% block title %}{{ app_name }} · Local businesses and creators{% endblock %}
 {% block content %}
-<main class="container public-main">
+<main class="container public-main" data-guide-screen="home">
+  <div class="market-first">
   <section class="market-intro" aria-labelledby="market-title">
-    <h1 id="market-title">Hire local creators.<br class="market-line"> Get paid to create.</h1>
-    <p>Find creators for reels and product shoots, or share your work and receive offers from local businesses.</p>
+    <h1 id="market-title">Local shoots.
+    <br class="market-line"> Paid creator work.</h1>
+    <p>Book a creator for your shop or get paid to make content for nearby businesses.</p>
   </section>
 
   <section class="role-grid" aria-label="Choose how to use NearCollab">
@@ -14,8 +16,8 @@
       <div class="role-entry-content">
         <p class="role-tag">For shops and brands</p>
         <h2 id="buyer-title">Hire a creator</h2>
-        <p>See their work and book a shoot that fits your budget.</p>
-        <span class="entry-action" id="buyer-cta">For businesses <span aria-hidden="true">→</span></span>
+        <p>Compare portfolios and rates. Book a shoot within your budget.</p>
+        <span class="entry-action" id="buyer-cta">Book a creator <span aria-hidden="true">→</span></span>
       </div>
     </a>
     <a class="role-entry-card creator-entry" href="/for-creators" aria-labelledby="creator-title creator-cta">
@@ -23,17 +25,26 @@
       <div class="role-entry-content">
         <p class="role-tag">For creators and influencers</p>
         <h2 id="creator-title">Get booked</h2>
-        <p>Showcase your work and receive offers from local businesses.</p>
-        <span class="entry-action" id="creator-cta">For creators <span aria-hidden="true">→</span></span>
+        <p>Set your rates and receive paid shoot offers.</p>
+        <span class="entry-action" id="creator-cta">Set up creator profile <span aria-hidden="true">→</span></span>
       </div>
     </a>
   </section>
 
-  <section class="market-detail" aria-labelledby="search-title">
-    <div class="market-search-panel">
-      <h2 id="search-title">Already know where you want to shoot?</h2>
-      <p>Browse portfolios and starting rates before signing in.</p>
+  <section class="market-quick" aria-labelledby="search-title">
+      <h2 id="search-title">Find a creator near you</h2>
       {% include "locality-search.html" %}
+  </section>
+  <a class="market-more" href="#how-it-works">How it works <span aria-hidden="true">↓</span></a>
+  </div>
+  <section class="market-detail" id="how-it-works" aria-labelledby="job-flow-title">
+    <div class="market-search-panel">
+      <h2 id="job-flow-title">From a brief to a paid shoot</h2>
+      <ol class="market-steps">
+        <li><strong>Find a match.</strong> Compare work, location and starting rates.</li>
+        <li><strong>Agree on the job.</strong> Confirm the shoot date, deliverable and payout.</li>
+        <li><strong>Review the work.</strong> Follow drafts, delivery and payout from the booking.</li>
+      </ol>
       <ul class="public-categories" aria-label="Search by content type">
         <li><button form="landing-search" name="q" value="reels">Reels</button></li>
         <li><button form="landing-search" name="q" value="product">Product shoots</button></li>

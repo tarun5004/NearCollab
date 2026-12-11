@@ -14,7 +14,7 @@
 <body>
 {% set workspace_section = 'feed' %}
 {% include "workspace-header.html" %}
-<main class="container feed-layout">
+<main data-guide-screen="feed" class="container feed-layout">
   <section class="feed-composer" aria-labelledby="feed-title">
     <h1 id="feed-title">Community feed</h1>
     <p>See what local creators and businesses are making.</p>
@@ -68,5 +68,6 @@
   </section>
 </main>
 {% include "workspace-mobile-nav.html" %}
+{% include "page-guide.html" %}
 </body>
 </html>

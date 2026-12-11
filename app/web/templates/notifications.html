@@ -15,7 +15,7 @@
 <body>
   {% set workspace_section = "alerts" if screen == "inbox" else "" %}
   {% include "workspace-header.html" %}
-  <main class="container discovery campaign-layout">
+  <main data-guide-screen="{{ 'alerts' if screen == 'inbox' else ('settings' if screen == 'settings' else 'tour') }}" class="container discovery campaign-layout">
     <aside class="campaign-sidebar">
       {% if user.role == 'creator' %}<a href="/offers">Offers</a><a href="/creator/profile">Profile</a>
       {% else %}<a href="/campaigns">My campaigns</a><a href="/discover">Find creators</a>{% endif %}
@@ -84,5 +84,6 @@
     </section>
   </main>
 {% include "workspace-mobile-nav.html" %}
+{% include "page-guide.html" %}
 </body>
 </html>

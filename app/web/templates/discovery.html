@@ -19,7 +19,7 @@
       </nav>
     </div>
   </header>
-  <main class="container discovery">
+  <main data-guide-screen="discover" class="container discovery">
     <div class="search-intro"><h1>Find creators nearby</h1><p>Browse work, compare rates, and pick a creator for your shoot.</p></div>
     <form method="get" action="/discover" class="discovery-filters">
       <label class="search-term">Search creators
@@ -129,5 +129,6 @@
     <h2 id="portfolio-preview-title">Work sample</h2>
     <img alt="" referrerpolicy="no-referrer">
   </dialog>
+{% include "page-guide.html" %}
 </body>
 </html>

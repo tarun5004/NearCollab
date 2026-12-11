@@ -175,3 +175,41 @@ button.entry-secondary { padding-inline: 0; border: 0; background: none; cursor:
 @media (max-width: 390px) {
   .market-intro h1 { font-size: clamp(2.08rem, 9vw, 2.3rem); }
 }
+
+.public-tools { display: flex; align-items: center; gap: 7px; }
+.public-menu { position: relative; display: none; }
+.public-menu summary { cursor: pointer; display: grid; place-items: center; min-height: 44px; padding-inline: 8px; font-size: .9rem; font-weight: 750; list-style: none; }
+.public-menu nav { position: absolute; inset: 100% 0 auto auto; z-index: 8; width: max-content; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 25px #213a2826; }
+.public-menu nav :is(a, button) { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 7px 10px; color: var(--forest); font: inherit; font-size: .9rem; font-weight: 700; text-align: start; background: transparent; border: 0; border-radius: 8px; }
+.public-menu nav button { cursor: pointer; }
+.public-menu nav [hidden] { display: none; }
+.public-menu nav :is(a, button):hover { background: #eaf4dd; }
+.market-quick { max-width: 600px; margin: 16px auto 0; }
+.market-quick h2 { font: 800 .95rem Manrope, system-ui, sans-serif; }
+.market-more { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--forest); font-weight: 750; font-size: .9rem; }
+.market-steps { margin: 9px 0; padding-inline-start: 20px; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+.market-steps li + li { margin-top: 6px; }
+@media (max-width: 760px) {
+  .public-menu { display: block; }
+  .public-header { gap: 4px; }
+  .public-header .wordmark { font-size: 1.25rem; }
+  .market-first { min-height: max(0px, calc(100svh - 135px)); display: flex; flex-direction: column; }
+  .market-first .market-more { align-self: flex-start; margin-top: auto; }
+  .market-intro { padding-top: 0; margin-bottom: 11px; }
+  .market-intro h1 { font-size: clamp(1.78rem, 8.5vw, 2.1rem); line-height: 1.04; }
+  .market-intro > p { margin-top: 7px; font-size: .92rem; line-height: 1.44; }
+  .role-entry-card { min-height: 116px; }
+  .role-entry-content { padding: 9px 11px; max-width: min(79%, 325px); }
+  .role-entry-card .role-tag { margin-bottom: 2px; font-size: .70rem; }
+  .role-entry-card h2 { font-size: 1.22rem; }
+  .role-entry-card p:not(.role-tag) { display: none; }
+  .role-entry-card .entry-action { margin-top: 3px; min-height: 37px; padding-block: 4px; }
+  .market-quick { margin: 11px 0 0; }
+  .market-quick .public-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px; margin-top: 5px; }
+  .market-quick .entry-action { padding-inline: 8px; white-space: nowrap; }
+  .market-quick .public-search label { font-size: .72rem; margin-bottom: 2px; }
+  .market-detail { margin-top: 10px; scroll-margin-top: 16px; }
+  .role-detail h1 { font-size: clamp(1.65rem, 8vw, 2rem); }
+  .role-detail-copy > p:not(.role-tag) { margin: 7px 0 10px; font-size: .93rem; }
+  .role-example { min-height: 161px; }
+}

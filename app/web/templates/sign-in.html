@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/static/interior.css">
 </head>
 <body class="sign-in-page">
-  <main class="sign-in-card" aria-labelledby="step-title">
+  <main data-guide-screen="signIn" class="sign-in-card" aria-labelledby="step-title">
     <a class="wordmark" href="/">NearCollab</a>
     {% if step in ("email", "otp") %}
     <a class="back" href="{{ '/' if step == 'email' else '/sign-in' }}" aria-label="Go back">←</a>
@@ -78,5 +78,6 @@
       </form>
     {% endif %}
   </main>
+{% include "page-guide.html" %}
 </body>
 </html>

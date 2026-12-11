@@ -7,16 +7,6 @@
   font-weight: 750;
 }
 .workspace-desktop-nav a[aria-current], .workspace-mobile-nav a[aria-current] { background: #eaf6d2; }
-.header-inner .workspace-avatar {
-  display: grid;
-  place-items: center;
-  width: 43px;
-  height: 43px;
-  border-radius: 50%;
-  background: #eaf2e6;
-  font-weight: 800;
-  text-decoration: none;
-}
 .workspace-mobile-nav { display: none; }
 .workspace { margin-block: 28px 50px; }
 .workspace-heading { margin-bottom: 19px; }
@@ -86,3 +76,20 @@
   .workspace-mobile-nav a { text-align: center; display: grid; place-items: center; padding: 4px 1px; min-height: 47px; font-size: .76rem; }
 }
 .booking-update { display: inline-flex; align-items: center; min-height: 44px; font-weight: 750; }
+
+.workspace-menu { position: relative; }
+.workspace-menu summary { display: grid; width: 44px; min-height: 44px; place-items: center; background: #eaf2e6; border-radius: 50%; list-style: none; cursor: pointer; font-weight: 800; }
+.workspace-menu nav { position: absolute; right: 0; top: 100%; z-index: 8; min-width: 170px; padding: 5px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 25px #213a2826; }
+.workspace-menu nav a { display: flex; align-items: center; min-height: 44px; padding: 6px 9px; font-size: .88rem; }
+.workspace-menu nav a:hover { background: #edf4e8; }
+.workspace-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 10px; }
+.workspace-quick a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 11px; font-size: .84rem; font-weight: 750; text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.workspace-quick a:hover { background: #edf4e8; }
+@media (max-width: 760px) {
+  .workspace-heading { margin-bottom: 9px; }
+  .workspace .workspace-heading h1 { font-size: 1.58rem; }
+  .workspace-hero > div { max-width: min(87%, 325px); padding: 13px; }
+  .workspace .workspace-hero h2 { font-size: 1.3rem; }
+  .workspace-hero p { margin: 5px 0 9px; font-size: .88rem; }
+  .workspace-quick a { padding-inline: 8px; }
+}
