@@ -14,7 +14,7 @@
       "location": "[variables('location')]",
       "properties": {
         "appLogsConfiguration": {
-          "destination": "none"
+          "destination": null
         },
         "workloadProfiles": [
           {
