@@ -22,15 +22,29 @@
       </nav>
     </div>
   </header>
-  <main class="container discovery profile-layout">
+  <main data-guide-screen="profile" class="container discovery profile-layout">
     {% if profile.display_name %}
     <section class="profile-photo" aria-label="Profile photo">
-      <img id="avatar-photo" width="64" height="64" alt="Your profile photo"{% if profile.avatar_url %} src="{{ profile.avatar_url }}"{% else %} hidden{% endif %}>
+      <button type="button" class="profile-photo-picker" data-avatar-upload="{{ csrf }}" aria-label="Change profile photo" hidden>
+        <img id="avatar-photo" width="64" height="64" alt=""{% if profile.avatar_url %} src="{{ profile.avatar_url }}"{% else %} hidden{% endif %}>
+        <span id="avatar-initial"{% if profile.avatar_url %} hidden{% endif %} aria-hidden="true">{{ profile.display_name[0] | upper }}</span>
+        <span class="profile-camera" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h4l2-3h4l2 3h4v13H4z"/><circle cx="12" cy="13" r="3"/></svg></span>
+      </button>
       <div>
         <input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-        <button class="secondary" type="button" data-avatar-upload="{{ csrf }}" hidden>Choose profile photo</button>
+        <strong>Profile photo</strong><p>Tap the photo to choose one from your gallery.</p>
         <p id="avatar-status" role="status"></p>
       </div>
+      <dialog class="avatar-review" aria-labelledby="avatar-review-title">
+        <h2 id="avatar-review-title">Preview profile photo</h2>
+        <img id="avatar-preview" width="144" height="144" alt="Selected profile photo">
+        <p>This is how your photo will appear in the app.</p>
+        <p id="avatar-review-status" role="status"></p>
+        <div class="setup-actions">
+          <button class="secondary" type="button" data-avatar-cancel>Cancel</button>
+          <button class="action" type="button" data-avatar-save>Save photo</button>
+        </div>
+      </dialog>
     </section>
     {% endif %}
     <form method="post" class="profile-form"{% if not profile %} data-creator-setup{% endif %}>
@@ -71,8 +85,14 @@
         {% set samples = profile.portfolio | default([]) %}
         <div class="profile-fields">
           <label>Work sample 1<input type="url" name="portfolio" maxlength="1024" placeholder="https://…" value="{{ samples[0] if samples[0] is defined and not samples[0].startswith('/') else '' }}"></label>
-          <label>Profile photo link<input type="url" name="avatar_url" maxlength="1024" placeholder="https://…" value="{{ '' if profile.is_demo and profile.avatar_url and profile.avatar_url.startswith('/') else ((profile.avatar_url | default('')) or '') }}"></label>
+
         </div>
+        <details>
+          <summary>Use a photo link instead</summary>
+          <div class="profile-fields">
+            <label>Profile photo link<input type="url" name="avatar_url" maxlength="1024" placeholder="https://…" value="{{ profile.avatar_url if profile.avatar_url and profile.avatar_url.startswith('https://') else '' }}"></label>
+          </div>
+        </details>
         <details{% if samples|length > 1 and not profile.is_demo %} open{% endif %}>
           <summary>Add more work samples</summary>
           <div class="profile-fields">{% for index in range(1, 5) %}
@@ -92,5 +112,6 @@
     </form>
   </main>
 {% set creator_section = "profile" %}{% include "creator-mobile-nav.html" %}
+{% include "page-guide.html" %}
 </body>
 </html>

@@ -49,7 +49,8 @@ def save_profile(connection, user_id, profile: Profile) -> None:
         VALUES (%s, %s, %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, %s,
                 %s, %s, %s, %s, %s, %s, %s)
         ON CONFLICT (user_id) DO UPDATE SET
-            display_name = excluded.display_name, locality = excluded.locality, avatar_url = coalesce(excluded.avatar_url, CASE WHEN creator_profiles.is_demo THEN creator_profiles.avatar_url END),
+            display_name = excluded.display_name, locality = excluded.locality, avatar_url = coalesce(excluded.avatar_url, CASE WHEN creator_profiles.is_demo OR creator_profiles.avatar_url LIKE '/creator/avatar/%%'
+                                      THEN creator_profiles.avatar_url END),
             service_center = excluded.service_center, travel_km = excluded.travel_km,
             niches = excluded.niches, languages = excluded.languages,
             video_rate_paise = excluded.video_rate_paise, post_rate_paise = excluded.post_rate_paise,

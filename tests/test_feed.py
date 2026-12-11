@@ -104,6 +104,14 @@ class FeedTests(CampaignFixture, unittest.TestCase):
         ).status_code, 204)
         avatar = f"/creator/avatar/{upload['id']}"
         self.assertIn(avatar, self.creator.get("/creator/profile").text)
+        save = self.post(self.creator, "/creator/profile", {
+            "display_name": "Updated creator", "locality": "Noida", "travel_km": 25,
+            "niches": "Product shoots", "languages": "Hindi", "video_rate": 2500,
+            "available_from": str(self.shoot), "available_until": str(self.shoot),
+            "avatar_url": "", "published": "true",
+        })
+        self.assertEqual(save.status_code, 303, save.text)
+        self.assertIn(avatar, self.creator.get("/creator/profile").text)
         self.assertEqual(self.business.get(avatar).headers["content-type"], "image/webp")
         self.assertNotIn(avatar, self.business.get("/feed").text)
         self.assertEqual(self.creator.get(f"/feed/media/{upload['id']}").status_code, 404)
