@@ -1,0 +1,37 @@
+digraph NearCollab {
+  graph [rankdir=TB, bgcolor="#f9fbf8", pad=".32", nodesep=".46", ranksep=".46", splines=polyline,
+    fontname="DejaVu Sans", labelloc=t, labeljust=l, fontsize=20,
+    label="NearCollab  |  Student-budget serverless pilot\nRequest routes and services for approval"];
+  node [shape=box, style="rounded,filled", color="#afc4b6", fillcolor="#ffffff",
+    fontname="DejaVu Sans", fontsize=11, fontcolor="#14382e", margin=".18,.14"];
+  edge [color="#456455", fontname="DejaVu Sans", fontsize=9, fontcolor="#30483e", arrowsize=.74];
+
+  visitor [label="Browser\nPages, chat and gallery\nResponsive images + browser cache", fillcolor="#eaf4df"];
+  subgraph cluster_azure {
+    label="Azure Southeast Asia  |  Launch services";
+    color="#a5bcac"; style=rounded; fontname="DejaVu Sans"; fontcolor="#14382e"; fontsize=12;
+    ingress [label="Container Apps ingress\nPublic HTTPS + HTTP autoscaling"];
+    app [label="FastAPI web container\nConsumption · 0–3 replicas\nBounded DB connections", fillcolor="#eaf4df"];
+    blob [label="Azure Blob Storage\nPrivate Hot LRS container\nQuarantine + published media"];
+    budget [label="Azure Cost Management\nBudget alerts + spending limit\nConfirm in subscription"];
+    ingress -> app [label="2  Wake or route"];
+    app -> blob [label="4  Check size and media\nAuthorize signed URLs"];
+      budget -> ingress [style=dotted, arrowhead=none, label="Tracks usage", constraint=false];
+    {rank=same; ingress; budget}
+  }
+
+  neon [label="Neon PostgreSQL + PostGIS\nSingapore on AWS · separate account\nPooled TLS · sleeps after 5 min idle"];
+  ghcr [label="GitHub + GHCR\nBuild and store web image\nRelease credentials stay out of image"];
+  mail [label="Transactional email provider\nOTP for sign-in · only on demand"];
+  jobs [label="Later if media volume needs it\nBlob event → Storage Queue → ACA job\nOne FFmpeg execution per work item", style="rounded,filled,dashed", fillcolor="#f2f5f2"];
+
+  visitor -> ingress [label="1  HTML, CSS, discovery, feed"];
+  app -> neon [label="3  Sessions and app data"];
+  visitor -> blob [label="5  Direct upload and playback via short-lived URLs", constraint=false];
+  app -> mail [label="Sign-in OTP"];
+  ghcr -> app [style=dashed, label="Pull image on deploy / cold start", constraint=false];
+  blob -> jobs [style=dashed, label="Optional migration"];
+  {rank=same; visitor; ghcr}
+  {rank=same; neon; mail}
+  ingress -> ghcr [style=invis, constraint=false];
+}

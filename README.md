@@ -150,4 +150,6 @@ The local app stores feed media in the local database. The SAM stack uses a priv
 
 ### Capacity testing and Azure staging
 
+For an initial low-traffic deployment, review the [student-budget Azure launch plan and routing diagram](docs/Azure-Student-Launch.md) before provisioning services. The earlier estimates describe sustained peak-traffic scenarios.
+
 The [capacity report](docs/Capacity-and-Azure.md) describes the measured load, resource use, Azure estimate and access checklist. Reproduce the benchmark on an isolated PostGIS database with `scripts/load-fixtures.sql` and `scripts/loadtest.py`. The Azure `worker` image includes FFmpeg. Build it with `docker build --target worker .`. Start `python -m app.features.feed.video_worker` as a separate container before enabling `FEED_VIDEO_WORKER=1` on the web service.
