@@ -4,15 +4,20 @@ from base64 import urlsafe_b64encode
 from functools import partial
 from hashlib import sha256
 import json
+import logging
 import os
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
+import urllib3
 from google.auth import exceptions
 from google.auth.transport.urllib3 import Request as GoogleRequest
 from google.oauth2 import id_token
 
 from app.features.identity.domain import SignInError
+
+logger = logging.getLogger(__name__)
+verification_request = partial(GoogleRequest(urllib3.PoolManager()), timeout=8)
 
 
 def configuration() -> tuple[str, str, str] | None:
@@ -49,6 +54,11 @@ def claims(config: tuple[str, str, str], code: str, verifier: str) -> dict:
     try:
         with urlopen(request, timeout=8) as response:
             encoded = json.load(response)["id_token"]
-        return id_token.verify_oauth2_token(encoded, partial(GoogleRequest(), timeout=8), audience=client)
-    except (OSError, KeyError, TypeError, ValueError, exceptions.GoogleAuthError):
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        logger.warning("Google token exchange failed (%s)", type(error).__name__)
+        raise SignInError("Google sign-in could not be verified. Try again or use email.") from None
+    try:
+        return id_token.verify_oauth2_token(encoded, verification_request, audience=client)
+    except (TypeError, ValueError, exceptions.GoogleAuthError) as error:
+        logger.warning("Google ID token verification failed (%s)", type(error).__name__)
         raise SignInError("Google sign-in could not be verified. Try again or use email.") from None

@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import logging
 import os
 import secrets
 import smtplib
@@ -9,6 +10,8 @@ from psycopg import OperationalError
 from app.db.connection import connect
 from app.features.identity import google, infrastructure as store
 from app.features.identity.domain import ROLES, SignInError, normalize_email
+
+logger = logging.getLogger(__name__)
 
 
 def _otp_digest(value: str) -> str:
@@ -34,7 +37,8 @@ def request_code(email: str, client: str) -> str:
             store.send_code(email, code)
     except SignInError:
         raise
-    except (KeyError, ValueError, OSError, OperationalError, smtplib.SMTPException):
+    except (KeyError, ValueError, OSError, OperationalError, smtplib.SMTPException) as error:
+        logger.warning("Email sign-in code delivery failed (%s)", type(error).__name__)
         raise SignInError("Code delivery is unavailable. Try again later.") from None
     return challenge
 

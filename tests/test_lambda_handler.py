@@ -65,7 +65,12 @@ class FoundationTests(unittest.TestCase):
             "GOOGLE_REDIRECT_URI": "https://example.test/sign-in/google-callback",
         }
         with patch.dict("os.environ", env):
-            self.assertIn("Continue with Google", request("/create-account")["body"])
+            signup = request("/create-account")["body"]
+            self.assertIn("Sign up with Google", signup)
+            self.assertIn("Send verification code", signup)
+            self.assertIn("Hire local creators", signup)
+            self.assertIn("Get booked by brands", signup)
+            self.assertIn("Continue with Google", request("/sign-in")["body"])
             self.assertEqual(request("/static/google-sign-in.png")["statusCode"], 200)
         with patch.dict("os.environ", {"GOOGLE_CLIENT_ID": ""}):
             self.assertNotIn("Continue with Google", request("/sign-in")["body"])

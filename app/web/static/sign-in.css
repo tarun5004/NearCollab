@@ -122,6 +122,23 @@
 .sign-out-actions .sign-in-action, .sign-out-actions .secondary { margin: 0; }
 
 .auth-description { margin: 9px 0 15px; color: var(--muted); }
+.signup-roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.signup-roles li {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-hover);
+  font-size: .82rem;
+  line-height: 1.4;
+}
+.signup-roles span { display: block; color: var(--muted); }
 .auth-field-label { display: block; margin-bottom: 6px; font-size: .875rem; font-weight: 750; }
 .auth-support { padding-top: 9px; margin-top: 14px; border-top: 1px solid var(--line); font-size: .86rem; }
 .auth-support a { display: inline-flex; min-height: 44px; align-items: center; color: var(--accent-ink); }

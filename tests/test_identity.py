@@ -1,13 +1,20 @@
+from io import BytesIO
+import json
 import os
 import re
 import secrets
+import time
 import unittest
 from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+from google.auth import crypt, jwt
+import rsa
+import urllib3
 
 from app.db.connection import connect
+from app.features.identity import google
 from app.features.identity.domain import SignInError, normalize_email
 from app.main import app
 
@@ -19,6 +26,26 @@ class EmailValidationTests(unittest.TestCase):
     def test_rejects_header_injection(self):
         with self.assertRaises(SignInError):
             normalize_email("owner@example.com\nBcc: other@example.com")
+
+
+class GoogleProviderTests(unittest.TestCase):
+    def test_token_verification_fetches_certificates_with_a_transport(self):
+        config = ("test-client", "test-only", "https://testserver/sign-in/google-callback")
+        public_key, private_key = rsa.newkeys(2048)
+        signer = crypt.RSASigner.from_string(private_key.save_pkcs1(), key_id="test-key")
+        now = int(time.time())
+        claims = {"iss": "https://accounts.google.com", "aud": config[0], "iat": now, "exp": now + 300,
+                  "sub": "test-subject", "nonce": "test-nonce"}
+        token = jwt.encode(signer, claims).decode()
+        exchange = BytesIO(json.dumps({"id_token": token}).encode())
+        keys = json.dumps({"test-key": public_key.save_pkcs1().decode()}).encode()
+        with patch.object(google, "urlopen", return_value=exchange), patch(
+            "urllib3.PoolManager.request", return_value=urllib3.HTTPResponse(body=keys, status=200),
+        ) as certificates:
+            self.assertEqual(google.claims(config, "test-code", "test-verifier"), claims)
+
+        certificates.assert_called_once()
+        self.assertEqual(urlsplit(certificates.call_args.args[1]).hostname, "www.googleapis.com")
 
 
 @unittest.skipUnless(os.getenv("NEARCOLLAB_INTEGRATION_DATABASE_URL"), "set a disposable test database URL")
@@ -108,8 +135,24 @@ class SignInTests(unittest.TestCase):
     def test_create_account_uses_verified_email_and_role_selection(self):
         self.assertIn("Create an account", self.client.get("/create-account").text)
         self.assertEqual(self.post("/create-account", email=self.email).headers["location"], "/sign-in/verify")
+        self.assertIn("Verify your email", self.client.get("/sign-in/verify").text)
         code = self.send_code.call_args.args[1]
         self.assertEqual(self.post("/sign-in/verify", code=code).headers["location"], "/sign-in/role")
+        self.assertNotIn("nearcollab_signup", self.client.cookies)
+
+    def test_google_signup_cancellation_keeps_the_create_account_screen(self):
+        config = {
+            "GOOGLE_CLIENT_ID": "test-client", "GOOGLE_CLIENT_SECRET": "test-only",
+            "GOOGLE_REDIRECT_URI": "https://testserver/sign-in/google-callback",
+        }
+        with patch.dict(os.environ, config):
+            self.client.get("/create-account")
+            response = self.post("/sign-in/google", creating=1)
+            params = parse_qs(urlsplit(response.headers["location"]).query)
+            callback = self.client.get("/sign-in/google-callback", params={"state": params["state"][0]})
+            self.assertEqual(callback.status_code, 400)
+            self.assertIn("Create an account", callback.text)
+            self.assertIn("Google sign-in was cancelled", callback.text)
 
     def test_google_callback_binds_browser_uses_nonce_and_links_existing_user(self):
         email = f"{secrets.token_hex(8)}@gmail.com"

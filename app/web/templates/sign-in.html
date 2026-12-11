@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% set heading = {"email": "Create an account" if creating else "Enter your email", "otp": "Enter OTP", "role": "Continue as", "signout": "Sign out?"}[step] %}
+  {% set heading = {"email": "Create an account" if creating else "Enter your email", "otp": "Verify your email" if creating else "Enter OTP", "role": "Continue as", "signout": "Sign out?"}[step] %}
   <title>{{ heading }} · NearCollab</title>
   <link rel="stylesheet" href="/static/landing.css">
   <link rel="stylesheet" href="/static/sign-in.css">
@@ -16,16 +16,23 @@
   <main data-guide-screen="signIn" class="sign-in-card" aria-labelledby="step-title">
     <a class="wordmark" href="/">NearCollab</a>
     {% if step in ("email", "otp") %}
-    <a class="back" href="{{ '/' if step == 'email' else '/sign-in' }}" aria-label="Go back">←</a>
+    <a class="back" href="{{ '/' if step == 'email' else '/create-account' if creating else '/sign-in' }}" aria-label="Go back">←</a>
     {% endif %}
     <h1 id="step-title">{{ heading }}</h1>
     {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
     {% if step == "email" %}
-      <p class="auth-description">{% if creating %}Verify your email, then choose Business or Creator.{% elif intent_role == 'creator' %}Sign in to set up your creator profile.{% elif intent_role == 'business' %}Sign in to continue your campaign.{% else %}We’ll email you a six-digit sign-in code.{% endif %}</p>
+      <p class="auth-description">{% if creating %}First, verify your email. Then choose how you’ll use NearCollab.{% elif intent_role == 'creator' %}Sign in to set up your creator profile.{% elif intent_role == 'business' %}Sign in to continue your campaign.{% else %}We’ll email you a six-digit sign-in code.{% endif %}</p>
+      {% if creating %}
+      <ul class="signup-roles" aria-label="Account types you can choose after verification">
+        <li><strong>Business / Shop</strong><span>Hire local creators</span></li>
+        <li><strong>Creator</strong><span>Get booked by brands</span></li>
+      </ul>
+      {% endif %}
       {% if google_available %}
       <form action="/sign-in/google" method="post">
         <input type="hidden" name="csrf" value="{{ csrf }}">
-        <button class="google-action"><img src="/static/google-sign-in.png" width="18" height="18" alt="">Continue with Google</button>
+        {% if creating %}<input type="hidden" name="creating" value="1">{% endif %}
+        <button class="google-action"><img src="/static/google-sign-in.png" width="18" height="18" alt="">{{ 'Sign up with Google' if creating else 'Continue with Google' }}</button>
       </form>
       <p class="auth-divider">or use email</p>
       {% endif %}
@@ -36,7 +43,7 @@
           <span aria-hidden="true">✉</span>
           <input type="email" id="email" name="email" value="{{ email | default('') }}" maxlength="254" autocomplete="email" required placeholder="owner@example.com">
         </div>
-        <button class="sign-in-action">{{ 'Verify email' if creating else 'Send code' }}</button>
+        <button class="sign-in-action">{{ 'Send verification code' if creating else 'Send code' }}</button>
       </form>
       <p class="auth-switch">
         {% set next_target = request.query_params.get('next') if intent_role else none %}
@@ -53,7 +60,7 @@
       </form>
       {% endif %}
     {% elif step == "otp" %}
-      <p>We sent a code to <strong>{{ pending.email }}</strong>.</p>
+      <p>We sent a six-digit code to <strong>{{ pending.email }}</strong>.</p>
       <form action="/sign-in/verify" method="post">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <label class="visually-hidden" for="code">Six-digit code</label>
