@@ -1,3 +1,8 @@
+import os
+from collections import OrderedDict
+from threading import Lock
+from time import monotonic
+
 from app.features.creators.domain import PAGE_SIZE, Profile, Search
 from app.localities import LOCALITIES
 
@@ -66,7 +71,31 @@ def save_profile(connection, user_id, profile: Profile) -> None:
         )
 
 
+_first_pages = OrderedDict()
+_search_cache_lock = Lock()
+
+
 def nearby(connection, filters: Search, cursor, creator_id=None):
+    ttl = min(30, int(os.getenv("PUBLIC_SEARCH_CACHE_SECONDS", "0")))
+    if ttl <= 0 or cursor or creator_id:
+        return _nearby(connection, filters, cursor, creator_id)
+    key = (connection.info.dbname, connection.info.host, connection.info.port, filters.model_dump_json())
+    now = monotonic()
+    with _search_cache_lock:
+        cached = _first_pages.get(key)
+        if cached and cached[0] > now:
+            _first_pages.move_to_end(key)
+            return [row.copy() for row in cached[1]]
+    matches = _nearby(connection, filters, cursor)
+    with _search_cache_lock:
+        _first_pages[key] = (now + ttl, matches)
+        _first_pages.move_to_end(key)
+        if len(_first_pages) > 256:
+            _first_pages.popitem(last=False)
+    return [row.copy() for row in matches]
+
+
+def _nearby(connection, filters: Search, cursor, creator_id=None):
     longitude, latitude = LOCALITIES[filters.locality]
     # The ordering key uses the distance shown in the UI so the cursor cannot expose finer location data.
     return connection.execute(

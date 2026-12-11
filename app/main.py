@@ -1,5 +1,7 @@
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from psycopg_pool import PoolTimeout, TooManyRequests
 
 from app.features.bookings.presentation import router as bookings_router
 from app.features.campaigns.presentation import router as campaigns_router
@@ -21,3 +23,13 @@ app.include_router(campaigns_router)
 app.include_router(notifications_router)
 app.include_router(bookings_router)
 app.include_router(payments_router)
+
+
+@app.exception_handler(PoolTimeout)
+@app.exception_handler(TooManyRequests)
+def database_busy(request, error):
+    return JSONResponse(
+        {"detail": "NearCollab is busy. Try again in a few seconds."},
+        status_code=503,
+        headers={"Retry-After": "3", "Cache-Control": "no-store"},
+    )
