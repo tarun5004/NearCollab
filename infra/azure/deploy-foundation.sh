@@ -23,14 +23,23 @@ if [[ -z "$environment_id" ]]; then
 fi
 
 if [[ -n "$environment_id" ]]; then
-  IFS=$'\t' read -r name region state < <(az resource show --ids "$environment_id" \
+  az resource show --ids "$environment_id" \
     --api-version 2024-03-01 \
-    --query '[name, location, properties.provisioningState]' --output tsv)
-  if [[ "$state" != Succeeded ]]; then
-    printf 'Container Apps environment %s is %s. Select a ready environment.\n' "$name" "$state" >&2
-    exit 1
-  fi
-  printf 'Reusing Container Apps environment %s in %s.\n' "$name" "$region"
+    --query '{name:name, region:location, state:properties.provisioningState, publicNetworkAccess:properties.publicNetworkAccess, internal:properties.vnetConfiguration.internal}' \
+    --output json | python3 -c '
+import json
+import sys
+
+environment = json.load(sys.stdin)
+name = environment["name"]
+region = environment["region"]
+state = environment["state"] or "unknown"
+if state != "Succeeded":
+    sys.exit(f"Container Apps environment {name} in {region} reported state {state}.")
+print(f"Reusing Container Apps environment {name} in {region}.")
+if environment.get("internal") or environment.get("publicNetworkAccess") == "Disabled":
+    print("Existing environment uses private ingress. A public demo URL needs a different ingress setup.")
+'
 else
   printf 'No existing Container Apps environment found. Validating a new Consumption environment in East Asia.\n'
 fi
