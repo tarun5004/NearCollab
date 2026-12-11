@@ -1,6 +1,12 @@
 {
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
   "contentVersion": "1.0.0.0",
+  "parameters": {
+    "existingContainerAppsEnvironmentId": {
+      "type": "string",
+      "defaultValue": ""
+    }
+  },
   "variables": {
     "location": "eastasia",
     "environmentName": "cae-nearcollab-staging",
@@ -8,6 +14,7 @@
   },
   "resources": [
     {
+      "condition": "[empty(parameters('existingContainerAppsEnvironmentId'))]",
       "type": "Microsoft.App/managedEnvironments",
       "apiVersion": "2024-03-01",
       "name": "[variables('environmentName')]",
@@ -67,5 +74,15 @@
         }
       }
     }
-  ]
+  ],
+  "outputs": {
+    "containerAppsEnvironmentId": {
+      "type": "string",
+      "value": "[if(empty(parameters('existingContainerAppsEnvironmentId')), resourceId('Microsoft.App/managedEnvironments', variables('environmentName')), parameters('existingContainerAppsEnvironmentId'))]"
+    },
+    "storageAccountName": {
+      "type": "string",
+      "value": "[variables('storageName')]"
+    }
+  }
 }
