@@ -1,3 +1,5 @@
+import { prepareMedia, reserve, transfer, publish } from "./media-upload.js";
+
 const composer = document.querySelector("#feed-composer");
 const picker = document.querySelector("#feed-picker");
 const pickerLabel = document.querySelector("#feed-picker-label");
@@ -6,10 +8,6 @@ const preview = document.querySelector("#feed-preview");
 const caption = document.querySelector("#feed-caption");
 const status = document.querySelector("#feed-status");
 const submit = composer.querySelector('button[type="submit"]');
-const mimeTypes = new Map([
-  ["jpg", "image/jpeg"], ["jpeg", "image/jpeg"], ["png", "image/png"], ["webp", "image/webp"],
-  ["mp4", "video/mp4"], ["mov", "video/quicktime"],
-]);
 const csrf = { "X-CSRF-Token": composer.dataset.csrf };
 let objectUrl;
 let selection;
@@ -35,26 +33,27 @@ function renderSelection() {
   preview.append(media);
 }
 
-async function checked(response) {
-  if (response.ok) return response;
-  const body = await response.json().catch(() => null);
-  const error = new Error(typeof body?.detail === "string" ? body.detail : "Couldn’t post your media. Try again.");
-  error.status = response.status;
-  throw error;
-}
-
 composer.hidden = false;
 picker.addEventListener("click", () => input.click());
-input.addEventListener("change", () => {
+input.addEventListener("change", async () => {
   const file = input.files[0];
   if (!file) return;
-  const types = new Set(mimeTypes.values());
-  const type = types.has(file.type) ? file.type : mimeTypes.get(file.name.split(".").at(-1).toLowerCase());
+  picker.disabled = submit.disabled = true;
+  status.textContent = "Preparing media…";
   upload = null;
-  selection = type && file.size > 0 && file.size <= 25 * 1024 * 1024 ? { file, type } : null;
-  status.textContent = selection ? file.name : "Choose a JPG, PNG, WebP, MP4 or MOV file up to 25 MiB.";
   input.value = "";
-  renderSelection();
+  try {
+    selection = await prepareMedia(file);
+    status.textContent = selection.file.size < file.size
+      ? `Photo optimized · ${Math.ceil(selection.file.size / 1024)} KiB`
+      : file.name;
+  } catch (error) {
+    selection = null;
+    status.textContent = error.message;
+  } finally {
+    picker.disabled = false;
+    renderSelection();
+  }
 });
 
 composer.addEventListener("submit", async (event) => {
@@ -65,27 +64,17 @@ composer.addEventListener("submit", async (event) => {
   try {
     const text = caption.value.trim();
     if (!upload || upload.caption !== text) {
-      const response = await checked(await fetch("/feed/uploads", {
-        method: "POST",
-        headers: { ...csrf, "Content-Type": "application/json" },
-        body: JSON.stringify({ caption: text, media_type: selection.type, size: selection.file.size }),
-      }));
-      upload = { ...await response.json(), caption: text };
+      upload = { ...await reserve(selection, text, csrf), caption: text };
     }
     if (!upload.transferred) {
       status.textContent = "Sending your media…";
-      if (upload.fields) {
-        const fields = new FormData();
-        Object.entries(upload.fields).forEach(([key, value]) => fields.append(key, value));
-        fields.append("file", selection.file);
-        await checked(await fetch(upload.url, { method: "POST", body: fields }));
-      } else {
-        await checked(await fetch(upload.url, { method: "PUT", headers: csrf, body: selection.file }));
-      }
+      await transfer(upload, selection, csrf);
       upload.transferred = true;
     }
     status.textContent = "Checking your media…";
-    await checked(await fetch(`/feed/uploads/${upload.id}/publish`, { method: "POST", headers: csrf }));
+    await publish(upload, csrf, () => {
+      status.textContent = "Compressing your video. It will appear in the feed when it’s ready.";
+    });
     window.location.assign("/feed?posted=1");
   } catch (error) {
     if (error.status === 403 || error.status === 404) upload = null;

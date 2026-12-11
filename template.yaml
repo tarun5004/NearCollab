@@ -173,6 +173,12 @@ Resources:
             ApiId: !Ref FoundationApi
             Path: /creator/profile
             Method: ANY
+        CreatorAvatar:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /creator/avatar/{id}
+            Method: GET
         CampaignList:
           Type: HttpApi
           Properties:

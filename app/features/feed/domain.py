@@ -1,6 +1,6 @@
 from io import BytesIO
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 MEDIA_TYPES = {
     "image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP",
@@ -28,9 +28,7 @@ def validate_content(content, media_type, size):
     try:
         if media_type.startswith("image/"):
             with Image.open(BytesIO(content)) as image:
-                if image.format != MEDIA_TYPES[media_type] or image.width * image.height > MAX_IMAGE_PIXELS:
-                    raise ValueError
-                image.load()
+                _check_photo(image, media_type)
             return
         with BytesIO(content) as video:
             boxes = _video_boxes(video, len(content))
@@ -78,3 +76,28 @@ def _video_boxes(video, limit, collect=None):
             found.setdefault(name, (body, end))
         video.seek(end)
     raise ValueError
+
+
+def _check_photo(image, media_type):
+    if image.format != MEDIA_TYPES[media_type] or image.width * image.height > MAX_IMAGE_PIXELS:
+        raise ValueError
+    image.load()
+
+
+def optimize_image(content, media_type, avatar=False):
+    edge = 640 if avatar else 1600
+    try:
+        with Image.open(BytesIO(content)) as original:
+            _check_photo(original, media_type)
+            if not avatar and len(content) < 180 * 1024:
+                return content, media_type
+            image = ImageOps.exif_transpose(original)
+            image.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+            if image.mode not in ("RGB", "RGBA"):
+                image = image.convert("RGBA" if "transparency" in image.info else "RGB")
+            result = BytesIO()
+            image.save(result, "WEBP", quality=80 if avatar else 82, method=3)
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as error:
+        raise FeedError("This file could not be verified as the selected photo.") from error
+    optimized = result.getvalue()
+    return (optimized, "image/webp") if avatar or len(optimized) < len(content) else (content, media_type)

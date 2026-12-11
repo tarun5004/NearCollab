@@ -12,6 +12,7 @@ from PIL import Image
 
 from app.db.connection import connect
 from app.features.feed import infrastructure as store
+from app.features.feed.video_worker import process_one
 from app.features.feed.domain import FeedError, validate_content
 from app.main import app
 from test_campaigns import CampaignFixture
@@ -91,6 +92,46 @@ class FeedTests(CampaignFixture, unittest.TestCase):
             self.assertEqual(sample.content, image[:8])
         feed = self.creator.get("/feed")
         self.assertEqual(feed.text.count("&lt;b&gt;New work&lt;/b&gt;"), 2)
+
+    def test_profile_photo_is_optimized_and_kept_out_of_feed(self):
+        image = photo()
+        payload = {"caption": "", "purpose": "avatar", "media_type": "image/png", "size": len(image)}
+        self.assertEqual(self.business.post("/feed/uploads", headers=self.owner_token, json=payload).status_code, 403)
+        upload = self.creator.post("/feed/uploads", headers=self.creator_token, json=payload).json()
+        self.assertEqual(self.creator.put(upload["url"], content=image, headers=self.creator_token).status_code, 204)
+        self.assertEqual(self.creator.post(
+            f"/feed/uploads/{upload['id']}/publish", headers=self.creator_token,
+        ).status_code, 204)
+        avatar = f"/creator/avatar/{upload['id']}"
+        self.assertIn(avatar, self.creator.get("/creator/profile").text)
+        self.assertEqual(self.business.get(avatar).headers["content-type"], "image/webp")
+        self.assertNotIn(avatar, self.business.get("/feed").text)
+        self.assertEqual(self.creator.get(f"/feed/media/{upload['id']}").status_code, 404)
+        with connect() as connection:
+            connection.execute("UPDATE creator_profiles SET published = false WHERE user_id = %s", (self.creator_id,))
+        self.assertEqual(self.business.get(avatar).status_code, 404)
+        self.assertEqual(self.creator.get(avatar).status_code, 200)
+
+    def test_video_is_hidden_until_worker_finishes(self):
+        def box(tag, body):
+            return (len(body) + 8).to_bytes(4, "big") + tag + body
+
+        video = (box(b"ftyp", b"isom") + box(b"mdat", b"video bytes")
+                 + box(b"moov", box(b"trak", box(b"mdia", box(b"hdlr", b"\0" * 8 + b"vide")))))
+        payload = {"caption": "Queued clip", "media_type": "video/mp4", "size": len(video)}
+        upload = self.creator.post("/feed/uploads", headers=self.creator_token, json=payload).json()
+        path = f"/feed/uploads/{upload['id']}"
+        self.assertEqual(self.creator.put(upload["url"], content=video, headers=self.creator_token).status_code, 204)
+        with patch.dict(os.environ, {"FEED_VIDEO_WORKER": "1"}):
+            self.assertEqual(self.creator.post(f"{path}/publish", headers=self.creator_token).status_code, 202)
+            self.assertEqual(self.creator.post(f"{path}/publish", headers=self.creator_token).status_code, 202)
+        self.assertEqual(self.business.get(path).status_code, 404)
+        self.assertEqual(self.creator.get(path).json()["state"], "processing")
+        self.assertNotIn("Queued clip", self.business.get("/feed").text)
+        with patch("app.features.feed.video_worker.transcode", return_value=(video, "video/mp4")):
+            self.assertTrue(process_one())
+        self.assertEqual(self.creator.get(path).json()["state"], "published")
+        self.assertIn("Queued clip", self.business.get("/feed").text)
 
     def test_keyset_page_has_no_overlap(self):
         with connect() as connection:

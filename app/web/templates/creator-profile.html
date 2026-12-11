@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/static/creator-profile.css">
   {% if not profile %}<script src="/static/creator-setup.js" defer></script>{% endif %}
   <link rel="stylesheet" href="/static/interior.css">
+  {% if profile.display_name %}<script type="module" src="/static/creator-avatar-upload.js"></script>{% endif %}
 </head>
 <body>
   <header class="site-header">
@@ -22,6 +23,16 @@
     </div>
   </header>
   <main class="container discovery profile-layout">
+    {% if profile.display_name %}
+    <section class="profile-photo" aria-label="Profile photo">
+      <img id="avatar-photo" width="64" height="64" alt="Your profile photo"{% if profile.avatar_url %} src="{{ profile.avatar_url }}"{% else %} hidden{% endif %}>
+      <div>
+        <input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <button class="secondary" type="button" data-avatar-upload="{{ csrf }}" hidden>Choose profile photo</button>
+        <p id="avatar-status" role="status"></p>
+      </div>
+    </section>
+    {% endif %}
     <form method="post" class="profile-form"{% if not profile %} data-creator-setup{% endif %}>
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <header class="setup-heading">
