@@ -148,6 +148,10 @@ Run the migrations before opening `/feed` from a signed-in creator or business w
 
 The local app stores feed media in the local database. The SAM stack uses a private S3 bucket. Set `FeedMediaOrigin` to the exact serving origin, including scheme and any custom port, when configuring a stack. The member feed and its media require sign-in.
 
+### User experience research
+
+The [user experience research and redesign report](docs/User-Experience-Research.md) covers both marketplace roles, mobile usability and the proposed pilot tasks.
+
 ### Capacity testing and Azure staging
 
 For an initial low-traffic deployment, review the [student-budget Azure launch plan and routing diagram](docs/Azure-Student-Launch.md) before provisioning services. The earlier estimates describe sustained peak-traffic scenarios.
