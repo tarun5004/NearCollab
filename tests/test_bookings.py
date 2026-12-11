@@ -78,6 +78,25 @@ class BookingTests(BookingFixture, unittest.TestCase):
             ).fetchone()["count"]
         self.assertEqual(count, 1)
 
+    def test_json_message_receipt_can_be_retried_without_duplicate(self):
+        self.reserve()
+        self.simulate_confirmed_capture()
+        path = f"{self.room}/messages"
+        key = str(uuid4())
+        csrf = self.business.cookies["nearcollab_csrf"]
+        headers = {"Accept": "application/json"}
+        data = {"csrf": csrf, "body": "Can we shoot at noon?", "request_id": key}
+        for _ in range(2):
+            receipt = self.business.post(path, data=data, headers=headers)
+            self.assertEqual(receipt.status_code, 200)
+            self.assertNotEqual(str(UUID(receipt.json()["next_request_id"])), key)
+        messages = self.creator.get(path).json()["messages"]
+        self.assertEqual([message["body"] for message in messages], ["Can we shoot at noon?"])
+        listing = self.creator.get("/bookings").text
+        self.assertIn("Agreed payout", listing)
+        self.assertIn("₹3,000", listing)
+        self.assertEqual(self.business.post(path, data={**data, "body": " "}, headers=headers).status_code, 400)
+
     def test_booking_revisions_delivery_and_asset_ownership(self):
         self.reserve()
         self.simulate_confirmed_capture()

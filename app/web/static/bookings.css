@@ -98,3 +98,20 @@
   .booking-track li { font-size: .68rem; }
   .booking-details .action, .booking-details .secondary { width: 100%; }
 }
+
+.chat-thread { max-height: min(48vh, 480px); overflow: auto; overscroll-behavior: contain; }
+.chat-message p { overflow-wrap: anywhere; }
+.message-composer [data-send-status] { grid-column: 1 / -1; margin: 0; font-size: .86rem; }
+.message-composer [data-send-status]:empty { display: none; }
+.message-composer button:disabled { opacity: .65; }
+@media (max-width: 760px) {
+  .booking-heading { margin-bottom: 8px; }
+  .booking-title-row { gap: 6px; }
+  .booking-person h1 { font-size: clamp(1.4rem, 6.5vw, 1.7rem); }
+  .booking-messages .chat-thread { max-height: min(40dvh, 315px); }
+  .booking-messages .message-composer textarea { font-size: 16px; }
+}
+
+.booking-summary { gap: 9px; align-items: start; }
+.booking-summary > div { min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.booking-summary .booking-summary-pay { flex: 0 1 auto; text-align: right; }

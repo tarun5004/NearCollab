@@ -17,12 +17,23 @@
 {% macro token() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
 {% set workspace_section = "bookings" %}
 {% include "workspace-header.html" %}
-<main class="container discovery">
+<main data-guide-screen="{{ 'booking' if screen == 'room' else 'bookings' }}" class="container discovery">
   {% if screen == "list" %}
     <section class="campaign-panel">
-      <h1>Bookings</h1>
+      <h1>{{ 'Bookings & payouts' if user.role == 'creator' else 'Bookings' }}</h1>
+      <p class="booking-muted">{{ 'Open a booking to check your work, payment progress and next action.' if user.role == 'creator' else 'Open a booking to coordinate the shoot, review drafts and track delivery.' }}</p>
       {% for booking in bookings %}
-        <a class="campaign-row" href="/bookings/{{ booking.id }}"><strong>{{ booking.project_title }}</strong><span>{{ booking.business_name }} · {{ booking.shoot_date.strftime('%d %b') }} · {{ labels[booking.status] }}</span></a>
+        <a class="campaign-row booking-summary" href="/bookings/{{ booking.id }}">
+          <div><strong>{{ booking.project_title }}</strong>
+            <span>{{ booking.business_name if user.role == 'creator' else booking.creator_name }} · {{ booking.shoot_date.strftime('%d %b') }}</span>
+            <span>{{ labels[booking.status] }}</span>
+          </div>
+          {% if user.role == 'creator' %}
+            <div class="booking-summary-pay"><strong>{{ money(booking.payout_paise) }}</strong>
+              <span>{{ 'Payout ' ~ booking.payout_state if booking.payout_state else 'Agreed payout' }}</span>
+            </div>
+          {% endif %}
+        </a>
       {% else %}<p>No bookings yet.</p>{% endfor %}
     </section>
   {% else %}
@@ -58,9 +69,9 @@
     <div class="booking-grid{% if tab == 'terms' %} terms-only{% endif %}">
       <div class="booking-main">
       <section class="campaign-panel booking-messages"{% if tab != "messages" %} hidden{% endif %}>
-        <div class="workspace-section-head"><h2>Messages</h2><a href="{{ room }}?tab=messages">Refresh conversation</a></div>
+        <div class="workspace-section-head"><h2>Messages</h2><a href="{{ room }}?tab=messages" data-chat-refresh>Refresh conversation</a></div>
         {% if chat_enabled %}
-          <div class="chat-thread" role="log" aria-label="Booking conversation"
+          <div class="chat-thread" role="log" aria-label="Booking conversation" tabindex="0"
             data-updates="{{ room }}/messages" data-cursor="{{ messages[-1].id if messages else 0 }}">
           {% for message in messages %}
             <article class="chat-message{% if message.author_id == user.id %} own{% endif %}">
@@ -76,6 +87,7 @@
           <form action="{{ room }}/messages" method="post" class="message-composer">
             {{ token() }}<input type="hidden" name="request_id" value="{{ message_request_id }}"><label>Send a message <textarea name="body" rows="2" maxlength="2000" required placeholder="Write a message…"></textarea></label>
             <button class="action">Send</button>
+            <p data-send-status class="booking-muted" role="status"></p>
           </form>
         {% else %}<p>Messages open after payment is confirmed.</p>{% endif %}
       </section>
@@ -146,5 +158,6 @@
   {% endif %}
 </main>
 {% include "workspace-mobile-nav.html" %}
+{% include "page-guide.html" %}
 </body>
 </html>

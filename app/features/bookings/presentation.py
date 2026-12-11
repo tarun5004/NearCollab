@@ -128,7 +128,23 @@ def send_message(
     request: Request, booking_id: UUID, body: Annotated[str, Form()],
     request_id: Annotated[UUID | None, Form()] = None,
 ):
-    return mutate(request, booking_id, bookings.send_message, body, request_id, tab="messages", feedback="message")
+    if "application/json" not in request.headers.get("accept", ""):
+        return mutate(request, booking_id, bookings.send_message, body, request_id, tab="messages", feedback="message")
+    user = viewer(request)
+    if user is None:
+        raise HTTPException(401, "Sign in again to send your message.")
+    if request_id is None:
+        raise HTTPException(422, "Refresh this conversation before sending a message.")
+    try:
+        bookings.send_message(booking_id, user["id"], body, request_id)
+    except LookupError as error:
+        raise HTTPException(404, "Conversation unavailable.") from error
+    except BookingError as error:
+        raise HTTPException(400, str(error)) from error
+    return JSONResponse(
+        {"next_request_id": str(uuid4())},
+        headers={"Cache-Control": "private, no-store"},
+    )
 
 
 @router.post("/bookings/{booking_id}/drafts", dependencies=CSRF)

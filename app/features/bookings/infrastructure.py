@@ -67,11 +67,13 @@ def start_booking(connection, campaign_id, invite_id, business_id):
 def list_bookings(connection, user_id):
     return connection.execute(
         """
-        SELECT b.id, b.status, t.project_title, t.business_name, t.creator_name, t.shoot_date, t.posting,
+        SELECT b.id, b.status, t.project_title, t.business_name, t.creator_name, t.shoot_date, t.posting, t.payout_paise,
+               p.status AS payout_state,
                EXISTS (
                    SELECT 1 FROM deliverables d WHERE d.booking_id = b.id AND d.kind = 'file'
                ) AS final_file_shared
         FROM bookings b JOIN terms_snapshots t ON t.booking_id = b.id
+        LEFT JOIN payouts p ON p.booking_id = b.id
         WHERE b.business_id = %(user)s OR (b.creator_id = %(user)s AND b.confirmed_at IS NOT NULL)
         ORDER BY b.created_at DESC LIMIT 100
         """,
