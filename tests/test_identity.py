@@ -2,6 +2,7 @@ import os
 import re
 import secrets
 import unittest
+from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -103,3 +104,83 @@ class SignInTests(unittest.TestCase):
         code = self.start_sign_in()
         self.post("/sign-in/verify", code=code)
         self.assertEqual(self.post("/sign-in/role", role="creator").headers["location"], "/creator/profile")
+
+    def test_create_account_uses_verified_email_and_role_selection(self):
+        self.assertIn("Create an account", self.client.get("/create-account").text)
+        self.assertEqual(self.post("/create-account", email=self.email).headers["location"], "/sign-in/verify")
+        code = self.send_code.call_args.args[1]
+        self.assertEqual(self.post("/sign-in/verify", code=code).headers["location"], "/sign-in/role")
+
+    def test_google_callback_binds_browser_uses_nonce_and_links_existing_user(self):
+        email = f"{secrets.token_hex(8)}@gmail.com"
+        with connect() as connection:
+            user = connection.execute(
+                "INSERT INTO users (email, role) VALUES (%s, 'creator') RETURNING id", (email,)
+            ).fetchone()
+        config = {
+            "GOOGLE_CLIENT_ID": "test-client", "GOOGLE_CLIENT_SECRET": "test-only",
+            "GOOGLE_REDIRECT_URI": "https://testserver/sign-in/google-callback",
+        }
+        with patch.dict(os.environ, config), patch("app.features.identity.google.claims") as verify:
+            self.client.get("/create-account", params={"next": "/creator/profile"})
+            response = self.post("/sign-in/google")
+            target = urlsplit(response.headers["location"])
+            params = parse_qs(target.query)
+            self.assertEqual(target.hostname, "accounts.google.com")
+            self.assertEqual(params["code_challenge_method"], ["S256"])
+            self.assertNotIn("client_secret", params)
+            callback = {"state": params["state"][0], "code": "test-code"}
+            with TestClient(app, base_url="https://testserver") as stranger:
+                self.assertEqual(stranger.get("/sign-in/google-callback", params=callback).status_code, 400)
+            verify.assert_not_called()
+
+            browser = self.client.cookies["nearcollab_google"]
+            verify.return_value = {
+                "sub": secrets.token_hex(10), "email": email, "email_verified": True, "nonce": params["nonce"][0],
+            }
+            response = self.client.get("/sign-in/google-callback", params=callback)
+            self.assertEqual(response.headers["location"], "/creator/profile")
+            self.assertIn("no-referrer", response.headers["referrer-policy"])
+            with connect() as connection:
+                linked = connection.execute("SELECT user_id FROM google_identities WHERE subject = %s",
+                                            (verify.return_value["sub"],)).fetchone()
+            self.assertEqual(linked["user_id"], user["id"])
+
+            self.client.get("/sign-in")
+            self.post("/sign-out")
+            self.client.cookies.set("nearcollab_google", browser)
+            self.assertEqual(self.client.get("/sign-in/google-callback", params=callback).status_code, 400)
+            verify.assert_called_once()
+
+    def test_google_rejects_untrusted_email_or_nonce(self):
+        config = {
+            "GOOGLE_CLIENT_ID": "test-client", "GOOGLE_CLIENT_SECRET": "test-only",
+            "GOOGLE_REDIRECT_URI": "https://testserver/sign-in/google-callback",
+        }
+        with patch.dict(os.environ, config), patch("app.features.identity.google.claims") as verify:
+            for email, matching_nonce in (("outside@example.test", True), ("creator@gmail.com", False)):
+                self.client.get("/sign-in")
+                params = parse_qs(urlsplit(self.post("/sign-in/google").headers["location"]).query)
+                verify.return_value = {
+                    "sub": secrets.token_hex(10), "email": email, "email_verified": True,
+                    "nonce": params["nonce"][0] if matching_nonce else "unexpected",
+                }
+                result = self.client.get("/sign-in/google-callback", params={"state": params["state"][0], "code": "test"})
+                self.assertEqual(result.status_code, 400)
+                self.assertNotIn("nearcollab_session", self.client.cookies)
+
+    def test_new_google_user_chooses_role(self):
+        config = {
+            "GOOGLE_CLIENT_ID": "test-client", "GOOGLE_CLIENT_SECRET": "test-only",
+            "GOOGLE_REDIRECT_URI": "https://testserver/sign-in/google-callback",
+        }
+        with patch.dict(os.environ, config), patch("app.features.identity.google.claims") as verify:
+            self.client.get("/create-account")
+            params = parse_qs(urlsplit(self.post("/sign-in/google").headers["location"]).query)
+            verify.return_value = {
+                "sub": secrets.token_hex(10), "email": f"{secrets.token_hex(8)}@gmail.com",
+                "email_verified": True, "nonce": params["nonce"][0],
+            }
+            result = self.client.get("/sign-in/google-callback", params={"state": params["state"][0], "code": "test"})
+            self.assertEqual(result.headers["location"], "/sign-in/role")
+            self.assertEqual(self.post("/sign-in/role", role="creator").headers["location"], "/creator/profile")

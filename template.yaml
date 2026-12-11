@@ -46,6 +46,16 @@ Parameters:
     Type: String
     NoEcho: true
     Default: ''
+  GoogleClientId:
+    Type: String
+    Default: ''
+  GoogleClientSecret:
+    Type: String
+    NoEcho: true
+    Default: ''
+  GoogleRedirectUri:
+    Type: String
+    Default: ''
 
 Conditions:
   EnableNotificationEmail: !Equals [!Ref SendNotificationEmails, 'true']
@@ -106,6 +116,9 @@ Resources:
           SMTP_FROM: !Ref SmtpFrom
           SMTP_USERNAME: !Ref SmtpUsername
           SMTP_PASSWORD: !Ref SmtpPassword
+          GOOGLE_CLIENT_ID: !Ref GoogleClientId
+          GOOGLE_CLIENT_SECRET: !Ref GoogleClientSecret
+          GOOGLE_REDIRECT_URI: !Ref GoogleRedirectUri
       Events:
         Home:
           Type: HttpApi
@@ -142,6 +155,12 @@ Resources:
           Properties:
             ApiId: !Ref FoundationApi
             Path: /sign-in/{step}
+            Method: ANY
+        CreateAccount:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FoundationApi
+            Path: /create-account
             Method: ANY
         Discover:
           Type: HttpApi

@@ -3,8 +3,10 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
+from psycopg import OperationalError
 
 from app.features.identity import application as identity
+from app.features.identity import google
 from app.features.identity.domain import SESSION_SECONDS, SignInError
 from app.features.workspace.application import load_workspace
 from app.web.security import CSRF_COOKIE, csrf_token, require_csrf, set_cookie
@@ -14,6 +16,7 @@ router = APIRouter()
 SESSION = "nearcollab_session"
 CHALLENGE = "nearcollab_otp"
 CONTINUE = "nearcollab_continue"
+GOOGLE_BROWSER = "nearcollab_google"
 CONTINUE_ROLES = {"/creator/profile": "creator", "/campaigns/new": "business"}
 CSRF = [Depends(require_csrf)]
 
@@ -59,6 +62,7 @@ def screen(request: Request, step: str, status_code: int = 200, **context):
         request,
         "workspace.html" if step == "account" else "sign-in.html",
         {"step": step, "csrf": token, "preview": identity.preview_enabled(),
+         "google_available": step == "email" and google.configuration() is not None,
          "intent_role": CONTINUE_ROLES.get(urlsplit(continuation(request)).path), **context},
         status_code=status_code,
         headers={"Cache-Control": "no-store"},
@@ -74,6 +78,7 @@ def screen(request: Request, step: str, status_code: int = 200, **context):
 
 
 @router.get("/sign-in")
+@router.get("/create-account", name="create_account")
 def sign_in(request: Request):
     user = viewer(request)
     if user:
@@ -83,26 +88,71 @@ def sign_in(request: Request):
         if target := continuation(request):
             set_cookie(response, CONTINUE, target, 1800)
         return response
-    return screen(request, "email")
+    return screen(request, "email", creating=request.url.path == "/create-account")
 
 
-def send(request: Request, email: str, pending=None):
+def send(request: Request, email: str, pending=None, *, creating=False):
     try:
         challenge = identity.request_code(email, request.client.host if request.client else "unknown")
     except SignInError as error:
         if pending:
             return screen(request, "otp", 400, pending=pending, error=str(error))
-        return screen(request, "email", 400, email=email, error=str(error))
+        return screen(request, "email", 400, email=email, error=str(error), creating=creating)
     response = redirect("/sign-in/verify")
     set_cookie(response, CHALLENGE, challenge, 600)
     return response
 
 
 @router.post("/sign-in", dependencies=CSRF)
+@router.post("/create-account", dependencies=CSRF, name="request_account_code")
 def request_code(request: Request, email: Annotated[str, Form(max_length=254)]):
     if viewer(request):
         return redirect("/sign-in")
-    return send(request, email)
+    return send(request, email, creating=request.url.path == "/create-account")
+
+
+def signed_in(request: Request, token: str, user):
+    response = continue_after_sign_in(request, user["role"]) if user["role"] else redirect("/sign-in/role")
+    set_cookie(response, SESSION, token, SESSION_SECONDS)
+    response.delete_cookie(CHALLENGE)
+    return response
+
+
+@router.post("/sign-in/google", dependencies=CSRF)
+def start_google(request: Request):
+    if not (config := google.configuration()):
+        return screen(request, "email", 503, error="Google sign-in is unavailable. Use email to continue.")
+    try:
+        if viewer(request):
+            return redirect("/sign-in")
+        browser, authorization = identity.begin_google_sign_in(config)
+    except OperationalError:
+        return screen(request, "email", 503, error="Sign-in is temporarily unavailable. Try again shortly.")
+    response = redirect(authorization)
+    response.headers["Referrer-Policy"] = "no-referrer"
+    set_cookie(response, GOOGLE_BROWSER, browser, 600)
+    return response
+
+
+@router.get("/sign-in/google-callback")
+def google_callback(request: Request, state: str = "", code: str = ""):
+    browser = request.cookies.get(GOOGLE_BROWSER, "")
+    config = google.configuration()
+    try:
+        if config is None or not browser or not state or len(state) > 128 or len(code) > 2048:
+            raise SignInError("Google sign-in expired. Start again.")
+        if viewer(request):
+            response = redirect("/sign-in")
+        else:
+            token, user = identity.finish_google_sign_in(config, browser, state, code)
+            response = signed_in(request, token, user)
+    except SignInError as error:
+        response = screen(request, "email", 400, error=str(error))
+    except OperationalError:
+        response = screen(request, "email", 503, error="Sign-in is temporarily unavailable. Try again shortly.")
+    response.delete_cookie(GOOGLE_BROWSER)
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
 
 
 @router.get("/sign-in/verify")
@@ -124,10 +174,7 @@ def check_code(request: Request, code: Annotated[str, Form(max_length=6)]):
         verified = identity.verify_code(challenge, code)
         if verified:
             token, user = verified
-            response = continue_after_sign_in(request, user["role"]) if user["role"] else redirect("/sign-in/role")
-            set_cookie(response, SESSION, token, SESSION_SECONDS)
-            response.delete_cookie(CHALLENGE)
-            return response
+            return signed_in(request, token, user)
     pending = identity.pending_challenge(challenge)
     if pending is None:
         return screen(request, "email", 400, error="This code expired. Request a new one.")
@@ -189,6 +236,7 @@ def sign_out(request: Request):
     response.delete_cookie(SESSION)
     response.delete_cookie(CSRF_COOKIE)
     response.delete_cookie(CONTINUE)
+    response.delete_cookie(GOOGLE_BROWSER)
     return response
 
 

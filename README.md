@@ -47,6 +47,19 @@ HTTP development set `COOKIE_SECURE=0`. Open `/sign-in`, enter an email, and
 retrieve the six-digit code from your inbox or local mail catcher. First-time
 users choose Business / Shop or Creator.
 
+## Google sign-in
+
+Create a [Google OAuth web application](https://console.cloud.google.com/auth/clients)
+and register the exact callback, such as `http://localhost:3000/sign-in/google-callback`
+for local testing. Use the staging HTTPS hostname with the same path for Azure.
+Add the test accounts in Google Auth Platform while the OAuth app is in Testing.
+
+Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI` on the
+app. Put the client secret in the deployment secret store. Run the PostGIS
+migrations before signing in. Both **Sign in** and **Create account** use the
+same verification and role setup. Google can link verified Gmail or Google
+Workspace addresses. Other addresses can use email verification.
+
 ## Gmail support and transactional email
 
 **Email support** opens a message addressed to `hello.nearcollab@gmail.com`.

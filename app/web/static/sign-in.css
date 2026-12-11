@@ -44,6 +44,27 @@
   cursor: pointer;
 }
 .sign-in-action:hover { background: var(--accent-hover); }
+.google-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #747775;
+  border-radius: 11px;
+  background: var(--paper);
+  color: #1f1f1f;
+  font-weight: 750;
+  cursor: pointer;
+}
+.google-action img { object-fit: contain; }
+.google-action:hover { background: var(--surface-hover); }
+.sign-in-card .auth-divider { display: flex; align-items: center; gap: 8px; color: var(--muted); margin-top: 9px; font-size: .81rem; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.auth-switch { color: var(--muted); margin-top: 11px; font-size: .9rem; }
+.auth-switch a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font-weight: 750; }
 .otp-input { position: relative; }
 .otp-input input {
   width: 100%;

@@ -87,6 +87,49 @@ def delete_session(connection, digest: str) -> None:
     connection.execute("DELETE FROM user_sessions WHERE digest = %s", (digest,))
 
 
+def store_google_attempt(connection, state, browser, nonce, verifier):
+    connection.execute("DELETE FROM google_sign_in_attempts WHERE expires_at <= now()")
+    connection.execute(
+        "INSERT INTO google_sign_in_attempts (state, browser, nonce, verifier) VALUES (%s, %s, %s, %s)",
+        (state, browser, nonce, verifier),
+    )
+
+
+def consume_google_attempt(connection, state, browser):
+    return connection.execute(
+        """
+        DELETE FROM google_sign_in_attempts WHERE state = %s AND browser = %s AND expires_at > now()
+        RETURNING nonce, verifier
+        """,
+        (state, browser),
+    ).fetchone()
+
+
+def google_user(connection, subject, email):
+    connection.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"google:{subject}",))
+    linked = connection.execute(
+        "SELECT u.id, u.email, u.role FROM google_identities g JOIN users u ON u.id = g.user_id WHERE g.subject = %s",
+        (subject,),
+    ).fetchone()
+    if linked:
+        return linked
+    connection.execute("INSERT INTO users (email) VALUES (%s) ON CONFLICT (email) DO NOTHING", (email,))
+    user = connection.execute(
+        """
+        SELECT u.id, u.email, u.role FROM users u
+        WHERE u.email = %s AND NOT EXISTS (SELECT 1 FROM preview_accounts p WHERE p.user_id = u.id)
+        FOR UPDATE
+        """,
+        (email,),
+    ).fetchone()
+    if user and connection.execute(
+        "INSERT INTO google_identities (subject, user_id) VALUES (%s, %s) ON CONFLICT DO NOTHING RETURNING subject",
+        (subject, user["id"]),
+    ).fetchone():
+        return user
+    raise SignInError("This email cannot be linked to Google. Sign in with an email code.")
+
+
 def preview_account(connection, role, slug):
     return connection.execute(
         "SELECT user_id FROM preview_accounts WHERE role = %s AND slug = %s", (role, slug)

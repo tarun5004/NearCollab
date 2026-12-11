@@ -7,7 +7,7 @@ import smtplib
 from psycopg import OperationalError
 
 from app.db.connection import connect
-from app.features.identity import infrastructure as store
+from app.features.identity import google, infrastructure as store
 from app.features.identity.domain import ROLES, SignInError, normalize_email
 
 
@@ -64,6 +64,38 @@ def current_user(token: str):
         with connect() as connection:
             return store.load_user(connection, _session_digest(token))
     return None
+
+
+def begin_google_sign_in(config: tuple[str, str, str]) -> tuple[str, str]:
+    state, browser, nonce, verifier = (secrets.token_urlsafe(32) for _ in range(4))
+    with connect() as connection:
+        store.store_google_attempt(connection, _session_digest(state), _session_digest(browser), nonce, verifier)
+    client, _, callback = config
+    return browser, google.authorization_url(client, callback, state=state, nonce=nonce, verifier=verifier)
+
+
+def finish_google_sign_in(config: tuple[str, str, str], browser: str, state: str, code: str):
+    with connect() as connection:
+        attempt = store.consume_google_attempt(connection, _session_digest(state), _session_digest(browser))
+    if not attempt:
+        raise SignInError("Google sign-in expired. Start again.")
+    if not code:
+        raise SignInError("Google sign-in was cancelled. Try again or use email.")
+
+    claims = google.claims(config, code, attempt["verifier"])
+    if claims.get("nonce") != attempt["nonce"]:
+        raise SignInError("Google sign-in could not be verified. Start again.")
+    subject, email = claims.get("sub"), claims.get("email")
+    if not isinstance(subject, str) or not subject or not isinstance(email, str):
+        raise SignInError("Google did not provide a verified email. Use an email code.")
+    email = normalize_email(email)
+    if claims.get("email_verified") is not True or not (email.endswith("@gmail.com") or claims.get("hd")):
+        raise SignInError("Verify this email with an email code to continue.")
+    token = secrets.token_urlsafe(32)
+    with connect() as connection:
+        user = store.google_user(connection, subject, email)
+        store.store_session(connection, user["id"], _session_digest(token))
+    return token, user
 
 
 def choose_role(user_id, role: str) -> None:

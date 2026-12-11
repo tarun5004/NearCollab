@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% set heading = {"email": "Enter your email", "otp": "Enter OTP", "role": "Continue as", "signout": "Sign out?"}[step] %}
+  {% set heading = {"email": "Create an account" if creating else "Enter your email", "otp": "Enter OTP", "role": "Continue as", "signout": "Sign out?"}[step] %}
   <title>{{ heading }} · NearCollab</title>
   <link rel="stylesheet" href="/static/landing.css">
   <link rel="stylesheet" href="/static/sign-in.css">
@@ -21,16 +21,28 @@
     <h1 id="step-title">{{ heading }}</h1>
     {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
     {% if step == "email" %}
-      <p class="auth-description">{% if intent_role == 'creator' %}Sign in or create an account to set up your creator profile.{% elif intent_role == 'business' %}Sign in or create a business account to continue your campaign.{% else %}Use your email to sign in or create an account.{% endif %} We’ll send you a six-digit code.</p>
-      <form action="/sign-in" method="post">
+      <p class="auth-description">{% if creating %}Verify your email, then choose Business or Creator.{% elif intent_role == 'creator' %}Sign in to set up your creator profile.{% elif intent_role == 'business' %}Sign in to continue your campaign.{% else %}We’ll email you a six-digit sign-in code.{% endif %}</p>
+      {% if google_available %}
+      <form action="/sign-in/google" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="google-action"><img src="/static/google-sign-in.png" width="18" height="18" alt="">Continue with Google</button>
+      </form>
+      <p class="auth-divider">or use email</p>
+      {% endif %}
+      <form action="{{ '/create-account' if creating else '/sign-in' }}" method="post">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <label class="auth-field-label" for="email">Email address</label>
         <div class="email-input">
           <span aria-hidden="true">✉</span>
           <input type="email" id="email" name="email" value="{{ email | default('') }}" maxlength="254" autocomplete="email" required placeholder="owner@example.com">
         </div>
-        <button class="sign-in-action">Send code</button>
+        <button class="sign-in-action">{{ 'Verify email' if creating else 'Send code' }}</button>
       </form>
+      <p class="auth-switch">
+        {% set next_target = request.query_params.get('next') if intent_role else none %}
+        {% if creating %}Already have an account? <a href="/sign-in{% if next_target %}?next={{ next_target | urlencode }}{% endif %}">Sign in</a>
+        {% else %}New to NearCollab? <a href="/create-account{% if next_target %}?next={{ next_target | urlencode }}{% endif %}">Create account</a>{% endif %}
+      </p>
       {% if preview %}
       <form action="/sign-in/demo" method="post">
         <input type="hidden" name="csrf" value="{{ csrf }}">

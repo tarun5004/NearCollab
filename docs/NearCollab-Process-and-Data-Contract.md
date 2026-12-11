@@ -13,6 +13,7 @@ Draft baseline · 10 December 2026
 | Entity | Required meaning and constraints |
 |---|---|
 | users, business_profiles | Verified identity channel, role, owner, business name, category, locality. |
+| google_identities, google_sign_in_attempts | Google subject linked to one local user. Single-use, browser-bound sign-in attempts expire after 10 minutes. |
 | creator_profiles | Locality, private service center, travel radius, niches, languages, rates, availability, moderation state. |
 | social_accounts, audience_snapshots | Platform/external ID, ownership status, source and observed date. Null metrics mean unknown. Ownership and metric verification are separate. |
 | portfolio_items, media_assets | Actual work, creator role, tags, language, asset owner, object key, moderation/visibility. |

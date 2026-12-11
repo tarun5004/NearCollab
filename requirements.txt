@@ -7,3 +7,4 @@ python-multipart==0.0.32
 boto3==1.42.83
 Pillow==12.2.0
 psycopg-pool==3.3.0
+google-auth[urllib3]==2.41.1
