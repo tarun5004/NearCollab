@@ -50,6 +50,13 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(request("/static/sign-in.css")["statusCode"], 200)
         self.assertEqual(request("/static/sign-in.js")["statusCode"], 200)
 
+    def test_wordmark_asset_and_public_support_address(self):
+        self.assertEqual(request("/static/fonts/satisfy-latin.woff2")["statusCode"], 200)
+        self.assertIn("/static/fonts/satisfy-latin.woff2", request("/static/landing.css")["body"])
+        for path in ("/", "/for-business", "/for-creators", "/sign-in"):
+            with self.subTest(path=path):
+                self.assertIn('href="mailto:hello.nearcollab@gmail.com"', request(path)["body"])
+
 
     def test_reference_artwork_is_packaged_and_demo_entry_is_disabled_by_default(self):
         self.assertEqual(request("/static/demo/riya.webp")["statusCode"], 200)

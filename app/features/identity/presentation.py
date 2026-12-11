@@ -3,16 +3,14 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
-from fastapi.templating import Jinja2Templates
 
 from app.features.identity import application as identity
 from app.features.identity.domain import SESSION_SECONDS, SignInError
 from app.features.workspace.application import load_workspace
-from app.settings import WEB_DIR
 from app.web.security import CSRF_COOKIE, csrf_token, require_csrf, set_cookie
+from app.web.views import templates
 
 router = APIRouter()
-templates = Jinja2Templates(directory=WEB_DIR / "templates")
 SESSION = "nearcollab_session"
 CHALLENGE = "nearcollab_otp"
 CONTINUE = "nearcollab_continue"

@@ -47,6 +47,36 @@ HTTP development set `COOKIE_SECURE=0`. Open `/sign-in`, enter an email, and
 retrieve the six-digit code from your inbox or local mail catcher. First-time
 users choose Business / Shop or Creator.
 
+## Gmail support and transactional email
+
+**Email support** opens a message addressed to `hello.nearcollab@gmail.com`.
+Read and reply to support requests in Gmail. The app uses outbound SMTP for
+transactional email such as sign-in codes and enabled booking notifications.
+
+To send through this Gmail account, enable
+[2-Step Verification](https://myaccount.google.com/signinoptions/two-step-verification)
+and create an [app password](https://myaccount.google.com/apppasswords) named
+`NearCollab SMTP`. If the App Passwords page is unavailable, check
+[Google's account requirements](https://support.google.com/accounts/answer/185833).
+Store the generated password as a Container Apps secret named `gmail-smtp-password`
+and set `SMTP_PASSWORD` to reference it. Keep the password in the deployment
+secret store.
+
+| Environment variable | Value |
+| --- | --- |
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_PORT` | `587` |
+| `SMTP_STARTTLS` | `1` |
+| `SMTP_USERNAME` | `hello.nearcollab@gmail.com` |
+| `SMTP_FROM` | `NearCollab <hello.nearcollab@gmail.com>` |
+| `SMTP_PASSWORD` | Secret reference to `gmail-smtp-password` |
+
+On Azure, open the Container App's **Secrets** to add the password and its
+container **Environment variables** to apply the settings in a new revision.
+With PostgreSQL migrated and `OTP_SECRET` configured, request a sign-in code
+for an inbox you control and check the sender and delivery. Enable scheduled
+notification delivery separately once the sign-in check passes.
+
 ## Creator onboarding and Discovery
 
 Choose Creator at sign-in, open **Complete your onboarding**, and publish a

@@ -20,6 +20,7 @@
         <a href="/for-business"{% if page == 'business' %} aria-current="page"{% endif %}>For businesses</a>
         <a href="/#how-it-works">How it works</a>
       <a href="/for-creators"{% if page == 'creator' %} aria-current="page"{% endif %}>For creators</a>
+        <a href="mailto:{{ support_email }}">Help</a>
       </nav>
       <div class="public-tools">
       {% if preview_enabled %}<a class="demo-entry-link" href="/sign-in/demo">Try demo</a>{% endif %}
@@ -30,6 +31,7 @@
           <a href="/for-business">For businesses</a>
           <a href="/for-creators">For creators</a>
           <a href="/#how-it-works">How it works</a>
+          <a href="mailto:{{ support_email }}">Email support</a>
           <button type="button" data-guide-open hidden>Page tour</button>
         </nav>
       </details>
@@ -42,6 +44,7 @@
     <a class="wordmark" href="/">{{ app_name }}</a>
     <a href="/for-business">For businesses</a>
     <a href="/for-creators">For creators</a>
+    <a href="mailto:{{ support_email }}">Email support</a>
   </footer>
 </body>
 </html>
