@@ -60,7 +60,7 @@ class FeedMediaTests(unittest.TestCase):
 class FeedTests(CampaignFixture, unittest.TestCase):
     def setUp(self):
         super().setUp()
-        env = patch.dict(os.environ, {"FEED_MEDIA_BUCKET": ""})
+        env = patch.dict(os.environ, {"FEED_MEDIA_BUCKET": "", "FEED_BLOB_ACCOUNT_URL": ""})
         env.start()
         self.addCleanup(env.stop)
         self.owner_token = {"X-CSRF-Token": self.business.cookies["nearcollab_csrf"]}
