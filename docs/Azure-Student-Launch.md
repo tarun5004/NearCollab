@@ -4,6 +4,16 @@
 
 ![NearCollab launch deployment and routes](architecture/azure-student-launch.png)
 
+## East Asia staging for the student subscription
+
+The subscription rejected the managed identity in Southeast Asia, Central India and South India. East Asia passed the managed identity check, and the subscription exposed Container Apps and Storage provider locations for East Asia. Use Hong Kong for the synthetic-data staging app and media. The proposed Neon database remains in Singapore. Actual resource policy and service availability are verified in the subscription before provisioning.
+
+The Azure deployment identity uses GitHub OIDC with the subject `repo:tarun5004/NearCollab:environment:azure-staging` and Contributor access on `rg-nearcollab-staging`. In GitHub, create the `azure-staging` environment and allow deployments only from `main`. Add the identity's identifiers as environment secrets named `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. OIDC uses a short-lived token and needs no client secret.
+
+Run the **Azure staging** workflow with **validate** first. It checks GitHub OIDC and submits the ARM template for validation. **Provision** applies the validated template to East Asia. It creates the Consumption environment, a Standard LRS storage account, a private feed container and a lifecycle rule for quarantined uploads. It uses platform metrics with no Log Analytics destination. The resource group's original metadata location does not set the workloads' region.
+
+The foundation is a separate step before the application revision. Set up the isolated PostGIS database and run its migrations, configure Container Apps secret references, grant the runtime identity storage access and set the exact Blob CORS origin when the app hostname is assigned. Verify the HTTPS landing page, health endpoint and both user flows after deployment.
+
 ## What ships first
 
 | Service | Traffic and launch settings |
