@@ -7,28 +7,28 @@
 }
 
 @font-face {
-  font-family: Satisfy;
-  src: url("/static/fonts/satisfy-latin.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "Bricolage Grotesque";
+  src: url("/static/fonts/bricolage-latin.woff2") format("woff2");
+  font-weight: 500 800;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
   color-scheme: light;
-  --cream: #fbf8fc;
-  --forest: #24192b;
-  --ink: #282034;
-  --muted: #625568;
-  --line: #e8dce8;
+  --cream: #f7f9f4;
+  --forest: #162f23;
+  --ink: #213529;
+  --muted: #4f6256;
+  --line: #dce6dc;
   --field: #fff;
-  --field-border: #99879f;
-  --focus: #a3065f;
-  --accent: #ff77c7;
-  --accent-hover: #ff54b8;
-  --accent-soft: #ffebf6;
-  --accent-ink: #8b1558;
-  --surface-hover: #f7eef8;
+  --field-border: #91a597;
+  --focus: #25653f;
+  --accent: #f8d958;
+  --accent-hover: #efc83a;
+  --accent-soft: #e8f3e8;
+  --accent-ink: #1a5937;
+  --surface-hover: #eef5e9;
   font-family: Manrope, system-ui, sans-serif;
   color: var(--ink);
   background: var(--cream);
@@ -53,12 +53,12 @@ button, select, input, textarea { font: inherit; }
 .header-inner a:hover { text-decoration: underline; }
 .header-inner nav a { padding-block: 12px; }
 .wordmark {
-  font: 400 1.85rem/1.15 Satisfy, "Segoe Script", cursive;
-  letter-spacing: -.045em;
+  font: 800 1.58rem/1.1 "Bricolage Grotesque", Manrope, system-ui, sans-serif;
+  letter-spacing: -.055em;
   text-decoration: none;
   white-space: nowrap;
 }
-.header-inner .wordmark, .sign-in-card .wordmark { font-weight: 400; }
+.header-inner .wordmark, .sign-in-card .wordmark { font-weight: 800; }
 .header-inner .wordmark:hover { text-decoration-color: var(--accent-hover); text-underline-offset: 4px; }
 
 h1, h2 { color: var(--forest); }
@@ -134,7 +134,7 @@ h1 {
   transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
 .action:active, .secondary:active, .sign-in-action:active { transform: translateY(1px); }
-.action, .sign-in-action { box-shadow: 0 2px 0 #d7439e; }
+.action, .sign-in-action { box-shadow: 0 2px 0 #caa324; }
 .secondary span { margin-left: 5px; }
 @media (prefers-reduced-motion: reduce) {
   .action, .secondary, .sign-in-action, .role-option { transition: none; }

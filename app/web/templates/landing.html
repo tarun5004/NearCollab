@@ -3,7 +3,7 @@
 {% from "interface-icons.html" import icon %}
 {% block title %}{{ app_name }} · Local businesses and creators{% endblock %}
 {% block content %}
-<main class="container public-main market-home" data-guide-screen="home">
+<main class="container public-main market-home" data-guide-screen="home" data-guide-inline>
   <div class="market-start">
     <div class="market-search-zone market-quick">
       <div class="market-intro">
@@ -28,16 +28,19 @@
   </div>
   <section class="market-paths role-grid" aria-label="Choose how to use NearCollab">
     <a class="market-path business-entry" href="{{ url_for('for_business').path }}{% if selection != 'Noida' %}?locality={{ selection | urlencode }}{% endif %}">
-      <span class="market-path-icon">{{ icon('brief') }}</span>
+      <span class="market-path-icon">{{ icon('store', 17) }}</span>
       <span><strong>Hire a creator</strong><small>For shops &amp; brands</small></span>{{ icon('arrow', 15) }}
     </a>
     <a class="market-path creator-entry" href="/for-creators">
-      <span class="market-path-icon">{{ icon('camera') }}</span>
+      <span class="market-path-icon">{{ icon('sparkles', 17) }}</span>
       <span><strong>Find paid work</strong><small>For creators</small></span>{{ icon('arrow', 15) }}
     </a>
   </section>
   <section class="market-process" id="how-it-works" aria-labelledby="job-flow-title">
-    <h2 id="job-flow-title">How it works</h2>
+    <div class="market-process-heading">
+      <h2 id="job-flow-title">How it works</h2>
+      <button type="button" data-guide-open hidden>Start tour</button>
+    </div>
     <ol>
       <li><strong>Find your match</strong><p>Compare work, locality and starting rates.</p></li>
       <li><strong>Agree on the brief</strong><p>Confirm the scope, shoot date and price before the shoot.</p></li>

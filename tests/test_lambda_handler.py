@@ -51,11 +51,24 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(request("/static/sign-in.js")["statusCode"], 200)
 
     def test_wordmark_asset_and_public_support_address(self):
-        self.assertEqual(request("/static/fonts/satisfy-latin.woff2")["statusCode"], 200)
-        self.assertIn("/static/fonts/satisfy-latin.woff2", request("/static/landing.css")["body"])
-        for path in ("/", "/for-business", "/for-creators", "/sign-in"):
+        self.assertEqual(request("/static/fonts/bricolage-latin.woff2")["statusCode"], 200)
+        self.assertIn("/static/fonts/bricolage-latin.woff2", request("/static/landing.css")["body"])
+        for path in ("/", "/for-business", "/for-creators", "/sign-in", "/create-account"):
             with self.subTest(path=path):
                 self.assertIn('href="mailto:hello.nearcollab@gmail.com"', request(path)["body"])
+
+    def test_create_account_and_google_configuration(self):
+        self.assertIn('href="/create-account"', request("/sign-in")["body"])
+        self.assertIn('action="/create-account"', request("/create-account")["body"])
+        env = {
+            "GOOGLE_CLIENT_ID": "test-client", "GOOGLE_CLIENT_SECRET": "test-only",
+            "GOOGLE_REDIRECT_URI": "https://example.test/sign-in/google-callback",
+        }
+        with patch.dict("os.environ", env):
+            self.assertIn("Continue with Google", request("/create-account")["body"])
+            self.assertEqual(request("/static/google-sign-in.png")["statusCode"], 200)
+        with patch.dict("os.environ", {"GOOGLE_CLIENT_ID": ""}):
+            self.assertNotIn("Continue with Google", request("/sign-in")["body"])
 
 
     def test_reference_artwork_is_packaged_and_demo_entry_is_disabled_by_default(self):

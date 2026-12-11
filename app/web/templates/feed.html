@@ -22,13 +22,14 @@
     <form id="feed-composer" data-csrf="{{ csrf }}" hidden>
       <input id="feed-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,.mov,.mp4" hidden>
       <button class="feed-picker" type="button" id="feed-picker">
-        <span class="feed-picker-icon" aria-hidden="true">▧</span>
-        <span id="feed-picker-label">Choose photo or video</span>
+        {% from "interface-icons.html" import icon %}
+        <span class="feed-picker-icon">{{ icon('image', 18) }}</span>
+        <span id="feed-picker-label">Add photo or video</span>
       </button>
       <p class="feed-note">JPG, PNG, WebP, MP4 or MOV · up to 25 MiB</p>
       <div id="feed-preview" hidden></div>
       <label for="feed-caption">Caption</label>
-      <textarea id="feed-caption" rows="2" maxlength="2200" placeholder="{{ 'Tell the story behind your work…' if user.role == 'creator' else 'Share what’s new at your business…' }}"></textarea>
+      <textarea id="feed-caption" rows="1" maxlength="2200" placeholder="{{ 'Tell the story behind your work…' if user.role == 'creator' else 'Share what’s new at your business…' }}"></textarea>
       <p class="feed-note" id="feed-audience">Visible to signed-in NearCollab members.</p>
       <button class="action" type="submit" aria-describedby="feed-audience" disabled>Post to feed</button>
       <p role="status" id="feed-status"></p>

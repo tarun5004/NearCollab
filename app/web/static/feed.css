@@ -2,16 +2,24 @@
 .feed-layout h1 { margin: 0; max-width: none; font-size: clamp(2rem, 4vw, 3rem); }
 .feed-layout h2 { margin: 0 0 14px; font-size: 1.65rem; }
 .feed-composer, .feed-post { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: clamp(14px, 3vw, 24px); }
-.feed-composer > p { margin: 9px 0 18px; color: var(--muted); }
+.feed-composer > p { margin: 6px 0 10px; color: var(--muted); }
 .feed-composer label { display: inline-block; margin: 8px 0 5px; font-weight: 800; }
-.feed-picker { width: 100%; min-height: 64px; border: 1px dashed var(--accent-ink); border-radius: 12px; display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--accent-soft); color: var(--forest); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
-.feed-picker-icon { display: grid; width: 36px; aspect-ratio: 1; place-items: center; border-radius: 9px; background: var(--accent); font-size: 1.55rem; }
+.feed-picker { min-height: 44px; border: 1px solid var(--line); border-radius: 9px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; background: var(--accent-soft); color: var(--accent-ink); font: 750 .84rem Manrope, system-ui, sans-serif; cursor: pointer; }
+.feed-picker:hover { border-color: var(--accent-ink); }
+.feed-picker-icon { display: grid; place-items: center; }
 .feed-composer .feed-note { color: var(--muted); font-size: .81rem; margin: 6px 0 12px; }
 .feed-composer .action { border: 0; width: 100%; cursor: pointer; }
 .feed-composer .action:disabled { background: #e9eee5; color: #5a695e; box-shadow: none; cursor: default; }
 #feed-status { margin: 8px 0 0; font-size: .86rem; }
 #feed-status:empty { display: none; }
-#feed-preview { margin-block: 12px 4px; }
+#feed-preview { margin-block: 8px 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  #feed-preview:not([hidden]) { animation: feed-preview-in 160ms ease-out both; }
+  @keyframes feed-preview-in {
+    from { opacity: 0.5; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
 .feed-post > video, .feed-photo, #feed-preview > :is(img, video) { display: block; width: 100%; max-height: 560px; object-fit: contain; border-radius: 10px; background: #eef2e8; }
 #feed-preview > :is(img, video) { max-height: 220px; }
 .feed-post { margin-bottom: 12px; }

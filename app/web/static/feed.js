@@ -18,7 +18,7 @@ function renderSelection() {
   preview.replaceChildren();
   preview.hidden = !selection;
   submit.disabled = !selection;
-  pickerLabel.textContent = selection ? "Choose a different photo or video" : "Choose photo or video";
+  pickerLabel.textContent = selection ? "Change media" : "Add photo or video";
   if (!selection) return;
   objectUrl = URL.createObjectURL(selection.file);
   const media = document.createElement(selection.type.startsWith("video/") ? "video" : "img");

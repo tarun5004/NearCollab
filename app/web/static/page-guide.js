@@ -73,14 +73,18 @@ if (steps.length && typeof dialog.showModal === "function") {
   let highlighted;
   let opener;
   let seen = false;
+  const inline = main.hasAttribute("data-guide-inline");
+  const replay = document.querySelector("[data-guide-replay]");
   try { seen = localStorage.getItem(key) === "seen"; } catch {}
-  invite.hidden = seen;
-  main.before(invite);
+  if (!inline) {
+    invite.hidden = seen;
+    main.before(invite);
+  }
 
   function remember() {
     try { localStorage.setItem(key, "seen"); } catch {}
     invite.hidden = true;
-    if (replay) replay.hidden = false;
+    if (replay && !inline) replay.hidden = false;
   }
 
   function showStep() {
@@ -98,6 +102,7 @@ if (steps.length && typeof dialog.showModal === "function") {
   }
 
   for (const control of document.querySelectorAll("[data-guide-open]")) {
+    if (inline && invite.contains(control)) continue;
     control.hidden = false;
     control.addEventListener("click", (event) => {
       if (dialog.open) return;
@@ -108,8 +113,7 @@ if (steps.length && typeof dialog.showModal === "function") {
       showStep();
     });
   }
-  const replay = document.querySelector("[data-guide-replay]");
-  if (replay) {
+  if (replay && !inline) {
     replay.hidden = !seen;
     main.before(replay);
     replay.addEventListener("click", () => {

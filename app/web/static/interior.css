@@ -41,7 +41,7 @@ main .booking-form textarea:focus,
 main input:not([type=checkbox], [type=radio]):focus,
 main select:focus {
   border-color: var(--focus);
-  outline: 2px solid #a3065f3d;
+  outline: 2px solid #25653f40;
   outline-offset: 1px;
   background-color: #fff;
 }

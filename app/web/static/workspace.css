@@ -56,7 +56,7 @@
   .workspace-hero { display: block; position: relative; isolation: isolate; }
   .workspace-hero > div { position: relative; z-index: 1; max-width: min(82%, 265px); }
   .workspace-hero img { position: absolute; inset: 0 0 0 auto; width: 54%; object-position: 18% center; min-height: 0; }
-  .workspace-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--accent-soft) 56%, #ffebf6eb 75%, #ffebf600); }
+  .workspace-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--accent-soft) 56%, #e8f3e8eb 75%, #e8f3e800); }
   .workspace-hero .action { text-align: center; }
   .workspace-hero-link { display: block; width: fit-content; margin: 11px 0 0; }
   .workspace-grid { grid-template-columns: minmax(0, 1fr); }

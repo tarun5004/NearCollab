@@ -16,12 +16,12 @@ Use these boards for V1 layout and hierarchy. Each board shows the main desktop 
 
 | Token | Value |
 |---|---|
-| Canvas | Soft lavender-white `#FBF8FC` |
-| Headings and wordmark | Dark plum `#24192B` |
-| Primary actions | Neon pink `#FF77C7` with dark text |
-| Cards | White, subtle borders, with pink accent lines on key panels |
-| Typography | Manrope for interface text and Satisfy by Sideshow for the cursive wordmark |
+| Canvas | Warm green-white `#F7F9F4` |
+| Headings and wordmark | Deep green `#162F23` |
+| Primary actions | Yellow `#F8D958` with dark text |
+| Cards | White with soft green borders and clear active states |
+| Typography | Manrope for body text and Bricolage Grotesque for titles and wordmark |
 
-Use the boards above for screen hierarchy. The light canvas and neon accents draw on [Phenomenon Studio's Creatorland shot](https://dribbble.com/shots/25659780-Creatorland-Gen-Z-Influencer-App-Design). Start two-line editors at 60 px and booking messages at 48 px. Allow vertical resize and retain existing length limits.
+Use the boards above for screen hierarchy. A 40 px search or locality control fits the mobile entry panel. Keep the primary button and media picker at least 44 px tall. Start two-line editors at 60 px and booking messages at 48 px. Allow vertical resize and respect reduced-motion preferences.
 
 Keep location easy to find. Use side-by-side content on desktop where useful. Stack mobile content, keep role-specific navigation and make the primary action easy to reach. Label example content as sample data. Use real work and verified provenance for live profiles and claims.
