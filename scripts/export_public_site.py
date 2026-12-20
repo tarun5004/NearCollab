@@ -61,9 +61,8 @@ def export(output: Path, backend_origin: str) -> None:
         destination.write_bytes(response.body)
 
     routes = [
-        {"route": alias, "rewrite": f"/{filename}", "headers": {"Cache-Control": "public, max-age=300"}}
+        {"route": path, "rewrite": f"/{filename}", "headers": {"Cache-Control": "public, max-age=300"}}
         for path, (_, filename) in PAGES.items() if path != "/"
-        for alias in (path, path + "/")
     ]
     routes.append({"route": "/static/*", "headers": {"Cache-Control": "public, max-age=86400"}})
     configuration = {
