@@ -8,6 +8,8 @@ Measured from the Cloud environment against the existing public Azure Container 
 | --- | ---: | --- |
 | Homepage, first request | 22.74 s | HTTP 200 |
 | Homepage, immediate repeat | 0.56 s | HTTP 200 |
+| Homepage, first visitor after another idle interval | 33.57 s | HTTP 200 |
+| Homepage, second immediate repeat | 0.61 s | HTTP 200 |
 | Health, after the app responded | 0.55 s | HTTP 200 |
 | Discover, first request in the run | 3.86 s | HTTP 200 |
 | Discover, subsequent Chromium navigation | 0.99 s | HTTP 200 |
