@@ -59,6 +59,7 @@ def recent_messages(booking_id, user_id, after):
                 "id": str(message["id"]),
                 "author": booking["business_name"] if message["author_id"] == booking["business_id"] else booking["creator_name"],
                 "body": message["body"],
+                "sent_at": message["sent_at"].isoformat(),
                 "own": message["author_id"] == user_id,
             }
             for message in messages[:100]

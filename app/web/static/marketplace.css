@@ -8,7 +8,7 @@
   font-size: 16px;
 }
 body { font-size: .9375rem; line-height: 1.48; }
-main h1, main h2, main h3, .page-guide h2 {
+main h1, main h2, main h3 {
   font-family: "Bricolage Grotesque", Manrope, system-ui, sans-serif;
   font-variation-settings: normal;
   letter-spacing: -.033em;
@@ -26,10 +26,6 @@ main p { line-height: 1.46; }
 .site-header .public-sign-in { font-size: .85rem; }
 .header-inner .workspace-menu summary { background: var(--accent-soft); }
 .workspace-desktop-nav a[aria-current] { background: var(--accent-soft); }
-body .guide-invite { width: min(1120px, calc(100% - 28px)); margin: 4px auto 0; }
-body .guide-invite :is([data-guide-open], [data-guide-dismiss]), body .guide-replay { font-size: .77rem; }
-body .guide-replay { margin: 4px max(14px, calc((100vw - 1120px) / 2)) 0; background: #fff; }
-body .page-guide { border-radius: var(--panel); }
 main .discovery-filters, main .creator-match, main .empty-match, main .profile-form,
 main .campaign-panel, main .workspace-panel, main .interior-panel, main .feed-post,
 main .feed-composer, main .notification-item, main .checkout-panel {

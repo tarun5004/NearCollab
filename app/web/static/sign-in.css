@@ -1,36 +1,112 @@
+/* The auth shell uses the same palette and type as the public site. */
 .sign-in-page {
-  min-height: 100vh;
+  min-height: 100svh;
   display: grid;
-  align-content: start;
-  justify-items: center;
-  padding: clamp(22px, 10vh, 86px) 16px 24px;
+  grid-template-rows: auto 1fr;
+  padding: 0 clamp(20px, 5vw, 72px) 26px;
 }
-.sign-in-card {
-  position: relative;
-  width: min(100%, 402px);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--accent-hover);
-  border-radius: 20px;
-  padding: 20px;
-  background: var(--paper);
+.auth-wordmark {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 60px;
+  font: 800 1.35rem/1 var(--nc-type-display);
+  letter-spacing: -.055em;
+  text-decoration: none;
+}
+.auth-layout {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 6vw, 94px);
+  width: min(100%, 1060px);
+  margin: auto;
+}
+.auth-editorial { display: none; }
+.sign-in-page .sign-in-card {
+  width: min(100%, 382px);
+  justify-self: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--ink);
 }
-.sign-in-card .wordmark { display: block; padding-left: 33px; }
-.sign-in-card h1 { margin: 14px 0 5px 33px; font-size: 1.52rem; max-width: none; letter-spacing: -.04em; }
-.sign-in-card p { line-height: 1.45; overflow-wrap: anywhere; }
-.sign-in-card .back { position: absolute; top: 54px; left: 16px; width: 32px; text-align: center; text-decoration: none; }
+.sign-in-page .sign-in-card h1 {
+  max-width: none;
+  margin: 0 0 8px;
+  font: 750 clamp(1.75rem, 4vw, 2.25rem)/1.09 var(--nc-type-display);
+  letter-spacing: -.045em;
+}
+.sign-in-card p { font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.sign-in-card .back {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  margin: 0 0 8px -8px;
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.sign-in-card .back:hover { background: var(--surface-hover); }
 .sign-in-card form { margin-top: 12px; }
-.sign-in-card input { font: inherit; }
-.email-input { position: relative; }
-.email-input span { position: absolute; left: 13px; top: 11px; }
-.email-input input {
+.auth-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.auth-progress [aria-current] { color: var(--accent-ink); }
+.sign-in-card .email-input input {
   width: 100%;
   min-height: 44px;
-  border: 1px solid var(--field-border);
-  border-radius: 11px;
-  padding: 8px 12px 8px 38px;
-  background: var(--field);
+  padding: 8px 12px;
   font-size: 16px;
+  box-shadow: none;
+  background: var(--nc-paper);
+}
+.sign-in-card .form-error {
+  margin: 12px 0;
+  padding: 8px 11px;
+  border-inline-start: 3px solid currentColor;
+  background: #fff2f3;
+}
+.auth-send-status { margin-top: 6px; color: var(--muted); }
+.sign-in-card button:disabled { opacity: .72; cursor: default; }
+@media (min-width: 840px) {
+  .sign-in-page[data-auth-step="email"] .auth-layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .auth-editorial {
+    display: grid;
+    grid-template-areas: "image";
+    align-items: end;
+    aspect-ratio: 4 / 4.35;
+    overflow: hidden;
+    border-radius: var(--nc-stage-radius);
+    background: #132345 url("/static/collab-shoot-800.webp") center / cover no-repeat;
+  }
+  .auth-editorial > * { grid-area: image; }
+  .auth-editorial p {
+    z-index: 1;
+    margin: 0;
+    padding: 60px 26px 24px;
+    color: #fff;
+    background: linear-gradient(transparent, #101c36ed);
+    font: 750 clamp(2rem, 4.2vw, 3.7rem)/1 var(--nc-type-display);
+    letter-spacing: -.045em;
+  }
+}
+@media (max-width: 839px) {
+  .sign-in-page .auth-layout { align-self: start; margin-block: 10px auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sign-in-card :is(button, .back) { transition: background-color var(--nc-hover), opacity var(--nc-hover), transform var(--nc-hover); }
+  .sign-in-card button:active:not(:disabled) { transform: scale(.985); }
 }
 .sign-in-action {
   width: 100%;
@@ -88,6 +164,7 @@
 .otp-input.enhanced input { position: absolute; inset: 0; color: transparent; background: transparent; border-color: transparent; caret-color: transparent; }
 .resend-form { text-align: center; }
 .resend {
+  min-height: 44px;
   padding: 8px;
   border: 0;
   background: transparent;
@@ -131,10 +208,8 @@
   list-style: none;
 }
 .signup-roles li {
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface-hover);
+  padding: 6px 8px;
+  border-inline-start: 2px solid var(--nc-graphic);
   font-size: .82rem;
   line-height: 1.4;
 }
@@ -144,3 +219,6 @@
 .auth-support a { display: inline-flex; min-height: 44px; align-items: center; color: var(--accent-ink); }
 .role-option { min-height: 64px; padding: 10px; }
 .role-option .role-hint { color: var(--accent-ink); font-weight: 750; margin-top: 4px; }
+
+.sign-in-card .otp-input.enhanced input:focus { background: transparent; }
+.sign-in-card .otp-input:focus-within .otp-cells span { border-color: var(--focus); }

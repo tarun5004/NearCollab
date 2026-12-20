@@ -26,10 +26,14 @@ def work_samples(connection, ids: list) -> dict:
 def load_profile(connection, user_id):
     profile = connection.execute(
         """
-        SELECT display_name, locality, avatar_url, is_demo, travel_km, niches, languages, published,
-               video_rate_paise / 100 AS video_rate, post_rate_paise / 100 AS post_rate,
-               available_from, available_until
-        FROM creator_profiles WHERE user_id = %s
+        SELECT p.display_name, p.locality, p.avatar_url, p.is_demo, p.travel_km, p.niches, p.languages, p.published,
+               p.video_rate_paise / 100 AS video_rate, p.post_rate_paise / 100 AS post_rate,
+               p.available_from, p.available_until, coalesce(ig.profile_url, d.instagram) AS instagram,
+               d.tiktok, coalesce(yt.profile_url, d.youtube) AS youtube
+        FROM creator_profiles p LEFT JOIN account_details d ON d.user_id = p.user_id
+        LEFT JOIN social_connections ig ON ig.user_id = p.user_id AND ig.provider = 'instagram'
+        LEFT JOIN social_connections yt ON yt.user_id = p.user_id AND yt.provider = 'youtube'
+        WHERE p.user_id = %s
         """,
         (user_id,),
     ).fetchone()

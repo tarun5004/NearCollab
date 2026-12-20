@@ -84,6 +84,13 @@ secret store.
 | `SMTP_FROM` | `NearCollab <hello.nearcollab@gmail.com>` |
 | `SMTP_PASSWORD` | Secret reference to `gmail-smtp-password` |
 
+When the signup form reports that code delivery is unavailable, check the active
+revision logs for `OTP request failed`. The `stage` value identifies
+configuration, database access, SMTP delivery, or database commit. For SMTP
+errors the log includes the provider's numeric status when available. Gmail
+status 535 indicates rejected SMTP credentials. A successful SMTP submission
+still needs an inbox receipt to verify delivery.
+
 On Azure, open the Container App's **Secrets** to add the password and its
 container **Environment variables** to apply the settings in a new revision.
 With PostgreSQL migrated and `OTP_SECRET` configured, request a sign-in code
@@ -176,6 +183,20 @@ sam build
 The build places the FastAPI application, Jinja templates, and static assets in
 the Foundation function artifact.
 
+## Frontend build
+
+Use Node.js 24 and pnpm 11.25.0 when editing the React, TypeScript,
+Tailwind or Motion sources in `frontend/`.
+
+```sh
+pnpm --dir frontend install --frozen-lockfile
+pnpm --dir frontend build
+```
+
+FastAPI serves the generated files in `app/web/static/ui/`. Include those
+files when committing frontend changes. The existing Python-only start,
+container and SAM packaging paths use the same static assets.
+
 ## Project docs
 
 - [Repository instructions](AGENTS.md)
@@ -184,6 +205,8 @@ the Foundation function artifact.
 - [System design](docs/NearCollab-SSD.md)
 - [Process and data contract](docs/NearCollab-Process-and-Data-Contract.md)
 - [Current mobile and desktop UI references](docs/ui-reference-v2/README.md)
+- [HuddleMate reference audit](docs/UI_REFERENCE_AUDIT.md)
+- [NearCollab redesign and verification](docs/UI_REDESIGN.md)
 
 ### Community feed
 
@@ -202,3 +225,21 @@ The [marketplace interface refresh](docs/Marketplace-Interface-Refresh.md) maps 
 For an initial low-traffic deployment, review the [student-budget Azure launch plan and routing diagram](docs/Azure-Student-Launch.md) before provisioning services. The earlier estimates describe sustained peak-traffic scenarios.
 
 The [capacity report](docs/Capacity-and-Azure.md) describes the measured load, resource use, Azure estimate and access checklist. Reproduce the benchmark on an isolated PostGIS database with `scripts/load-fixtures.sql` and `scripts/loadtest.py`. The Azure `worker` image includes FFmpeg. Build it with `docker build --target worker .`. Start `python -m app.features.feed.video_worker` as a separate container before enabling `FEED_VIDEO_WORKER=1` on the web service.
+
+### Connect Instagram and YouTube
+
+Run the database migrations, then set `SOCIAL_CONNECT_ORIGIN` to the exact
+public app origin. Register these callbacks with their respective providers.
+
+| Provider | Environment | Callback |
+| --- | --- | --- |
+| Instagram | `INSTAGRAM_CLIENT_ID`, `INSTAGRAM_CLIENT_SECRET`, optional `INSTAGRAM_GRAPH_VERSION` (default `v25.0`) | `/account/social/instagram/callback` |
+| YouTube | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` | `/account/social/youtube/callback` |
+
+Set up Instagram Login for professional accounts with
+`instagram_business_basic`. Enable the YouTube Data API and authorize
+`https://www.googleapis.com/auth/youtube.readonly` on the Google OAuth client.
+While the provider apps are in testing, sign in with an eligible test account.
+NearCollab stores the provider channel identifier, profile URL and connection
+date. It discards the access token after retrieving the profile. The account page
+can also store public links manually.

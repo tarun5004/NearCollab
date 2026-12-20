@@ -68,11 +68,12 @@ def list_bookings(connection, user_id):
     return connection.execute(
         """
         SELECT b.id, b.status, t.project_title, t.business_name, t.creator_name, t.shoot_date, t.posting, t.payout_paise,
-               p.status AS payout_state,
+               p.status AS payout_state, c.avatar_url,
                EXISTS (
                    SELECT 1 FROM deliverables d WHERE d.booking_id = b.id AND d.kind = 'file'
                ) AS final_file_shared
         FROM bookings b JOIN terms_snapshots t ON t.booking_id = b.id
+        LEFT JOIN creator_profiles c ON c.user_id = b.creator_id
         LEFT JOIN payouts p ON p.booking_id = b.id
         WHERE b.business_id = %(user)s OR (b.creator_id = %(user)s AND b.confirmed_at IS NOT NULL)
         ORDER BY b.created_at DESC LIMIT 100
@@ -104,7 +105,7 @@ def list_messages(connection, booking_id):
 
 def messages_after(connection, booking_id, after, limit):
     return connection.execute(
-        """SELECT id, author_id, body FROM messages
+        """SELECT id, author_id, body, sent_at FROM messages
            WHERE booking_id = %s AND id > %s ORDER BY id LIMIT %s""",
         (booking_id, after, limit),
     ).fetchall()

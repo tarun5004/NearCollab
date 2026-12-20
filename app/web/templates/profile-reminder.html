@@ -1,0 +1,6 @@
+{% if user.role and user.completed_at is none and not user.preview_account %}
+<aside class="nc-profile-reminder" aria-label="Profile reminder">
+  <span><strong>Complete your profile</strong> · Add your details{% if user.role == 'creator' %} and Instagram{% endif %}.</span>
+  <a href="/account/setup">Finish setup <span aria-hidden="true">→</span></a>
+</aside>
+{% endif %}

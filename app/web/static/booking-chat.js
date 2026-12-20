@@ -1,5 +1,6 @@
 const thread = document.querySelector("[data-updates]");
 const status = document.querySelector("[data-chat-status]");
+const statusWrap = document.querySelector("[data-chat-status-wrap]");
 const interval = 5000;
 const idleLimit = 120000;
 let cursor = thread.dataset.cursor;
@@ -11,6 +12,12 @@ let failures = 0;
 let quietChecks = 0;
 let lastActivity = Date.now();
 
+function setStatus(message = "") {
+  status.textContent = message;
+  status.hidden = !message;
+  if (statusWrap) statusWrap.hidden = !message;
+}
+
 function schedule(delay) {
   clearTimeout(timer);
   if (document.hidden || stopped || !navigator.onLine) return;
@@ -21,16 +28,37 @@ function schedule(delay) {
 function appendMessages(messages) {
   if (!messages.length) return;
   const nearBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 55;
+  const content = thread.querySelector(".dm-thread-content");
+  const template = document.querySelector("#dm-message-template");
+  const timezone = thread.dataset.timezone;
+  const dayKey = new Intl.DateTimeFormat("en-GB", {
+    timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit",
+  });
+  const dayLabel = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, dateStyle: "medium" });
+  let previousDay = content.querySelector(".dm-thread-date:last-of-type")?.dataset.day;
   thread.querySelector("[data-empty-thread]")?.remove();
   for (const message of messages) {
-    const article = document.createElement("article");
-    article.className = message.own ? "chat-message own" : "chat-message";
-    const name = document.createElement("strong");
-    name.textContent = message.author;
-    const body = document.createElement("p");
-    body.textContent = message.body;
-    article.append(name, body);
-    thread.append(article);
+    if (message.sent_at) {
+      const date = new Date(message.sent_at);
+      const parts = dayKey.formatToParts(date);
+      const part = (type) => parts.find((item) => item.type === type).value;
+      const day = `${part("year")}-${part("month")}-${part("day")}`;
+      if (day !== previousDay) {
+        const marker = document.createElement("time");
+        marker.className = "dm-thread-date";
+        marker.dateTime = message.sent_at;
+        marker.dataset.day = day;
+        marker.textContent = dayLabel.format(date);
+        content.append(marker);
+        previousDay = day;
+      }
+    }
+    const article = template.content.firstElementChild.cloneNode(true);
+    article.classList.toggle("own", message.own);
+    if (message.own) article.querySelector(".dm-avatar").remove();
+    article.querySelector("strong").textContent = message.own ? "You" : message.author;
+    article.querySelector("p").textContent = message.body;
+    content.append(article);
     cursor = message.id;
   }
   if (nearBottom) thread.scrollTop = thread.scrollHeight;
@@ -39,8 +67,7 @@ function appendMessages(messages) {
 async function poll() {
   if (document.hidden || polling || stopped || !navigator.onLine) return;
   if (Date.now() - lastActivity >= idleLimit) {
-    status.textContent = "Updates paused. Refresh conversation to check for new messages.";
-    status.hidden = false;
+    setStatus("Updates paused.");
     return;
   }
   polling = true;
@@ -53,10 +80,9 @@ async function poll() {
     });
     if (response.status === 401 || response.status === 404) {
       stopped = true;
-      status.textContent = response.status === 401
+      setStatus(response.status === 401
         ? "Sign in again to receive new messages."
-        : "This conversation is unavailable. Refresh to check the booking.";
-      status.hidden = false;
+        : "This conversation is unavailable. Refresh to check the booking.");
       return;
     }
     if (!response.ok) {
@@ -66,7 +92,7 @@ async function poll() {
     const updates = await response.json();
     appendMessages(updates.messages);
     failures = 0;
-    status.hidden = true;
+    setStatus();
     if (updates.messages.length) {
       lastActivity = Date.now();
       quietChecks = 0;
@@ -77,8 +103,7 @@ async function poll() {
   } catch {
     failures += 1;
     delay = Math.max(retryAfter, Math.min(60000, interval * 2 ** failures)) + Math.random() * 1000;
-    status.textContent = "Reconnecting to this conversation…";
-    status.hidden = false;
+    setStatus("Reconnecting to this conversation…");
   } finally {
     polling = false;
     schedule(pollAgain ? 0 : delay);
@@ -116,6 +141,27 @@ if (composer?.querySelector) {
   const sendStatus = composer.querySelector("[data-send-status]");
   let attemptedText;
   thread.scrollTop = thread.scrollHeight;
+  let atBottom = true;
+  thread.addEventListener("scroll", () => {
+    atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 55;
+  }, { passive: true });
+  const resize = new ResizeObserver(() => {
+    if (atBottom) thread.scrollTop = thread.scrollHeight;
+  });
+  resize.observe(thread);
+  const viewport = window.visualViewport;
+  if (viewport) {
+    const fitComposer = () => {
+      const inset = window.innerHeight - viewport.height;
+      if (document.activeElement === field && viewport.scale === 1 && inset > 1) {
+        document.body.style.setProperty("--dm-visible-height", `${viewport.height}px`);
+      } else {
+        document.body.style.removeProperty("--dm-visible-height");
+      }
+    };
+    viewport.addEventListener("resize", fitComposer);
+    field.addEventListener("blur", fitComposer);
+  }
   composer.addEventListener("submit", async (event) => {
     if (!globalThis.crypto?.randomUUID) return;
     event.preventDefault();

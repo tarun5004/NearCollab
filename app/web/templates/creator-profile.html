@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/static/interior.css">
   {% if profile.display_name %}<script type="module" src="/static/creator-avatar-upload.js"></script>{% endif %}
   <link rel="stylesheet" href="/static/marketplace.css">
+  {% include "ui-assets.html" %}
 </head>
 <body>
   <header class="site-header">
@@ -24,7 +25,8 @@
       </nav>
     </div>
   </header>
-  <main data-guide-screen="profile" class="container discovery profile-layout">
+  <main class="container discovery profile-layout">
+    <a class="nc-inline-action" href="/account/social">Social accounts <span aria-hidden="true">→</span></a>
     {% if profile.display_name %}
     <section class="profile-photo" aria-label="Profile photo">
       <button type="button" class="profile-photo-picker" data-avatar-upload="{{ csrf }}" aria-label="Change profile photo" hidden>
@@ -114,6 +116,6 @@
     </form>
   </main>
 {% set creator_section = "profile" %}{% include "creator-mobile-nav.html" %}
-{% include "page-guide.html" %}
+
 </body>
 </html>

@@ -6,6 +6,8 @@ One FastAPI feature-first modular monolith. Foundation uses `app/main.py`, `app/
 
 Foundation serves templates and static assets from the Lambda package. The planned deployment architecture uses CloudFront to route static assets to a private S3 origin and application routes to API Gateway HTTP API → Lambda (FastAPI ASGI adapter). Disable shared caching for account and booking responses. Use responsive HTML/CSS and modular JavaScript. Same-origin PWA manifest and service worker cache public static assets and an offline shell. Campaign data and checkout require a connection.
 
+The public showcase uses React and TypeScript with a server-rendered fallback. Tailwind and Motion compile to static files served by FastAPI alongside existing Jinja views. Forms and workspace routes continue to use the existing same-origin HTTP contracts. See the [redesign and verification notes](UI_REDESIGN.md).
+
 Aurora PostgreSQL Serverless v2 + PostGIS is the database candidate. Start with one writer in Mumbai, a compatible engine, and test RDS Data API adapter and transactional behavior before selecting production connectivity. Validate PostGIS extensions, auto-pause and cold-resume latency with a deployment spike. Avoid persistent connections and RDS Proxy if zero-ACU auto-pause is required. Lambda is request/event driven. Storage, backups, logging, delivery and database activity still cost money. Use AWS SAM, CloudWatch alarms, budgets and separate dev/prod config. Track p95 warm/cold search, DB ACU, media egress and notification failures.
 
 ## Search and matching

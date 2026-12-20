@@ -3,7 +3,7 @@
 {% set business = page == 'business' %}
 {% block title %}{{ 'Hire local creators' if business else 'Find paid creator work' }} · {{ app_name }}{% endblock %}
 {% block content %}
-<main class="container public-main" data-guide-screen="{{ 'business-entry' if business else 'creator-entry' }}">
+<main id="main-content" class="container public-main">
   <a href="/" class="entry-back">← Explore both roles</a>
   <section class="role-detail" aria-labelledby="entry-title">
     <div class="role-detail-copy">
@@ -21,12 +21,12 @@
       {% endif %}
     </div>
     <figure class="role-example">
-      {{ role_art('business-owner' if business else 'creator', '(max-width: 760px) calc(100vw - 32px), 470px', true) }}
+      {{ role_art('campaign-still-life' if business else 'creator-still-life', '(max-width: 760px) calc(100vw - 32px), 470px', true) }}
       <figcaption class="public-example role-example-card">
         {% if business %}<img class="public-example-avatar" src="/static/demo/riya.webp" width="52" height="52" alt="">{% endif %}
         <div>
           <span class="public-sample-label">{{ 'Example creator' if business else 'Example offer' }} · Demo data</span>
-          <h2>{{ 'Riya Sharma' if business else 'TechPoint product reel' }}</h2>
+          <h2>{{ 'Riya Sharma' if business else 'Sunday Ceramics product reel' }}</h2>
           <p>{{ 'Noida · Product demos and reels' if business else 'Noida · One reel · Create + post' }}</p>
           <strong>{{ 'Create + post from ₹3,000' if business else 'Creator payout ₹3,000' }}</strong>
         </div>
@@ -34,16 +34,16 @@
     </figure>
   </section>
 
-  <section class="role-steps" aria-labelledby="steps-title">
+  <section class="role-steps" data-reveal aria-labelledby="steps-title">
     <h2 id="steps-title">{{ 'How booking works' if business else 'How creators get booked' }}</h2>
     {% if business %}
-      <ol>
+      <ol data-reveal-item>
         <li><strong>Find your match</strong><p>Check portfolios, formats and starting prices in your shoot area.</p></li>
         <li><strong>Agree on the brief</strong><p>Set the scope, shoot date and price, then invite your chosen creator.</p></li>
         <li><strong>Book and review</strong><p>Confirm the booking, review the draft and get the agreed file or live post.</p></li>
       </ol>
     {% else %}
-      <ol>
+      <ol data-reveal-item>
         <li><strong>Publish your profile</strong><p>Add examples of your work, your area, starting rates and availability.</p></li>
         <li><strong>Review offers</strong><p>See the payout, shoot date, deliverables and usage before responding.</p></li>
         <li><strong>Submit your work</strong><p>Share a draft, deliver the approved content and track your payout.</p></li>

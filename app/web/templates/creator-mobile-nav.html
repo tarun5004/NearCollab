@@ -1,8 +1,2 @@
-{% from "interface-icons.html" import icon %}
-<nav class="creator-mobile-nav workspace-mobile-nav" aria-label="Creator navigation">
-  <a href="/account">{{ icon('home') }}<span>Home</span></a>
-  <a href="/offers">{{ icon('brief') }}<span>Offers</span></a>
-  <a href="/feed">{{ icon('feed') }}<span>Feed</span></a>
-  <a href="/bookings">{{ icon('booking') }}<span>Bookings</span></a>
-  <a href="/creator/profile" aria-current="page">{{ icon('person') }}<span>Profile</span></a>
-</nav>
+{% set workspace_section = 'profile' %}
+{% include "workspace-mobile-nav.html" %}

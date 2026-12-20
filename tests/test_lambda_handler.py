@@ -32,7 +32,7 @@ class FoundationTests(unittest.TestCase):
         self.assertIn('action="/discover"', response["body"])
         self.assertIn("Demo data", response["body"])
 
-        for asset in ("landing.css", "public-entry.css", "marketplace.css", "creator.webp", "fonts/manrope-latin.woff2"):
+        for asset in ("landing.css", "public-entry.css", "marketplace.css", "creator-still-life.webp", "fonts/manrope-latin.woff2"):
             with self.subTest(asset=asset):
                 path = f"/static/{asset}"
                 self.assertIn(path, response["body"])
@@ -46,7 +46,7 @@ class FoundationTests(unittest.TestCase):
     def test_sign_in_screen_and_assets(self):
         response = request("/sign-in")
         self.assertEqual(response["statusCode"], 200)
-        self.assertIn("Enter your email", response["body"])
+        self.assertIn("Sign in to NearCollab", response["body"])
         self.assertEqual(request("/static/sign-in.css")["statusCode"], 200)
         self.assertEqual(request("/static/sign-in.js")["statusCode"], 200)
 
@@ -110,12 +110,14 @@ class FoundationTests(unittest.TestCase):
 
     def test_responsive_public_images_and_conditional_asset_cache(self):
         home = request("/")["body"]
-        self.assertIn("/static/business-owner-400.webp 400w", request("/for-business")["body"])
-        self.assertIn("/static/creator-800.webp 800w", home)
-        image = request("/static/business-owner-400.webp")
+        self.assertIn("/static/campaign-still-life-400.webp 400w", request("/for-business")["body"])
+        self.assertIn("/static/creator-still-life-800.webp 800w", home)
+        self.assertIn("What’s new on NearCollab", home)
+        self.assertNotIn("page-guide.js", home)
+        image = request("/static/campaign-still-life-400.webp")
         self.assertEqual(image["statusCode"], 200)
         self.assertEqual(image["headers"]["cache-control"], "public, max-age=86400")
-        cache_hit = request("/static/business-owner-400.webp", headers={"if-none-match": image["headers"]["etag"]})
+        cache_hit = request("/static/campaign-still-life-400.webp", headers={"if-none-match": image["headers"]["etag"]})
         self.assertEqual(cache_hit["statusCode"], 304)
         self.assertEqual(cache_hit["headers"]["cache-control"], "public, max-age=86400")
         self.assertEqual(request("/static/booking-chat.js")["headers"]["cache-control"], "public, max-age=300")

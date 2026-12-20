@@ -24,7 +24,8 @@ Sources: [Gimmick homepage](https://gimmickmarketers.in/), [Brands](https://gimm
 - Business: Discover, Campaigns, Bookings, Account. Area picker, search, radius, filters, work previews and match reasons. Campaign fields cover category, goal, target audience, location, schedule, scope and payout.
 - Creator: Offers, Bookings, Profile. Set locality/travel range, niches, languages, rates, availability and up to five real work samples. Offer cards show payout, posting requirement, schedule and release terms.
 - Shared booking: agreed terms, chat, drafts, revisions, delivery proof, payout status, support and rebook.
-- Mobile: role-specific bottom nav, tap-to-play previews, upload progress/retry, optional tour with Skip/Replay, installable PWA and email alerts linked to the relevant offer. Account has sign out. Use generated photography for landing artwork only.
+- Mobile: role-specific bottom nav, tap-to-play previews, upload progress/retry, installable PWA and email alerts linked to the relevant offer. Account has sign out. Use generated photography for landing artwork only.
+- Registration: verify email via OTP or Google, choose a role, and complete editable profile details. Creator Instagram is required. Business Instagram and additional creator channels are optional. A persistent in-app reminder links to setup.
 - Community feed: signed-in creators and businesses can share a gallery photo or video with a caption. Posts are visible to signed-in members.
 - Later: native apps, public feed, AI matching, subscriptions and advanced attribution.
 

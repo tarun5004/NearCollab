@@ -54,8 +54,14 @@ def record_failure(connection, challenge: str) -> None:
 
 def create_session(connection, email: str, challenge: str, digest: str):
     connection.execute("UPDATE email_otp_challenges SET attempts_left = 0 WHERE id = %s", (challenge,))
-    connection.execute("INSERT INTO users (email) VALUES (%s) ON CONFLICT (email) DO NOTHING", (email,))
-    user = connection.execute("SELECT id, email, role FROM users WHERE email = %s", (email,)).fetchone()
+    connection.execute("INSERT INTO users (email, requires_profile_setup) VALUES (%s, true) ON CONFLICT (email) DO NOTHING", (email,))
+    user = connection.execute(
+        """
+        SELECT u.id, u.email, u.role, u.requires_profile_setup, d.completed_at
+        FROM users u LEFT JOIN account_details d ON d.user_id = u.id WHERE u.email = %s
+        """,
+        (email,),
+    ).fetchone()
     store_session(connection, user["id"], digest)
     return user
 
@@ -71,8 +77,11 @@ def store_session(connection, user_id, digest):
 def load_user(connection, digest: str):
     return connection.execute(
         """
-        SELECT users.id, users.email, users.role FROM user_sessions
+        SELECT users.id, users.email, users.role, users.requires_profile_setup, d.completed_at,
+               d.full_name, EXISTS (SELECT 1 FROM preview_accounts p WHERE p.user_id = users.id) AS preview_account
+        FROM user_sessions
         JOIN users ON users.id = user_sessions.user_id
+        LEFT JOIN account_details d ON d.user_id = users.id
         WHERE user_sessions.digest = %s AND user_sessions.expires_at > now()
         """,
         (digest,),
@@ -80,7 +89,10 @@ def load_user(connection, digest: str):
 
 
 def update_role(connection, user_id, role: str) -> None:
-    connection.execute("UPDATE users SET role = %s WHERE id = %s AND role IS NULL", (role, user_id))
+    connection.execute(
+        "UPDATE users SET role = %s, requires_profile_setup = true WHERE id = %s AND role IS NULL",
+        (role, user_id),
+    )
 
 
 def delete_session(connection, digest: str) -> None:
@@ -108,17 +120,22 @@ def consume_google_attempt(connection, state, browser):
 def google_user(connection, subject, email):
     connection.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"google:{subject}",))
     linked = connection.execute(
-        "SELECT u.id, u.email, u.role FROM google_identities g JOIN users u ON u.id = g.user_id WHERE g.subject = %s",
+        """
+        SELECT u.id, u.email, u.role, u.requires_profile_setup, d.completed_at
+        FROM google_identities g JOIN users u ON u.id = g.user_id
+        LEFT JOIN account_details d ON d.user_id = u.id WHERE g.subject = %s
+        """,
         (subject,),
     ).fetchone()
     if linked:
         return linked
-    connection.execute("INSERT INTO users (email) VALUES (%s) ON CONFLICT (email) DO NOTHING", (email,))
+    connection.execute("INSERT INTO users (email, requires_profile_setup) VALUES (%s, true) ON CONFLICT (email) DO NOTHING", (email,))
     user = connection.execute(
         """
-        SELECT u.id, u.email, u.role FROM users u
+        SELECT u.id, u.email, u.role, u.requires_profile_setup, d.completed_at
+        FROM users u LEFT JOIN account_details d ON d.user_id = u.id
         WHERE u.email = %s AND NOT EXISTS (SELECT 1 FROM preview_accounts p WHERE p.user_id = u.id)
-        FOR UPDATE
+        FOR UPDATE OF u
         """,
         (email,),
     ).fetchone()
@@ -150,3 +167,77 @@ def preview_directory(connection):
         ORDER BY a.role, name
         """
     ).fetchall()
+
+
+def account_details(connection, user_id):
+    return connection.execute(
+        """
+        SELECT d.*, b.business_name FROM users u
+        LEFT JOIN account_details d ON d.user_id = u.id
+        LEFT JOIN business_profiles b ON b.user_id = u.id WHERE u.id = %s
+        """,
+        (user_id,),
+    ).fetchone()
+
+
+def save_account_details(connection, user_id, details):
+    connection.execute(
+        """
+        INSERT INTO account_details (user_id, full_name, locality, specialty, shop_area, instagram, tiktok, youtube)
+        VALUES (%(user_id)s, %(full_name)s, %(locality)s, %(specialty)s, %(shop_area)s, %(instagram)s, %(tiktok)s, %(youtube)s)
+        ON CONFLICT (user_id) DO UPDATE SET full_name = excluded.full_name, locality = excluded.locality,
+            specialty = excluded.specialty, shop_area = excluded.shop_area, instagram = excluded.instagram,
+            tiktok = excluded.tiktok, youtube = excluded.youtube
+        """,
+        {**details, "user_id": user_id},
+    )
+    if details["business_name"]:
+        connection.execute(
+            """
+            INSERT INTO business_profiles (user_id, business_name) VALUES (%s, %s)
+            ON CONFLICT (user_id) DO UPDATE SET business_name = excluded.business_name
+            """,
+            (user_id, details["business_name"]),
+        )
+
+
+def social_connections(connection, user_id):
+    rows = connection.execute(
+        "SELECT provider, profile_url FROM social_connections WHERE user_id = %s",
+        (user_id,),
+    ).fetchall()
+    return {row["provider"]: row["profile_url"] for row in rows}
+
+
+def store_social_attempt(connection, user_id, session, provider, state, verifier):
+    connection.execute("DELETE FROM social_connection_attempts WHERE expires_at <= now()")
+    connection.execute(
+        """INSERT INTO social_connection_attempts (user_id, session_digest, provider, state_digest, verifier)
+           VALUES (%s, %s, %s, %s, %s)""",
+        (user_id, session, provider, state, verifier),
+    )
+
+
+def consume_social_attempt(connection, user_id, session, provider, state):
+    return connection.execute(
+        """DELETE FROM social_connection_attempts
+           WHERE state_digest = %s AND user_id = %s AND session_digest = %s AND provider = %s AND expires_at > now()
+           RETURNING verifier""",
+        (state, user_id, session, provider),
+    ).fetchone()
+
+
+def save_social_connection(connection, user_id, provider, identifier, url):
+    connection.execute(
+        """INSERT INTO social_connections (user_id, provider, provider_id, profile_url) VALUES (%s, %s, %s, %s)
+           ON CONFLICT (user_id, provider) DO UPDATE SET provider_id = excluded.provider_id,
+               profile_url = excluded.profile_url, connected_at = now()""",
+        (user_id, provider, identifier, url),
+    )
+
+
+def delete_social_connection(connection, user_id, provider):
+    connection.execute(
+        "DELETE FROM social_connections WHERE user_id = %s AND provider = %s",
+        (user_id, provider),
+    )

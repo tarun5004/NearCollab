@@ -12,17 +12,20 @@
   <script src="/static/pwa.js" defer></script>
   <link rel="stylesheet" href="/static/interior.css">
   <link rel="stylesheet" href="/static/marketplace.css">
+  {% include "ui-assets.html" %}
 </head>
 <body>
 {% set creator = user.role == 'creator' %}
 {% set workspace_section = 'home' %}
 {% include "workspace-header.html" %}
-<main class="container workspace" data-guide-screen="{{ 'creator-home' if creator else 'business-home' }}">
+<main class="container workspace">
+  {% include "profile-reminder.html" %}
   <div class="workspace-heading">
     <div>
       <span class="workspace-role">{{ 'Creator' if creator else 'Business / Shop' }}</span>
       <h1>{{ 'Your creator workspace' if creator else 'Your business workspace' }}</h1>
-      <p>{{ name or user.email }}</p>
+      <p>{{ name or user.full_name or user.email }}</p>
+      <a class="nc-inline-action" href="/account/social">Social accounts <span aria-hidden="true">→</span></a>
       {% if is_preview_account %}<span class="interior-label">Fictional profile · Sandbox</span>{% endif %}
     </div>
   </div>
@@ -128,13 +131,12 @@
     <a href="{{ '/creator/profile' if creator else '/saved-creators' }}">{{ 'Creator profile' if creator else 'Saved creators' }}</a>
     {% if is_preview_account and preview %}<a href="/sign-in/demo">Switch demo persona</a>{% endif %}
     <a href="/account/settings">Account settings</a>
-    <a href="/account/tour" data-guide-open>Replay tour</a>
     <button type="button" data-install>Install app</button>
     <a href="/sign-out">Sign out</a>
     <p data-install-status role="status"></p>
   </nav>
 </main>
 {% include "workspace-mobile-nav.html" %}
-{% include "page-guide.html" %}
+
 </body>
 </html>

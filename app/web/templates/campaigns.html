@@ -11,12 +11,13 @@
   <link rel="stylesheet" href="/static/workspace.css">
   <link rel="stylesheet" href="/static/interior.css">
   <link rel="stylesheet" href="/static/marketplace.css">
+  {% include "ui-assets.html" %}
 </head>
 <body>
   {% set creator_view = screen in ("offer", "offers") %}
   {% set workspace_section = "activity" %}
   {% include "workspace-header.html" %}
-  <main data-guide-screen="{{ screen if screen in ('offer', 'offers') else 'campaign' }}" class="container discovery campaign-layout">
+  <main class="container discovery campaign-layout">
     <aside class="campaign-sidebar">
       {% if creator_view %}
         <a href="/offers">Offers</a><a href="/creator/profile">Profile</a>
@@ -185,6 +186,6 @@
     {% endif %}
   </main>
 {% include "workspace-mobile-nav.html" %}
-{% include "page-guide.html" %}
+
 </body>
 </html>

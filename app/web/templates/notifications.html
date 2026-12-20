@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% set title = {"inbox":"Notifications", "settings":"Account settings", "tour":"NearCollab tour"}[screen] %}
+  {% set title = {"inbox":"Notifications", "settings":"Account settings"}[screen] %}
   <title>{{ title }} · NearCollab</title>
   <link rel="stylesheet" href="/static/landing.css">
   <link rel="stylesheet" href="/static/discovery.css">
@@ -12,11 +12,12 @@
   <link rel="stylesheet" href="/static/workspace.css">
   <link rel="stylesheet" href="/static/interior.css">
   <link rel="stylesheet" href="/static/marketplace.css">
+  {% include "ui-assets.html" %}
 </head>
 <body>
   {% set workspace_section = "alerts" if screen == "inbox" else "" %}
   {% include "workspace-header.html" %}
-  <main data-guide-screen="{{ 'alerts' if screen == 'inbox' else ('settings' if screen == 'settings' else 'tour') }}" class="container discovery campaign-layout">
+  <main class="container discovery campaign-layout">
     <aside class="campaign-sidebar">
       {% if user.role == 'creator' %}<a href="/offers">Offers</a><a href="/creator/profile">Profile</a>
       {% else %}<a href="/campaigns">My campaigns</a><a href="/discover">Find creators</a>{% endif %}
@@ -28,6 +29,7 @@
       <h1>{{ title }}</h1>
       {% if screen == 'inbox' %}
         <p>Updates on offers, bookings, feedback and payouts.</p>
+        {% if category == "all" %}{% include "profile-reminder.html" %}{% endif %}
         <nav class="notification-filters" aria-label="Notification categories">
           <a href="/notifications"{% if category == 'all' %} aria-current="page"{% endif %}>All</a>
           {% for key, name in categories.items() %}
@@ -71,20 +73,10 @@
           </label>
           <button class="action">Save preferences</button>
         </form>
-      {% else %}
-        <article class="notification-item tour">
-          {% if user.role == 'creator' %}
-          <ol><li>Set your locality, rates and availability in Profile.</li><li>Review the scope and payout on each offer.</li><li>Respond to offers you can take.</li></ol>
-          {% else %}
-          <ol><li>Find creators near your shoot locality.</li><li>Review the portfolio and confirm scope, date and price.</li><li>Send an invite from a campaign brief.</li></ol>
-          {% endif %}
-          <a href="/account" class="secondary">Skip tour</a>
-          <a href="{{ '/offers' if user.role == 'creator' else '/campaigns' }}" class="action">Continue</a>
-        </article>
       {% endif %}
     </section>
   </main>
 {% include "workspace-mobile-nav.html" %}
-{% include "page-guide.html" %}
+
 </body>
 </html>

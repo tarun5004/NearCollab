@@ -1,0 +1,32 @@
+{% from "role-art.html" import role_art %}
+{% set business_href = '/for-business?locality=' ~ (selection | urlencode) %}
+{% set examples = [
+  {'tab': 'Example booking', 'label': 'Example booking', 'title': 'Product reel for Sunday Ceramics',
+   'details': 'Noida · ₹3,000 creator payout', 'image': 'creator-still-life',
+   'video': '/static/demo/booking-walkthrough.mp4', 'videoLabel': 'Booking example: find a creator, send a brief, and track the booking', 'destination': business_href, 'action': 'Hire a creator'},
+  {'tab': 'Example offer', 'label': 'Example offer', 'title': 'Sunday Ceramics product reel',
+   'details': 'Noida · One reel · Create + post', 'image': 'campaign-still-life',
+   'video': '/static/demo/offer-walkthrough.mp4', 'videoLabel': 'Offer example: review a local offer, check payout and usage, and share a draft', 'destination': '/for-creators', 'action': 'Find paid work'}
+] %}
+<section class="nc-showcase" aria-label="See NearCollab in use">
+  <div data-nearcollab-showcase>
+    <div class="nc-showcase-tabs">
+      <span class="nc-showcase-tab nc-showcase-tab-current">{{ examples[0].tab }}</span>
+      <a class="nc-showcase-tab" href="{{ examples[1].destination }}">{{ examples[1].tab }}</a>
+    </div>
+    <div class="nc-showcase-stage">
+      <div class="nc-example-grid">
+        <div class="nc-showcase-photo">
+          {{ role_art(examples[0].image, '(max-width: 680px) calc(100vw - 54px), (max-width: 900px) 48vw, 600px', true) }}
+        </div>
+        <div class="nc-example-copy">
+          <span class="nc-sample-label">{{ examples[0].label }} · Demo data</span>
+          <h2>{{ examples[0].title }}</h2>
+          <p>{{ examples[0].details }}</p>
+          <a class="nc-inline-action" href="{{ examples[0].destination }}">{{ examples[0].action }} <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="near-showcase-data">{{ examples | tojson }}</script>
+</section>

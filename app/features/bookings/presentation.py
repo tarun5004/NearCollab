@@ -28,10 +28,10 @@ ACTION_CONFIRMATIONS = {
 
 
 
-def page(request, screen, user, status=200, **context):
+def page(request, screen, user, status=200, *, template="bookings.html", **context):
     csrf = csrf_token(request)
     response = templates.TemplateResponse(
-        request, "bookings.html",
+        request, template,
         {
             "screen": screen, "user": user, "labels": STATUS_LABELS, "csrf": csrf,
             "upload_size": UPLOAD_SIZE_LABEL, **context,
@@ -40,6 +40,10 @@ def page(request, screen, user, status=200, **context):
     )
     set_cookie(response, CSRF_COOKIE, csrf, 3600)
     return response
+
+
+def conversations(user_id):
+    return [item for item in bookings.list_bookings(user_id) if item["status"] in bookings.CHAT_STATES]
 
 
 def room_page(request, booking_id, user, status=200, error="", tab="details"):
@@ -58,20 +62,33 @@ def room_page(request, booking_id, user, status=200, error="", tab="details"):
             confirmation = message
     if not error and tab == "messages" and update == "message":
         confirmation = "Message sent."
+    if tab == "messages":
+        return page(
+            request, "conversation", user, status, template="booking-messages.html",
+            booking=booking, messages=messages, conversations=conversations(user["id"]),
+            message_timezone=ZoneInfo(booking["timezone"]),
+            current_draft=drafts[-1] if drafts else None,
+            error=error, confirmation=confirmation,
+            chat_enabled=booking["status"] in bookings.CHAT_STATES, message_request_id=uuid4(),
+        )
     return page(
         request, "room", user, status, booking=booking, messages=messages, deliverables=deliverables,
         current_draft=drafts[-1] if drafts else None, dispute=dispute, review=review, tab=tab if tab in TABS else "details",
         business=booking["business_id"] == user["id"], error=error, confirmation=confirmation,
         payout=payout_status(booking_id, user['id']), sandbox=sandbox_ready(),
-        chat_enabled=booking["status"] in bookings.CHAT_STATES, message_request_id=uuid4(),
     )
 
 
 @router.get("/bookings")
-def booking_list(request: Request):
+def booking_list(request: Request, view: str = ""):
     user = viewer(request)
     if user is None:
         return redirect("/sign-in")
+    if view == "messages":
+        return page(
+            request, "inbox", user, template="booking-messages.html",
+            conversations=conversations(user["id"]),
+        )
     return page(request, "list", user, bookings=bookings.list_bookings(user["id"]))
 
 

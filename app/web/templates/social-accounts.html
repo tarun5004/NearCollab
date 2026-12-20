@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Social accounts · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/sign-in.css">
+  <link rel="stylesheet" href="/static/marketplace.css">
+  {% include "ui-assets.html" %}
+</head>
+<body>
+  <main class="nc-setup nc-social-settings" aria-labelledby="social-title">
+    <a class="wordmark" href="/account">NearCollab</a>
+    <h1 id="social-title">Social accounts</h1>
+    <p>Add public profiles to your NearCollab identity.</p>
+    {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+    {% if request.query_params.get('updated') == '1' %}<p role="status">Social accounts updated.</p>{% endif %}
+    <div class="nc-social-list">
+      {% for key, (label, available) in providers.items() %}
+      <section class="nc-social-row" aria-labelledby="social-{{ key }}">
+        <div>
+          <h2 id="social-{{ key }}">{{ label }}</h2>
+          {% if linked.get(key) %}
+            <a href="{{ linked[key] }}" rel="nofollow noreferrer">View connected profile</a>
+          {% elif manual.get(key) %}
+            <a href="{{ manual[key] }}" rel="nofollow noreferrer">View public link</a>
+          {% elif key == 'instagram' %}
+            <p>Professional creator and business accounts can connect.</p>
+          {% endif %}
+        </div>
+        {% if linked.get(key) or available %}
+        <form method="post" action="/account/social/{{ key }}/{{ 'disconnect' if linked.get(key) else 'connect' }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="nc-social-action" type="submit">{{ ('Disconnect ' if linked.get(key) else 'Connect ') ~ label }}</button>
+        </form>
+        {% else %}
+        <a class="nc-social-action" href="/account/setup#social-profiles">{{ ('Edit ' if manual.get(key) else 'Add ') ~ label ~ ' link' }}</a>
+        {% endif %}
+      </section>
+      {% endfor %}
+    </div>
+    {% if providers.values() | selectattr('1') | list | length < providers | length %}
+    <p class="nc-social-help">Direct sign-in may be unavailable for some platforms. Add a public link in Profile details while it’s unavailable.</p>
+    {% endif %}
+    <a class="nc-inline-action" href="{{ '/account/setup' if not user.completed_at else '/account' }}">{{ 'Continue profile setup' if not user.completed_at else 'Back to profile' }} <span aria-hidden="true">→</span></a>
+  </main>
+</body>
+</html>

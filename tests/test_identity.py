@@ -15,6 +15,7 @@ import urllib3
 
 from app.db.connection import connect
 from app.features.identity import google
+from app.features.identity import social_provider
 from app.features.identity.domain import SignInError, normalize_email
 from app.main import app
 
@@ -47,6 +48,21 @@ class GoogleProviderTests(unittest.TestCase):
         certificates.assert_called_once()
         self.assertEqual(urlsplit(certificates.call_args.args[1]).hostname, "www.googleapis.com")
 
+    def test_instagram_connection_reads_professional_identity_without_storing_token(self):
+        config = social_provider.Configuration("test-app", "test-only", "https://testserver/callback", "v25.0")
+        params = parse_qs(urlsplit(
+            social_provider.authorization_url("instagram", config, "test-state", "test-verifier")
+        ).query)
+        self.assertEqual(params["scope"], ["instagram_business_basic"])
+        with patch.object(social_provider, "provider_json", side_effect=[
+            {"access_token": "test-provider-token"},
+            {"user_id": "1234", "username": "local.creator"},
+        ]) as provider:
+            self.assertEqual(social_provider.exchange("instagram", config, "test-code", "test-verifier"),
+                             ("1234", "https://www.instagram.com/local.creator"))
+            self.assertEqual(provider.call_args.args[0], "https://graph.instagram.com/v25.0/me?fields=user_id,username")
+            self.assertEqual(provider.call_args.kwargs["token"], "test-provider-token")
+
 
 @unittest.skipUnless(os.getenv("NEARCOLLAB_INTEGRATION_DATABASE_URL"), "set a disposable test database URL")
 class SignInTests(unittest.TestCase):
@@ -72,13 +88,23 @@ class SignInTests(unittest.TestCase):
         self.assertEqual(self.post("/sign-in", email=self.email).headers["location"], "/sign-in/verify")
         return self.send_code.call_args.args[1]
 
+    def finish_setup(self, role, **overrides):
+        self.assertEqual(self.post("/sign-in/role", role=role).headers["location"], "/account/setup")
+        self.assertEqual(self.client.get("/account/setup").status_code, 200)
+        fields = dict(full_name="Aanya Sharma", locality="Noida", specialty="Product reels")
+        fields.update(
+            {"instagram": "@local.creator"} if role == "creator" else
+            {"business_name": "Sunday Ceramics", "shop_area": "Sector 18"}
+        )
+        return self.post("/account/setup", **{**fields, **overrides})
+
     def test_verifies_and_consumes_code_then_persists_role(self):
         code = self.start_sign_in()
         challenge = self.client.cookies["nearcollab_otp"]
         response = self.post("/sign-in/verify", code=code)
         self.assertEqual(response.headers["location"], "/sign-in/role")
         self.assertRegex(response.headers.get_list("set-cookie")[0], re.compile("HttpOnly.*Secure"))
-        self.assertEqual(self.post("/sign-in/role", role="business").headers["location"], "/account")
+        self.assertEqual(self.finish_setup("business").headers["location"], "/account")
         self.assertIn("Business / Shop", self.client.get("/account").text)
         self.post("/sign-in/role", role="creator")
         self.assertIn("Business / Shop", self.client.get("/account").text)
@@ -113,7 +139,9 @@ class SignInTests(unittest.TestCase):
     def test_retries_delivery_failure(self):
         self.client.get("/sign-in")
         self.send_code.side_effect = OSError("mail service unavailable")
-        self.assertIn("Code delivery is unavailable", self.post("/sign-in", email=self.email).text)
+        response = self.post("/sign-in", email=self.email)
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("Code delivery is unavailable", response.text)
         self.send_code.side_effect = None
         self.assertEqual(self.post("/sign-in", email=self.email).status_code, 303)
 
@@ -122,7 +150,7 @@ class SignInTests(unittest.TestCase):
         self.client.get("/sign-in", params={"next": target})
         code = self.start_sign_in()
         self.assertEqual(self.post("/sign-in/verify", code=code).headers["location"], "/sign-in/role")
-        self.assertEqual(self.post("/sign-in/role", role="business").headers["location"], target)
+        self.assertEqual(self.finish_setup("business").headers["location"], target)
         self.assertNotIn("nearcollab_continue", self.client.cookies)
 
     def test_new_creator_lands_on_setup_and_external_continuation_is_ignored(self):
@@ -130,7 +158,7 @@ class SignInTests(unittest.TestCase):
         self.assertNotIn("nearcollab_continue", self.client.cookies)
         code = self.start_sign_in()
         self.post("/sign-in/verify", code=code)
-        self.assertEqual(self.post("/sign-in/role", role="creator").headers["location"], "/creator/profile")
+        self.assertEqual(self.finish_setup("creator").headers["location"], "/creator/profile")
 
     def test_create_account_uses_verified_email_and_role_selection(self):
         self.assertIn("Create an account", self.client.get("/create-account").text)
@@ -139,6 +167,54 @@ class SignInTests(unittest.TestCase):
         code = self.send_code.call_args.args[1]
         self.assertEqual(self.post("/sign-in/verify", code=code).headers["location"], "/sign-in/role")
         self.assertNotIn("nearcollab_signup", self.client.cookies)
+        self.assertEqual(self.post("/sign-in/role", role="business").headers["location"], "/account/setup")
+        self.assertIn("Finish setup", self.client.get("/account").text)
+        self.assertIn("Finish setup", self.client.get("/notifications").text)
+        self.assertEqual(self.client.get("/campaigns/new").headers["location"], "/account/setup")
+        self.assertEqual(self.client.get("/feed", headers={"accept": "application/json"}).status_code, 403)
+        self.assertEqual(self.client.post("/account/setup", data={}).status_code, 422)
+        self.assertEqual(self.post("/account/setup", full_name="Aanya Sharma", locality="Noida",
+                                   specialty="Ceramics", business_name="Sunday Ceramics").status_code, 400)
+        saved = self.post("/account/setup", full_name="Aanya Sharma", locality="Noida",
+                          specialty="Ceramics", business_name="Sunday Ceramics", shop_area="Sector 18")
+        self.assertEqual(saved.headers["location"], "/account")
+        self.assertNotIn("Finish setup", self.client.get("/account").text)
+        self.assertNotIn("Finish setup", self.client.get("/notifications").text)
+        self.assertEqual(self.client.get("/campaigns/new").status_code, 200)
+
+    def test_social_connection_requires_matching_session_and_can_disconnect(self):
+        code = self.start_sign_in()
+        self.post("/sign-in/verify", code=code)
+        self.assertEqual(self.finish_setup("creator").headers["location"], "/creator/profile")
+        settings = {
+            "SOCIAL_CONNECT_ORIGIN": "https://testserver",
+            "YOUTUBE_CLIENT_ID": "test-channel-client",
+            "YOUTUBE_CLIENT_SECRET": "test-only",
+            "INSTAGRAM_CLIENT_ID": "",
+        }
+        with patch.dict(os.environ, settings):
+            page = self.client.get("/account/social")
+            self.assertIn("Connect YouTube", page.text)
+            self.assertIn("Instagram link", page.text)
+            target = urlsplit(self.post("/account/social/youtube/connect").headers["location"])
+            query = parse_qs(target.query)
+            self.assertEqual(target.hostname, "accounts.google.com")
+            self.assertEqual(query["code_challenge_method"], ["S256"])
+            self.assertNotIn("client_secret", query)
+            callback = {"state": query["state"][0], "code": "provider-test"}
+            with TestClient(app, base_url="https://testserver", follow_redirects=False) as stranger:
+                self.assertEqual(stranger.get("/account/social/youtube/callback", params=callback).headers["location"], "/sign-in")
+            with patch("app.features.identity.social_provider.provider_json", side_effect=[
+                {"access_token": "test-access"},
+                {"items": [{"id": "UCabcdefghijklmnopqrstuv"}]},
+            ]) as provider:
+                self.assertEqual(self.client.get("/account/social/youtube/callback", params=callback).status_code, 303)
+                self.assertEqual(provider.call_args.kwargs["token"], "test-access")
+                self.assertEqual(self.client.get("/account/social/youtube/callback", params=callback).status_code, 400)
+                self.assertEqual(provider.call_count, 2)
+            self.assertIn("View connected profile", self.client.get("/account/social").text)
+            self.assertEqual(self.post("/account/social/youtube/disconnect").status_code, 303)
+            self.assertNotIn("View connected profile", self.client.get("/account/social").text)
 
     def test_google_signup_cancellation_keeps_the_create_account_screen(self):
         config = {
@@ -226,4 +302,14 @@ class SignInTests(unittest.TestCase):
             }
             result = self.client.get("/sign-in/google-callback", params={"state": params["state"][0], "code": "test"})
             self.assertEqual(result.headers["location"], "/sign-in/role")
-            self.assertEqual(self.post("/sign-in/role", role="creator").headers["location"], "/creator/profile")
+            rejected = self.finish_setup("creator", instagram="")
+            self.assertEqual(rejected.status_code, 400)
+            self.assertIn("Creators need an Instagram profile", rejected.text)
+            invalid = self.post("/account/setup", full_name="Aanya Sharma", locality="Noida",
+                                specialty="Product reels", instagram="https://instagram.com.example.test/handle")
+            self.assertEqual(invalid.status_code, 400)
+            saved = self.post("/account/setup", full_name="Aanya Sharma", locality="Noida",
+                              specialty="Product reels", instagram="@local.creator",
+                              tiktok="@localcreator", youtube="@localcreator")
+            self.assertEqual(saved.headers["location"], "/creator/profile")
+            self.assertIn("https://www.instagram.com/local.creator", self.client.get("/account/setup").text)

@@ -10,6 +10,7 @@
   <script src="/static/portfolio-preview.js" defer></script>
   <link rel="stylesheet" href="/static/interior.css">
   <link rel="stylesheet" href="/static/marketplace.css">
+  {% include "ui-assets.html" %}
 </head>
 <body>
   {% if user %}
@@ -26,7 +27,7 @@
     </div>
   </header>
   {% endif %}
-  <main data-guide-screen="discover" class="container discovery">
+  <main class="container discovery">
     <div class="search-intro"><h1>Find creators nearby</h1><p>Browse work, compare rates, and pick a creator for your shoot.</p></div>
     <form method="get" action="/discover" class="discovery-filters">
       <label class="search-term">Search creators
@@ -139,6 +140,6 @@
     <img alt="" referrerpolicy="no-referrer">
   </dialog>
 {% if user %}{% include "workspace-mobile-nav.html" %}{% endif %}
-{% include "page-guide.html" %}
+
 </body>
 </html>

@@ -13,7 +13,9 @@ Draft baseline · 10 December 2026
 | Entity | Required meaning and constraints |
 |---|---|
 | users, business_profiles | Verified identity channel, role, owner, business name, category, locality. |
+| account_details | One setup record per user. Full name, locality, specialty and role-specific details. Creator social links appear on a published creator profile. Legacy users keep access with a reminder. New registrations finish setup before opening protected workflows. |
 | google_identities, google_sign_in_attempts | Google subject linked to one local user. Single-use, browser-bound sign-in attempts expire after 10 minutes. |
+| social_connections, social_connection_attempts | Provider-confirmed Instagram and YouTube profile links. Connection attempts bind a single-use state to the member session and expire after 10 minutes. Provider access tokens are discarded after lookup. |
 | creator_profiles | Locality, private service center, travel radius, niches, languages, rates, availability, moderation state. |
 | social_accounts, audience_snapshots | Platform/external ID, ownership status, source and observed date. Null metrics mean unknown. Ownership and metric verification are separate. |
 | portfolio_items, media_assets | Actual work, creator role, tags, language, asset owner, object key, moderation/visibility. |

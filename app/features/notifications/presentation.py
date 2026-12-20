@@ -76,9 +76,6 @@ def save_settings(
     return redirect("/account/settings?saved=1")
 
 
-@router.get("/account/tour")
-def tour(request: Request):
-    user = viewer(request)
-    if user is None:
-        return redirect("/sign-in")
-    return page(request, user, "tour")
+@router.get("/account/tour", include_in_schema=False)
+def legacy_tour():
+    return redirect("/account")

@@ -40,7 +40,7 @@ def list_posts(connection, before):
     cursor_filter = "AND (p.published_at, p.id) < (%s, %s)" if before else ""
     return connection.execute(
         """
-        SELECT p.id, p.caption, p.media_type, p.published_at, u.role,
+        SELECT p.id, p.caption, p.media_type, p.published_at, p.author_id, u.role, c.published AS author_public,
                coalesce(c.display_name, b.business_name, CASE u.role
                    WHEN 'creator' THEN 'NearCollab creator' ELSE 'NearCollab business' END) AS author,
                c.avatar_url, pv.user_id IS NOT NULL AS demo

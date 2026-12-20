@@ -8,12 +8,13 @@
   <link rel="stylesheet" href="/static/discovery.css">
   <link rel="stylesheet" href="/static/interior.css">
   <link rel="stylesheet" href="/static/marketplace.css">
+  {% include "ui-assets.html" %}
 </head>
-<body>
+<body class="nc-creator-page">
 <header class="site-header"><div class="container header-inner">
   <a href="/" class="wordmark">NearCollab</a><a href="/discover">Find creators</a>
 </div></header>
-<main data-guide-screen="creator-public" class="container interior-layout">
+<main class="container interior-layout nc-public-profile">
   <section class="profile-spotlight">
     {% include "creator-avatar.html" %}
     <div>
@@ -45,7 +46,12 @@
         <div><dt>Average reel views</dt><dd>{{ "{:,}".format(details.average_views) }}</dd></div>
         <div><dt>Top audience city</dt><dd>{{ details.audience_city }}</dd></div>
       </dl>
-      {% else %}<p>Audience metrics are unknown.</p>{% endif %}
+      {% else %}
+      {% if creator.instagram %}<p><a href="{{ creator.instagram }}" rel="nofollow noreferrer">Instagram profile</a></p>{% endif %}
+      {% if creator.tiktok %}<p><a href="{{ creator.tiktok }}" rel="nofollow noreferrer">TikTok profile</a></p>{% endif %}
+      {% if creator.youtube %}<p><a href="{{ creator.youtube }}" rel="nofollow noreferrer">YouTube channel</a></p>{% endif %}
+      <p>Audience metrics are unknown.</p>
+      {% endif %}
     </section>
     <section class="interior-panel" id="portfolio">
       <h2>Portfolio</h2>
@@ -58,6 +64,6 @@
     </section>
   </div>
 </main>
-{% include "page-guide.html" %}
+
 </body>
 </html>

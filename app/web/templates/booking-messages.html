@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>{{ booking.project_title ~ ' · ' if booking is defined else '' }}Messages · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/ui/style.css?v=auth-room">
+  <link rel="stylesheet" href="/static/booking-messages.css?v=direct-room">
+  {% if chat_enabled %}<script defer src="/static/booking-chat.js?v=direct-room"></script>{% endif %}
+</head>
+{% set in_chat = screen == "conversation" %}
+{% set business = user.role == "business" %}
+{% if in_chat %}
+  {% set room = '/bookings/' ~ booking.id %}
+  {% set participant = booking.creator_name if business else booking.business_name %}
+  {% set avatar_url = booking.avatar_url if business else none %}
+{% endif %}
+{% macro avatar(name, url=none) %}
+  <span class="dm-avatar" aria-hidden="true">{% if url %}<img src="{{ url }}" alt="" width="44" height="44" decoding="async" referrerpolicy="no-referrer">{% else %}{{ name[:1] | upper }}{% endif %}</span>
+{% endmacro %}
+<body class="dm-page{% if in_chat %} dm-open{% endif %}">
+  <aside class="dm-inbox" aria-labelledby="dm-inbox-title">
+    <div class="dm-inbox-header">
+      <a class="dm-icon dm-back" href="/bookings" aria-label="Back to bookings"><span aria-hidden="true"></span></a>
+      {% if in_chat %}<h2 id="dm-inbox-title">Messages</h2>{% else %}<h1 id="dm-inbox-title">Messages</h1>{% endif %}
+      <a class="dm-brand" href="/feed">NearCollab</a>
+    </div>
+    <nav class="dm-inbox-list" aria-label="Booking conversations">
+      {% for item in conversations %}
+        {% set name = item.creator_name if business else item.business_name %}
+        <a class="dm-inbox-row" href="/bookings/{{ item.id }}?tab=messages"{% if in_chat and booking.id == item.id %} aria-current="page"{% endif %}>
+          {{ avatar(name, avatar_url if in_chat and booking.id == item.id else (item.avatar_url if business else none)) }}
+          <span><strong>{{ name }}</strong><small>{{ item.project_title }}</small></span>
+          <span class="dm-inbox-chevron" aria-hidden="true"></span>
+        </a>
+      {% else %}
+        <p class="dm-inbox-empty">Your confirmed bookings will appear here.</p>
+      {% endfor %}
+    </nav>
+  </aside>
+
+  {% if in_chat %}
+    <main class="dm-conversation" aria-labelledby="dm-participant">
+      <header class="dm-header">
+        <a class="dm-icon dm-back" href="/bookings?view=messages" aria-label="Back to messages"><span aria-hidden="true"></span></a>
+        {{ avatar(participant, avatar_url) }}
+        <div class="dm-person"><h1 id="dm-participant">{{ participant }}</h1><p>{{ booking.project_title }}</p></div>
+        <a class="dm-icon dm-details" href="{{ room }}?tab=details" aria-label="Booking details" title="Booking details"><span aria-hidden="true">i</span></a>
+      </header>
+      {% if current_draft %}
+      <a class="dm-file-link" href="{{ room }}?tab=details#work-files">View drafts and feedback <span aria-hidden="true">→</span></a>
+      {% endif %}
+      {% if error %}<p class="dm-notice dm-error" role="alert">{{ error }}</p>{% endif %}
+      {% if confirmation %}<p class="dm-notice" role="status">{{ confirmation }}</p>{% endif %}
+      {% if chat_enabled %}
+        <div class="dm-thread" role="log" aria-label="Booking conversation" tabindex="0"
+          data-updates="{{ room }}/messages" data-cursor="{{ messages[-1].id if messages else 0 }}"
+          data-timezone="{{ booking.timezone }}">
+          <div class="dm-thread-content">
+            {% set dates = namespace(previous='') %}
+            {% for message in messages %}
+              {% set date = message.sent_at.astimezone(message_timezone) %}
+              {% set day = date.date().isoformat() %}
+              {% if day != dates.previous %}
+                <time class="dm-thread-date" datetime="{{ date.isoformat() }}" data-day="{{ day }}">{{ date.strftime('%d %b %Y') }}</time>
+                {% set dates.previous = day %}
+              {% endif %}
+              {% set own = message.author_id == user.id %}
+              <article class="chat-message{% if own %} own{% endif %}">
+                {% if not own %}{{ avatar(participant, avatar_url) }}{% endif %}
+                <strong class="dm-sr-only">{{ 'You' if own else participant }}</strong>
+                <p>{{ message.body }}</p>
+              </article>
+            {% else %}
+              <div class="dm-thread-empty" data-empty-thread>
+                {{ avatar(participant, avatar_url) }}
+                <h2>{{ participant }}</h2>
+                <p>Start with a message about your booking.</p>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        <template id="dm-message-template">
+          <article class="chat-message">
+            {{ avatar(participant, avatar_url) }}
+            <strong class="dm-sr-only"></strong><p></p>
+          </article>
+        </template>
+        <div class="dm-footer">
+          <div class="dm-connection" data-chat-status-wrap hidden>
+            <span data-chat-status role="status" hidden></span>
+            <a href="{{ room }}?tab=messages" data-chat-refresh>Refresh</a>
+          </div>
+          <form action="{{ room }}/messages" method="post" class="message-composer">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="request_id" value="{{ message_request_id }}">
+            <label class="dm-sr-only" for="booking-message">Send a message</label>
+            <textarea id="booking-message" name="body" rows="1" maxlength="2000" required placeholder="Message…"></textarea>
+            <button type="submit">Send</button>
+            <p data-send-status role="status"></p>
+          </form>
+        </div>
+      {% else %}
+        <div class="dm-thread-empty"><h2>Messages open after payment</h2><a href="{{ room }}?tab=details">View booking details</a></div>
+      {% endif %}
+    </main>
+  {% else %}
+    <main class="dm-inbox-welcome">
+      <h2>Your messages</h2><p>Select a booking conversation.</p>
+    </main>
+  {% endif %}
+</body>
+</html>

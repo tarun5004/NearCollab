@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Complete your profile · NearCollab</title>
+  <link rel="stylesheet" href="/static/landing.css">
+  <link rel="stylesheet" href="/static/sign-in.css">
+  <link rel="stylesheet" href="/static/marketplace.css">
+  {% include "ui-assets.html" %}
+</head>
+<body class="nc-setup-page">
+  {% set creator = user.role == 'creator' %}
+  <main class="nc-setup" aria-labelledby="setup-title">
+    <a class="wordmark" href="/">NearCollab</a>
+    <p class="nc-setup-role">{{ 'Creator account' if creator else 'Business account' }}</p>
+    <h1 id="setup-title">{{ 'Edit your profile details' if user.completed_at else 'Complete your profile' }}</h1>
+    <p>{{ 'Tell businesses what you create and where you work. Your Instagram profile is required.' if creator else 'Tell creators who you are, what your business does, and where you operate.' }}</p>
+    <p class="nc-setup-email">Verified email <strong>{{ user.email }}</strong></p>
+    {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+    {% if request.query_params.get('saved') == '1' %}<p role="status">Profile details saved.</p>{% endif %}
+    <form method="post" action="/account/setup" class="nc-setup-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <fieldset>
+        <legend>{{ 'Your details' if creator else 'You and your business' }}</legend>
+        <label>Full name
+          <input type="text" name="full_name" autocomplete="name" required minlength="2" maxlength="100" value="{{ fields.full_name or '' }}" placeholder="e.g. Aanya Sharma">
+        </label>
+        {% if not creator %}
+        <label>Business or shop name
+          <input type="text" name="business_name" autocomplete="organization" required minlength="2" maxlength="80" value="{{ fields.business_name or '' }}" placeholder="e.g. Sunday Ceramics">
+        </label>
+        {% endif %}
+        <label>{{ 'What do you create?' if creator else 'What does your business do?' }}
+          <input type="text" name="specialty" required minlength="2" maxlength="120" value="{{ fields.specialty or '' }}" placeholder="{{ 'e.g. Food and product reels' if creator else 'e.g. Handmade ceramics' }}">
+        </label>
+        <label>City or locality
+          <input type="text" name="locality" autocomplete="address-level2" required minlength="2" maxlength="120" value="{{ fields.locality or '' }}" placeholder="e.g. Noida">
+        </label>
+        {% if not creator %}
+        <label>Shop or service area
+          <input type="text" name="shop_area" required minlength="2" maxlength="120" value="{{ fields.shop_area or '' }}" placeholder="e.g. Sector 18, Noida">
+        </label>
+        {% endif %}
+      </fieldset>
+      <fieldset id="social-profiles">
+        <legend>Social profiles</legend>
+        <p class="nc-setup-note"><a href="/account/social">Connect Instagram or YouTube</a>, or enter your public links below.</p>
+        {% if creator %}<p class="nc-setup-note">These links appear on your creator page when you publish it.</p>{% endif %}
+        <label>Instagram{{ '' if creator else ' (optional)' }}
+          <input type="text" name="instagram" {% if creator %}required{% endif %} maxlength="240" value="{{ fields.instagram or '' }}" placeholder="@handle or profile URL" autocapitalize="none" spellcheck="false">
+        </label>
+        {% if creator %}
+        <label>TikTok (optional)
+          <input type="text" name="tiktok" maxlength="240" value="{{ fields.tiktok or '' }}" placeholder="@handle or profile URL" autocapitalize="none" spellcheck="false">
+        </label>
+        {% endif %}
+        <label>YouTube (optional)
+          <input type="text" name="youtube" maxlength="240" value="{{ fields.youtube or '' }}" placeholder="@handle or channel URL" autocapitalize="none" spellcheck="false">
+        </label>
+      </fieldset>
+      <div class="nc-setup-actions">
+        <button type="submit" class="sign-in-action">{{ 'Save changes' if user.completed_at else 'Save and continue' }}</button>
+        <a href="/account">{{ 'Back to account' if user.completed_at else 'Finish later' }}</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

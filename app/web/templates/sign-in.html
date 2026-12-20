@@ -3,25 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% set heading = {"email": "Create an account" if creating else "Enter your email", "otp": "Verify your email" if creating else "Enter OTP", "role": "Continue as", "signout": "Sign out?"}[step] %}
+  {% set heading = {"email": "Create an account" if creating else "Sign in to NearCollab", "otp": "Verify your email" if creating else "Enter OTP", "role": "Continue as", "signout": "Sign out?"}[step] %}
   <title>{{ heading }} · NearCollab</title>
   <link rel="stylesheet" href="/static/landing.css">
-  <link rel="stylesheet" href="/static/sign-in.css">
+  <link rel="stylesheet" href="/static/sign-in.css?v=mobile-auth">
   <link rel="manifest" href="/static/manifest.webmanifest">
-  {% if step == "otp" %}<script src="/static/sign-in.js" defer></script>{% endif %}
+  <script src="/static/sign-in.js?v=auth-room" defer></script>
   <link rel="stylesheet" href="/static/interior.css">
   <link rel="stylesheet" href="/static/marketplace.css">
+  {% include "ui-assets.html" %}
 </head>
-<body class="sign-in-page">
-  <main data-guide-screen="signIn" class="sign-in-card" aria-labelledby="step-title">
-    <a class="wordmark" href="/">NearCollab</a>
+<body class="sign-in-page" data-auth-step="{{ step }}">
+  <a class="wordmark auth-wordmark" href="/">NearCollab</a>
+  <main class="auth-layout" aria-labelledby="step-title">
+    {% if step == "email" %}
+    <div class="auth-editorial" aria-hidden="true">
+      <p>Good work starts<br>close to home.</p>
+    </div>
+    {% endif %}
+    <section class="sign-in-card">
     {% if step in ("email", "otp") %}
-    <a class="back" href="{{ '/' if step == 'email' else '/create-account' if creating else '/sign-in' }}" aria-label="Go back">←</a>
+    <a class="back" href="{{ '/' if step == 'email' else '/create-account' if creating else '/sign-in' }}" aria-label="{{ 'Back to NearCollab' if step == 'email' else 'Change email' }}">←</a>
+    {% endif %}
+    {% if creating and step in ("email", "otp") %}
+    <ol class="auth-progress" aria-label="Account setup progress">
+      <li aria-current="step">Verify email</li><li aria-hidden="true">›</li><li>Set up profile</li>
+    </ol>
     {% endif %}
     <h1 id="step-title">{{ heading }}</h1>
     {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
     {% if step == "email" %}
-      <p class="auth-description">{% if creating %}First, verify your email. Then choose how you’ll use NearCollab.{% elif intent_role == 'creator' %}Sign in to set up your creator profile.{% elif intent_role == 'business' %}Sign in to continue your campaign.{% else %}We’ll email you a six-digit sign-in code.{% endif %}</p>
+      <p class="auth-description">{% if creating %}Verify your email with a code or Google, then choose your account type and add your profile details.{% elif intent_role == 'creator' %}Sign in to set up your creator profile.{% elif intent_role == 'business' %}Sign in to continue your campaign.{% else %}Use Google or get a six-digit code by email. New accounts finish profile setup after verification.{% endif %}</p>
       {% if creating %}
       <ul class="signup-roles" aria-label="Account types you can choose after verification">
         <li><strong>Business / Shop</strong><span>Hire local creators</span></li>
@@ -32,18 +44,18 @@
       <form action="/sign-in/google" method="post">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         {% if creating %}<input type="hidden" name="creating" value="1">{% endif %}
-        <button class="google-action"><img src="/static/google-sign-in.png" width="18" height="18" alt="">{{ 'Sign up with Google' if creating else 'Continue with Google' }}</button>
+        <button class="google-action"><img src="/static/google-sign-in.png?v=compact" width="18" height="18" alt="">{{ 'Sign up with Google' if creating else 'Continue with Google' }}</button>
       </form>
       <p class="auth-divider">or use email</p>
       {% endif %}
-      <form action="{{ '/create-account' if creating else '/sign-in' }}" method="post">
+      <form action="{{ '/create-account' if creating else '/sign-in' }}" method="post" data-email-send>
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <label class="auth-field-label" for="email">Email address</label>
         <div class="email-input">
-          <span aria-hidden="true">✉</span>
-          <input type="email" id="email" name="email" value="{{ email | default('') }}" maxlength="254" autocomplete="email" required placeholder="owner@example.com">
+          <input type="email" id="email" name="email" value="{{ email | default('') }}" maxlength="254" autocomplete="email" required placeholder="you@example.com" spellcheck="false" autocapitalize="none">
         </div>
         <button class="sign-in-action">{{ 'Send verification code' if creating else 'Send code' }}</button>
+        <p class="auth-send-status" role="status" hidden></p>
       </form>
       <p class="auth-switch">
         {% set next_target = request.query_params.get('next') if intent_role else none %}
@@ -70,9 +82,10 @@
         </div>
         <button class="sign-in-action">Verify and continue</button>
       </form>
-      <form action="/sign-in/resend" method="post" class="resend-form">
+      <form action="/sign-in/resend" method="post" class="resend-form" data-email-send>
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <button class="resend" data-wait="{{ [0, pending.retry_after] | max }}">Resend code</button>
+        <p class="auth-send-status" role="status" hidden></p>
       </form>
     {% elif step == "role" %}
       <p>Choose what you want to do with NearCollab.</p>
@@ -98,7 +111,8 @@
       </form>
     {% endif %}
     <p class="auth-support"><a href="mailto:{{ support_email }}">Need help? Email support</a></p>
+    </section>
   </main>
-{% include "page-guide.html" %}
+
 </body>
 </html>

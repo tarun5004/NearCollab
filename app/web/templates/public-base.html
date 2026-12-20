@@ -11,20 +11,24 @@
   <link rel="stylesheet" href="{{ url_for('static', path='landing.css').path }}">
   <link rel="stylesheet" href="/static/public-entry.css">
   <link rel="stylesheet" href="/static/marketplace.css">
+{% include "ui-assets.html" %}
+  <script type="module" src="/static/ui/page.js?v=scroll-stories"></script>
 </head>
-<body>
-  <header class="site-header">
+<body class="nc-public">
+  <a class="nc-skip" href="#main-content">Skip to content</a>
+  <header class="site-header nc-public-header">
     <div class="container header-inner public-header">
       <a class="wordmark" href="/">{{ app_name }}</a>
       <nav class="public-nav" aria-label="Main navigation">
         <a href="/for-business"{% if page == 'business' %} aria-current="page"{% endif %}>For businesses</a>
         <a href="/#how-it-works">How it works</a>
-      <a href="/for-creators"{% if page == 'creator' %} aria-current="page"{% endif %}>For creators</a>
-        <a href="mailto:{{ support_email }}">Help</a>
+        <a href="/for-creators"{% if page == 'creator' %} aria-current="page"{% endif %}>For creators</a>
+        <a href="/#updates">What’s new</a>
       </nav>
       <div class="public-tools">
       {% if preview_enabled %}<a class="demo-entry-link" href="/sign-in/demo">Try demo</a>{% endif %}
       <a class="public-sign-in" href="/sign-in">Sign in</a>
+      <a class="nc-public-sign-up" href="/create-account">Create account</a>
       <details class="public-menu">
         <summary>Menu</summary>
         <nav aria-label="Mobile menu">
@@ -32,15 +36,15 @@
           <a href="/for-creators">For creators</a>
           <a href="/create-account">Create account</a>
           <a href="/#how-it-works">How it works</a>
+          <a href="/#updates">What’s new</a>
           <a href="mailto:{{ support_email }}">Email support</a>
-          <button type="button" data-guide-open hidden>Page tour</button>
         </nav>
       </details>
     </div>
     </div>
   </header>
   {% block content %}{% endblock %}
-  {% include "page-guide.html" %}
+
   <footer class="container public-footer">
     <a class="wordmark" href="/">{{ app_name }}</a>
     <a href="/for-business">For businesses</a>

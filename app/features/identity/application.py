@@ -6,10 +6,11 @@ import secrets
 import smtplib
 
 from psycopg import OperationalError
+from psycopg_pool import PoolTimeout, TooManyRequests
 
 from app.db.connection import connect
-from app.features.identity import google, infrastructure as store
-from app.features.identity.domain import ROLES, SignInError, normalize_email
+from app.features.identity import google, social_provider, infrastructure as store
+from app.features.identity.domain import CodeDeliveryUnavailable, ROLES, SignInError, normalize_email, profile_name, social_profile
 
 logger = logging.getLogger(__name__)
 
@@ -29,17 +30,23 @@ def request_code(email: str, client: str) -> str:
     email = normalize_email(email)
     challenge = secrets.token_urlsafe(24)
     code = f"{secrets.randbelow(1_000_000):06d}"
+    stage = "database"
     try:
         with connect() as connection:
             store.reserve_challenge(
                 connection, email, challenge, _otp_digest(f"{challenge}:{code}"), _otp_digest(f"client:{client}")
             )
+            stage = "smtp"
             store.send_code(email, code)
+            stage = "commit"
     except SignInError:
         raise
-    except (KeyError, ValueError, OSError, OperationalError, smtplib.SMTPException) as error:
-        logger.warning("Email sign-in code delivery failed (%s)", type(error).__name__)
-        raise SignInError("Code delivery is unavailable. Try again later.") from None
+    except (KeyError, ValueError, OSError, OperationalError, PoolTimeout, TooManyRequests) as error:
+        if isinstance(error, (KeyError, ValueError)):
+            stage = "configuration"
+        smtp_status = error.smtp_code if isinstance(error, smtplib.SMTPResponseException) else None
+        logger.warning("OTP request failed stage=%s error=%s smtp_status=%s", stage, type(error).__name__, smtp_status)
+        raise CodeDeliveryUnavailable("Code delivery is unavailable right now. Try again shortly.") from None
     return challenge
 
 
@@ -136,3 +143,53 @@ def preview_session(role: str, slug: str = "") -> str | None:
             return None
         store.store_session(connection, account["user_id"], _session_digest(token))
     return token
+
+
+def account_details(user_id):
+    with connect() as connection:
+        return store.account_details(connection, user_id)
+
+
+def complete_account_setup(user, fields):
+    creator = user["role"] == "creator"
+    details = {
+        "full_name": profile_name(fields["full_name"], "your full name", 100),
+        "locality": profile_name(fields["locality"], "your city or locality", 120),
+        "specialty": profile_name(fields["specialty"], "what you do", 120),
+        "business_name": "" if creator else profile_name(fields["business_name"], "your business name", 80),
+        "shop_area": "" if creator else profile_name(fields["shop_area"], "your shop or service area", 120),
+        "instagram": social_profile(fields["instagram"], "Instagram", required=creator),
+        "tiktok": social_profile(fields["tiktok"], "TikTok") if creator else "",
+        "youtube": social_profile(fields["youtube"], "YouTube"),
+    }
+    with connect() as connection:
+        store.save_account_details(connection, user["id"], details)
+
+
+def public_social_links(user_id):
+    with connect() as connection:
+        return store.social_connections(connection, user_id)
+
+
+def begin_social_connection(user_id, session, provider, config):
+    state, verifier = (secrets.token_urlsafe(32) for _ in range(2))
+    with connect() as connection:
+        store.store_social_attempt(connection, user_id, _session_digest(session), provider, _session_digest(state), verifier)
+    return social_provider.authorization_url(provider, config, state, verifier)
+
+
+def finish_social_connection(user_id, session, provider, config, state, code):
+    with connect() as connection:
+        attempt = store.consume_social_attempt(connection, user_id, _session_digest(session), provider, _session_digest(state))
+    if not attempt:
+        raise SignInError("This connection request expired. Start again.")
+    if not code:
+        raise SignInError("Connection cancelled. You can start again whenever you’re ready.")
+    identifier, url = social_provider.exchange(provider, config, code, attempt["verifier"])
+    with connect() as connection:
+        store.save_social_connection(connection, user_id, provider, identifier, url)
+
+
+def disconnect_social(user_id, provider):
+    with connect() as connection:
+        store.delete_social_connection(connection, user_id, provider)

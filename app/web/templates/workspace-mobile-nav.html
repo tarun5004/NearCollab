@@ -1,8 +1,8 @@
 {% from "interface-icons.html" import icon %}
-<nav class="workspace-mobile-nav" aria-label="Workspace navigation">
-  <a href="/account"{% if workspace_section == 'home' %} aria-current="page"{% endif %}>{{ icon('home') }}<span>Home</span></a>
-  <a href="{{ '/offers' if user.role == 'creator' else '/discover' }}"{% if workspace_section == ('activity' if user.role == 'creator' else 'discover') %} aria-current="page"{% endif %}>{{ icon('brief' if user.role == 'creator' else 'search') }}<span>{{ 'Offers' if user.role == 'creator' else 'Discover' }}</span></a>
-  <a href="/feed"{% if workspace_section == 'feed' %} aria-current="page"{% endif %}>{{ icon('feed') }}<span>Feed</span></a>
-  <a href="/bookings"{% if workspace_section == 'bookings' %} aria-current="page"{% endif %}>{{ icon('booking') }}<span>Bookings</span></a>
+<nav class="workspace-mobile-nav nc-social-nav" aria-label="Workspace navigation">
+  <a href="/feed"{% if workspace_section == 'feed' and request.query_params.get('compose') != '1' %} aria-current="page"{% endif %}>{{ icon('feed') }}<span>Feed</span></a>
+  <a href="/discover"{% if workspace_section == 'discover' %} aria-current="page"{% endif %}>{{ icon('search') }}<span>Discover</span></a>
+  <a href="/feed?compose=1#compose"{% if workspace_section == 'feed' and request.query_params.get('compose') == '1' %} aria-current="page"{% endif %}><span class="nc-create-icon" aria-hidden="true">+</span><span>Create</span></a>
   <a href="/notifications"{% if workspace_section == 'alerts' %} aria-current="page"{% endif %}>{{ icon('bell') }}<span>Alerts</span></a>
+  <a href="/account"{% if workspace_section in ('home','profile') %} aria-current="page"{% endif %}>{{ icon('person') }}<span>Profile</span></a>
 </nav>

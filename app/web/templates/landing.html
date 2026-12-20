@@ -1,14 +1,13 @@
 {% extends "public-base.html" %}
-{% from "role-art.html" import role_art %}
 {% from "interface-icons.html" import icon %}
 {% block title %}{{ app_name }} · Local businesses and creators{% endblock %}
 {% block content %}
-<main class="container public-main market-home" data-guide-screen="home" data-guide-inline>
-  <div class="market-start">
+<main id="main-content" class="container public-main market-home nc-home">
+  <div class="nc-hero nc-hero-social market-start">
     <div class="market-search-zone market-quick">
       <div class="market-intro">
-        <h1 id="market-title">Find creators <span>near you.</span></h1>
-        <p>Book a creator for your brand or get paid to create.</p>
+        <h1 id="market-title">Meet the people <span>who make nearby.</span></h1>
+        <p>NearCollab connects independent businesses and creators. Discover work in your area, share what you make, and find your next paid collaboration.</p>
       </div>
       {% with search_query=true %}{% include "locality-search.html" %}{% endwith %}
       <nav class="market-categories" aria-label="Browse by content type">
@@ -17,16 +16,8 @@
         <a href="/discover?locality={{ selection | urlencode }}&amp;q=food+OR+caf%C3%A9">Food &amp; cafés</a>
       </nav>
     </div>
-    <aside class="market-feature home-example" aria-label="Example booking">
-      {{ role_art('creator', '(max-width: 760px) calc(100vw - 28px), 520px', true) }}
-      <div class="market-feature-text">
-        <span>Example booking · Demo data</span>
-        <strong>Product reel for TechPoint</strong>
-        <p>Noida · ₹3,000 creator payout</p>
-      </div>
-    </aside>
   </div>
-  <section class="market-paths role-grid" aria-label="Choose how to use NearCollab">
+  <section class="nc-role-links market-paths role-grid" aria-label="Choose how to use NearCollab">
     <a class="market-path business-entry" href="{{ url_for('for_business').path }}{% if selection != 'Noida' %}?locality={{ selection | urlencode }}{% endif %}">
       <span class="market-path-icon">{{ icon('store', 17) }}</span>
       <span><strong>Hire a creator</strong><small>For shops &amp; brands</small></span>{{ icon('arrow', 15) }}
@@ -36,16 +27,57 @@
       <span><strong>Find paid work</strong><small>For creators</small></span>{{ icon('arrow', 15) }}
     </a>
   </section>
-  <section class="market-process" id="how-it-works" aria-labelledby="job-flow-title">
+  {% include "home-showcase.html" %}
+  {% include "home-problems.html" %}
+  <section class="nc-home-section" aria-labelledby="roles-title">
+    <div class="nc-section-heading">
+      <h2 id="roles-title">Two ways to work together</h2>
+      <p>Start with what you want to do. NearCollab gives each side the tools to move from a first introduction to delivered work.</p>
+    </div>
+    <div class="nc-story-grid">
+      <article class="nc-story">
+        <h3>Book a creator for your business</h3>
+        <p>Choose your shoot locality and search by the kind of content you need. Shortlist creators whose work and rates fit, then send your brief with the shoot date, budget and deliverables.</p>
+        <a href="/for-business?locality={{ selection | urlencode }}">Explore hiring <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="nc-story">
+        <h3>Get booked as a creator</h3>
+        <p>Set up your profile with your Instagram, work samples, service area and rates. Review invitations from businesses, check the payout and usage terms, and take on work that fits.</p>
+        <a href="/for-creators">Explore creator work <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </section>
+  <section class="market-process nc-process" id="how-it-works" aria-labelledby="job-flow-title">
     <div class="market-process-heading">
       <h2 id="job-flow-title">How it works</h2>
-      <button type="button" data-guide-open hidden>Start tour</button>
     </div>
     <ol>
-      <li><strong>Find your match</strong><p>Compare work, locality and starting rates.</p></li>
-      <li><strong>Agree on the brief</strong><p>Confirm the scope, shoot date and price before the shoot.</p></li>
-      <li><strong>Track to delivery</strong><p>Review drafts and check payout from the booking.</p></li>
+      <li><strong>Find your match</strong><p>Search by locality, compare portfolios, and check starting rates and availability.</p></li>
+      <li><strong>Agree on the brief</strong><p>The business sends an invite. Confirm the scope, shoot date and price before the shoot.</p></li>
+      <li><strong>Track to delivery</strong><p>Use the shared booking to message, review drafts and track delivery and payout.</p></li>
     </ol>
   </section>
+  <section class="nc-home-section" id="updates" aria-labelledby="updates-title">
+    <div class="nc-section-heading"><h2 id="updates-title">What’s new on NearCollab</h2></div>
+    <div class="nc-story-grid">
+      <article class="nc-story">
+        <h3>Share work in the community feed</h3>
+        <p>Signed-in creators and business owners can post a photo or video with a caption.</p>
+        <a href="/feed">Open community feed <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="nc-story">
+        <h3>Profile setup after sign-up</h3>
+        <p>New accounts add their name and role details after email or Google verification. Creator accounts also add an Instagram profile.</p>
+        <a href="/create-account">Create your account <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </section>
+  <section class="nc-home-section nc-faq" aria-labelledby="faq-title">
+    <div class="nc-section-heading"><h2 id="faq-title">Before your first collaboration</h2></div>
+    <details><summary>Can I look for creators before signing up?</summary><p>Yes. Search by locality and look through available profiles. You’ll need a business account and a completed profile to send a campaign invite.</p></details>
+    <details><summary>What happens when a business invites me?</summary><p>You can review the brief, payout, shoot date and usage terms before responding. Confirmed bookings open a shared workspace for messages, drafts and delivery.</p></details>
+    <details><summary>Does adding Instagram verify my account?</summary><p>NearCollab verifies your email during sign-up. Social profiles are links you provide so others can understand your work.</p></details>
+  </section>
 </main>
+<script type="module" src="/static/ui/showcase.js?v=deferred-demo"></script>
 {% endblock %}
