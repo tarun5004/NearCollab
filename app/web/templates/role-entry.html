@@ -12,12 +12,12 @@
         <h1 id="entry-title">Hire a local creator for your next shoot.</h1>
         <p>Find people who make reels and product content near you. Compare their work and rates, then send a brief to the creator you choose.</p>
         {% include "locality-search.html" %}
-        <button type="submit" class="entry-secondary" form="landing-search" formaction="/campaigns/new">Start with a campaign brief <span aria-hidden="true">→</span></button>
+        <button type="submit" class="entry-secondary" form="landing-search" formaction="{{ backend_origin | default('') }}/campaigns/new">Start with a campaign brief <span aria-hidden="true">→</span></button>
       {% else %}
         <h1 id="entry-title">Get booked for paid content work.</h1>
         <p>Share your work, starting rates and availability so local shops and brands can invite you to shoots.</p>
-        <a class="entry-action" href="/sign-in?next=/creator/profile">Set up your creator profile <span aria-hidden="true">→</span></a>
-        <a class="entry-secondary" href="/sign-in">Already have a profile? Sign in</a>
+        <a class="entry-action" href="{{ backend_origin | default('') }}/sign-in?next=/creator/profile">Set up your creator profile <span aria-hidden="true">→</span></a>
+        <a class="entry-secondary" href="{{ backend_origin | default('') }}/sign-in">Already have a profile? Sign in</a>
       {% endif %}
     </div>
     <figure class="role-example">

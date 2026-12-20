@@ -1,5 +1,5 @@
 {% from "interface-icons.html" import icon %}
-<form action="/discover" method="get" class="public-search" id="landing-search">
+<form action="{{ backend_origin | default('') }}/discover" method="get" class="public-search" id="landing-search">
   {% if search_query %}
   <label class="market-keyword">
     <span class="market-input-icon">{{ icon('search', 19) }}</span>

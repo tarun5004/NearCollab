@@ -5,8 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{% block description %}NearCollab connects local businesses with creators for paid shoots, reels and brand content.{% endblock %}">
   <link rel="preload" href="/static/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  {% if backend_origin %}
+  <meta name="nearcollab-backend" content="{{ backend_origin }}">
+  <link rel="stylesheet" href="/static/edge-landing.css">
+  <script src="/static/edge-landing.js" defer></script>
+  {% else %}
   <link rel="manifest" href="/static/manifest.webmanifest">
   <script src="/static/pwa.js" defer></script>
+  {% endif %}
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', path='landing.css').path }}">
   <link rel="stylesheet" href="/static/public-entry.css">
@@ -26,15 +32,15 @@
         <a href="/#updates">What’s new</a>
       </nav>
       <div class="public-tools">
-      {% if preview_enabled %}<a class="demo-entry-link" href="/sign-in/demo">Try demo</a>{% endif %}
-      <a class="public-sign-in" href="/sign-in">Sign in</a>
-      <a class="nc-public-sign-up" href="/create-account">Create account</a>
+      {% if preview_enabled %}<a class="demo-entry-link" href="{{ backend_origin | default('') }}/sign-in/demo">Try demo</a>{% endif %}
+      <a class="public-sign-in" href="{{ backend_origin | default('') }}/sign-in">Sign in</a>
+      <a class="nc-public-sign-up" href="{{ backend_origin | default('') }}/create-account">Create account</a>
       <details class="public-menu">
         <summary>Menu</summary>
         <nav aria-label="Mobile menu">
           <a href="/for-business">For businesses</a>
           <a href="/for-creators">For creators</a>
-          <a href="/create-account">Create account</a>
+          <a href="{{ backend_origin | default('') }}/create-account">Create account</a>
           <a href="/#how-it-works">How it works</a>
           <a href="/#updates">What’s new</a>
           <a href="mailto:{{ support_email }}">Email support</a>
@@ -44,6 +50,9 @@
     </div>
   </header>
   {% block content %}{% endblock %}
+  {% if backend_origin %}
+  <div class="edge-handoff" data-edge-handoff role="status" aria-live="polite"></div>
+  {% endif %}
 
   <footer class="container public-footer">
     <a class="wordmark" href="/">{{ app_name }}</a>

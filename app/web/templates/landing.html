@@ -11,9 +11,9 @@
       </div>
       {% with search_query=true %}{% include "locality-search.html" %}{% endwith %}
       <nav class="market-categories" aria-label="Browse by content type">
-        <a href="/discover?locality={{ selection | urlencode }}&amp;q=reels">Reels</a>
-        <a href="/discover?locality={{ selection | urlencode }}&amp;q=product">Product shoots</a>
-        <a href="/discover?locality={{ selection | urlencode }}&amp;q=food+OR+caf%C3%A9">Food &amp; cafés</a>
+        <a href="{{ backend_origin | default('') }}/discover?locality={{ selection | urlencode }}&amp;q=reels">Reels</a>
+        <a href="{{ backend_origin | default('') }}/discover?locality={{ selection | urlencode }}&amp;q=product">Product shoots</a>
+        <a href="{{ backend_origin | default('') }}/discover?locality={{ selection | urlencode }}&amp;q=food+OR+caf%C3%A9">Food &amp; cafés</a>
       </nav>
     </div>
   </div>
@@ -63,12 +63,12 @@
       <article class="nc-story">
         <h3>Share work in the community feed</h3>
         <p>Signed-in creators and business owners can post a photo or video with a caption.</p>
-        <a href="/feed">Open community feed <span aria-hidden="true">→</span></a>
+        <a href="{{ backend_origin | default('') }}/feed">Open community feed <span aria-hidden="true">→</span></a>
       </article>
       <article class="nc-story">
         <h3>Profile setup after sign-up</h3>
         <p>New accounts add their name and role details after email or Google verification. Creator accounts also add an Instagram profile.</p>
-        <a href="/create-account">Create your account <span aria-hidden="true">→</span></a>
+        <a href="{{ backend_origin | default('') }}/create-account">Create your account <span aria-hidden="true">→</span></a>
       </article>
     </div>
   </section>
